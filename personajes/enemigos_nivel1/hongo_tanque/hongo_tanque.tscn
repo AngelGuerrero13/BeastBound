@@ -36,14 +36,18 @@ texture = ExtResource("3_8c0j1")
 
 [node name="Colision Sombra" parent="." index="2" unique_id=1812325256]
 position = Vector2(0, 23)
+scale = Vector2(1.795, 0.735)
 
 [node name="HitBox" parent="." index="3" unique_id=1019743775]
 collision_layer = 4
-collision_mask = 19
+collision_mask = 18
 
 [node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_r6eng")
+
+[node name="Barra Ataque Cargado" parent="." index="5" unique_id=511213222]
+visible = true
 
 [node name="CollisionShape2D" parent="AreaDeteccion" parent_id_path=PackedInt32Array(1027424982) index="0" unique_id=885380396]
 position = Vector2(-5.9604645e-08, 1.1920929e-07)
@@ -57,10 +61,11 @@ offset_bottom = -11.0
 
 [node name="AreaEmbestida" type="Area2D" parent="." index="8" unique_id=986379505]
 position = Vector2(-30, 10)
+collision_layer = 0
 collision_mask = 2
 
 [node name="HitboxFrontal" type="CollisionShape2D" parent="AreaEmbestida" index="0" unique_id=354415447]
-position = Vector2(0, -5)
+position = Vector2(58.355, -6.29)
 shape = SubResource("RectangleShape2D_8c0j1")
 
 [connection signal="body_entered" from="AreaEmbestida" to="." method="_on_area_embestida_body_entered"]
