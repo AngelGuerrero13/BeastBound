@@ -1,0 +1,81 @@
+,,,,,,,
+,Tareas del proyecto,,,,,,
+,Encargado,Título,Descripción,Estado,Tiempo (días),Fecha de inicio,Fecha de entrega
+,,,,,,,
+"Diseño y estetica de niveles, personajes y enemigos",,,,,,,
+,Todos,"Diseñar concepto de personajes (Guerrero, Tanque, Tirador)","Crear el arte conceptual definitivo para las tres clases. El foco está exclusivamente en el diseño estático, proporciones y colores, ignorando por ahora la creación de los frames de animación.",Completada,1,27/10/2026,27/10/2026
+,Todos,Maquetar Interfaz de Usuario (UI),"Diseñar estéticamente cómo se verán las barras de vida, los retratos de los personajes y los menús, asegurando que combinen con el arte del juego.",Completada,1,27/10/2026,27/10/2026
+,Todos,Definir el catálogo de enemigos,"Eleigr diseño para confirmar exactamente cuántos y cuáles tipos de enemigos aparecerán en este nivel. Se debe documentar el comportamiento esperado de cada uno (por ejemplo: un enemigo básico cuerpo a cuerpo, un enemigo a distancia y el jefe)",Completada,1,27/10/2026,27/10/2026
+Menú principal y submenús,,,,,,,
+,Priscilla Álvarez,Crear escenas independientes de los menús,"Separar todo el diseño de menús en archivos de escena distintos: una para el Menú Principal, otra para Opciones y otra para Selección de Nivel.",Completada,1,8/12/2026,9/12/2026
+,Priscilla Álvarez,Verificar persistencia y carga asíncrona,Asegurar que las variables importantes (como configuración de volumen o progreso) se guarden en el Autoload para que no se borren al cambiar de escena. Configurar transiciones fluidas para evitar que el juego se congele al cargar el siguiente menú.,En curso,2,29/10/2026,31/10/2026
+Código de Personajes,,,,,,,
+,Renato Martínez,Refactorizar scripts hacia la Clase Plantilla,"Modificar el código de los tres personajes para que utilicen herencia (usando extends extends ""res://personajes/personajeBase/personaje_base.gd""). Mover todo el código de movimiento básico a la plantilla y dejar en los scripts individuales solo lo exclusivo (como sus habilidades).",Completada,2,28/10/2026,30/10/2026
+,Renato Martínez,Corregir mitigación de daño y Spawns,Ajustar la de reducción de daño (para que la estadística defensiva del Tanque funcione) y arreglar los spawns donde aparecen los personajes al iniciar la escena.,Completada,1,29/10/2026,30/10/2026
+Animacion de Personajes,,,,,,,
+,,Configurar nodos de animación,Importar los spritesheets definitivos a Godot y configurar los nodos necesarios (AnimationPlayer o AnimatedSprite2D) para las tres clases.,Pendiente,1,,
+,,Crear animaciones base y de combate,"Definir los tiempos y cuadros clave (keyframes) para los estados: Idle (reposo), caminar/correr, saltar, atacar y recibir daño.",Pendiente,1,,
+,,Implementar Máquina de Estados Visual (AnimationTree),"Programar las condiciones para que las animaciones transicionen de forma inmediata. Por ejemplo, cancelar la animación de correr y cambiar a la de recibir daño en el instante exacto en que el personaje es golpeado.",Pendiente,1,,
+Mapa selector de niveles,,,,,,,
+,,Reemplazar tilesets provisionales en mapa niveles,Cambiar los gráficos temporales del entorno general por el tileset definitivo utilizando el sistema de TileMapLayer,Pendiente,2,,
+,,Decorar nodos y rutas,"Añadir detalles visuales (props, vegetación, elementos temáticos) alrededor de los puntos interactivos que representan cada nivel y en los trazados que los conectan.",Pendiente,1,,
+,,Ajustar jerarquías visuales (Z-Index),Configurar correctamente las capas de dibujado para que la nueva decoración no oculte ni dificulte la lectura de los iconos seleccionables y el indicador de posición del jugador.,Pendiente,1,,
+Código enemigos,,,,,,,
+,Ángel Guerrero,Programar Clase Base Enemigo (Herencia),"Revisar y editar el script padre (extends CharacterBody2D) que contendrá la máquina de estados común para todos los enemigos: patrullar, recibir daño, animaciones de muerte y físicas de gravedad/colisión.",Completada,1,8/12/2026,9/12/2026
+,Jorge Muñoz,Implementar Enemigo Tipo 1 (Cuerpo a cuerpo / Básico),"Crear la escena heredada para el enemigo melee,su ataque cuerpo a cuerpo consiste en un fuerte cabezazo. Programar su inteligencia artificial para que detecte al jugador mediante un Area2D, lo persiga y active su hitbox de ataque al estar a corta distancia, el cabezazo genera un zona de impacto que hace daño a objetivos cercanos.",Completada,1,8/12/2026,9/12/2026
+,Ángel Guerrero,Implementar Enemigo Tipo 2 (A distancia / Tirador),Crear la escena heredada para el enemigo de rango. Programar su IA para que mantenga distancia del jugador y dispare proyectiles (instanciando nodos independientes) con un cooldown específico,Completada,1,29/10/2026,30/10/2026
+,Jorge Muñoz,Implementar Enemigo Tipo 3 (Tanque),"Posee alta resistencia y velocidad de movimiento reducida, con un ataque cuerpo a cuerpo básico intencionalmente lento. Necesita un estado adicional de ""Embestida"" (Dash) que fije un punto de destino y acelere drásticamente su movimiento en línea recta activando una caja de colisión frontal.",Completada,1,8/12/2026,9/12/2026
+,Jorge Muñoz,Implementar Enemigo Tipo 4 (Explosivo/ kamikaze),"Actúa como una trampa o mina móvil. Al entrar en el rango de detección del jugador, detiene su persecución e inicia una cuenta regresiva con una animación visual de advertencia (como un parpadeo en rojo). Al detonar, activa un Area2D de daño masivo a corta distancia",Completada,1,29/10/2026,30/10/2026
+,Constanza Araya,Programar Jefe de Zona,"Diseñar la IA avanzada del jefe utilizando múltiples estados. Configurar patrones de ataque, transiciones de fases basadas en su porcentaje de salud, una barra de vida global en la interfaz y los eventos que se disparan al derrotarlo (fin del nivel)",En curso,2,28/11/2026,30/11/2026
+Sprite Personajes y enemigos de oleadas,,,,,,,
+,Javiera Maluenda,Diseñar sprite de personajes jugable y enemigos de oleadas de nivel 1,dibujar,Completada,3,28/11/2026,1/12/2026
+Terminar nivel 1,,,,,,,
+,Ángel Guerrero,Integrar diseño estético con físicas,"Asegurar que el mapa decorado tenga todas sus colisiones (StaticBody2D) en las paredes, suelo y límites de cámara funcionales.",Completada,2,29/10/2026,31/10/2026
+,Priscilla Álvarez,Implementar Sistema de Oleadas (Spawners),Programar un controlador dentro de la escena del nivel que active grupos de enemigos en zonas específicas a medida que el jugador avanza o elimina al grupo anterior.,Completada,1,31/10/2026,1/11/2026
+,,Balancear dificultad (Testing),"Probar el combate ajustando las estadísticas de vida, velocidad y fuerza de los enemigos para que la curva de dificultad sea entretenida pero no injusta.",Pendiente,1,,
+,Constanza Araya,Integrar encuentro del Jefe,"Configurar el evento del final del mapa. Bloquear la cámara y el paso del jugador en una ""arena"" hasta que el jefe sea derrotado.",Completada,2,30/10/2026,1/11/2026
+,,Control de Calidad y correcciones,"Sesiones para jugar el nivel completo y arreglar bugs lógicos, errores de colisión y pulir la experiencia antes de dar la tarea por funcional y pasar al Nivel 2.",Pendiente,2,,
+Nivel 2,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,Ángel Guerrero,Configuración de escena y transición desde el Nivel 1,"Crear la escena independiente para el Nivel 2 en Godot. La tarea principal es programar la lógica para que, al derrotar al jefe del Nivel 1, el juego cargue asíncronamente esta nueva escena manteniendo las estadísticas del jugador (vida, progreso, inventario) intactas. Se debe verificar que el HUD y el jugador (creados en sprints anteriores) hagan spawn en las coordenadas correctas.",En curso,2,,
+,,Configurar Parallax Background y efectos visuales (VFX),"Configurar las capas de fondo en el motor gráfico utilizando el efecto parallax para dar sensación de profundidad al moverse por el Nivel 2. Implementar sistemas de partículas (ej. niebla, clima o polvo) que refuercen la atmósfera visual sin causar caídas de rendimiento (FPS).",Pendiente,,,
+,,Actualización del minimapa selector de niveles,Modificar el minimapa interactivo implementado en el sprint anterior para que reconozca que el Nivel 1 fue completado. Se debe desbloquear visualmente la ruta hacia el Nivel 2 y habilitar su botón/nodo para permitir la carga de esta nueva escena.,Pendiente,,,
+Código enemigos,,,,,,,
+,Jorge Muñoz,Enemigo 1: Phantom Volador (Rango),Programar IA de vuelo ignorando la gravedad. Implementar mecánica de ataque a distancia lanzando objetos y gestionar la destrucción de proyectiles para evitar fugas de memoria.,Pendiente,4,,
+,Renato Martínez,Enemigo 2: Araña (Transformación),Programar máquina de estados para transicionar de patrullaje a forma de bola. Implementar ataque de embestida (dash) y ajustar las hitboxes dinámicamente según la animación.,Pendiente,4,,
+,Javiera Maluenda,Enemigo 3: Escorpión (Cuerpo a cuerpo),"Implementar IA terrestre de persecución agresiva. Configurar hitboxes de ataque a corta distancia (pinzas/aguijón), heredando de la clase plantilla de enemigos.",Pendiente,4,,
+,Constanza Araya,"Jefe de Zona Nivel 2 (Mecánica ""Talus"")","Programar jefe con sistema de daño localizado. Su cuerpo base mitigará los ataques, requiriendo que el jugador golpee una hitbox específica (punto débil). Implementar ataques en área.",Pendiente,5,,
+Cosas del juego pendientes,,,,,,,
+,,Implementar puntos de control (Checkpoints),"Distribuir y programar puntos de guardado intermedios a lo largo del mapa del Nivel 1 y 2 para que el jugador reaparezca allí al morir, en lugar de reiniciar todo el nivel.",Pendiente,,,
+,Ángel Guerrero,Sistema de Experiencia (XP) y progresión de estadísticas,"Implementar la lógica para que los personajes ganen puntos de experiencia (XP) al derrotar enemigos y puedan aumentar sus estadísticas (daño o vida) al llenar una barra. Como desarrolladores, tienen autonomía para decidir la implementación técnica: pueden sumar la XP internamente de forma directa al destruir al enemigo (más óptimo y rápido de programar) o instanciar un objeto físico interactuable en el mapa que el jugador deba recoger (estilo Minecraft). Asegúrense de enlazar esta variable con la interfaz gráfica (HUD) para que la barra de progreso se actualice en pantalla.",Pendiente,2,,
+,Priscilla Álvarez,Diseño visual del HUD (Vida y Experiencia),"Definir y seleccionar los assets gráficos definitivos para los indicadores de salud (corazones o barra) y la nueva barra de progresión de XP. El entregable es el diseño 2D posicionado estéticamente en la escena del Canvas de Godot, manteniendo la cohesión visual del juego y dejándolo listo para que los programadores lo enlacen con las variables internas.",Pendiente,3,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,
+,,,,Pendiente,,,

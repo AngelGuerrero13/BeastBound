@@ -2,8 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://b5o2bic3uhxqd" path="res://assets/art/fondos/MagicMarketFondo/Tilesets/TilesetFloor.png" id="1_280kd"]
 [ext_resource type="Script" uid="uid://ckq7yr4pty45h" path="res://niveles/nivel 1/nivel_1.gd" id="5_nivel_largo"]
+[ext_resource type="Script" uid="uid://hqxj2bmum775" path="res://niveles/nivel 1/camara_nivel.gd" id="15_ethxb"]
 [ext_resource type="PackedScene" uid="uid://bcenw2rnuxqwv" path="res://niveles/spawn/puntos_spawn.tscn" id="15_lhl8s"]
-[ext_resource type="PackedScene" uid="uid://cmgs18jfyukj0" path="res://personajes/enemigos_nivel1/hongo_tirador/hongo_tirador.tscn" id="16_lhl8s"]
 [ext_resource type="Texture2D" uid="uid://dxmjfgxeu67q5" path="res://assets/art/fondos/vegetacion_editable/color_fondo.png" id="veg_1_kqmcu"]
 [ext_resource type="TileSet" uid="uid://bdw3i5g2yicp7" path="res://assets/art/fondos/vegetacion_editable/01_Siluetas.tres" id="veg_2_a4jit"]
 [ext_resource type="TileSet" uid="uid://caxovbijxlqms" path="res://assets/art/fondos/vegetacion_editable/02_Rocas.tres" id="veg_3_towlq"]
@@ -149,10 +149,22 @@ texture = ExtResource("1_280kd")
 sources/0 = SubResource("TileSetAtlasSource_cww3w")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vniob"]
-size = Vector2(4843.5, 16)
+size = Vector2(4892.75, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lateral"]
 size = Vector2(16, 300)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r6eng"]
+size = Vector2(660, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b58qb"]
+size = Vector2(660, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u03n3"]
+size = Vector2(20, 180)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5fa6v"]
+size = Vector2(20, 180)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_salida"]
 size = Vector2(32, 168)
@@ -324,7 +336,7 @@ editor_description = "Colisiones que impiden salir del camino. Los dibujos se ed
 collision_mask = 0
 
 [node name="Colision Superior" type="CollisionShape2D" parent="Limites Nivel/Pared Superior" unique_id=2008038970]
-position = Vector2(2369, 8)
+position = Vector2(2393.625, 8)
 shape = SubResource("RectangleShape2D_vniob")
 
 [node name="Pared Inferior" type="StaticBody2D" parent="Limites Nivel" unique_id=643306684]
@@ -365,11 +377,32 @@ position = Vector2(4320, 96)
 
 [node name="Camara Nivel" type="Camera2D" parent="." unique_id=53130753]
 editor_description = "Sigue al jugador mas adelantado. Anticipacion y suavizado se ajustan en el nodo Nivel 1."
+position = Vector2(-488, 262)
 zoom = Vector2(2, 2)
 position_smoothing_enabled = true
 drag_vertical_enabled = true
 drag_top_margin = 0.4
 drag_bottom_margin = 0.4
+script = ExtResource("15_ethxb")
+
+[node name="ParedesCamara" type="StaticBody2D" parent="Camara Nivel" unique_id=682868975]
+position = Vector2(-1, 0)
+
+[node name="ParedSuperior" type="CollisionShape2D" parent="Camara Nivel/ParedesCamara" unique_id=129383603]
+position = Vector2(-1, -180)
+shape = SubResource("RectangleShape2D_r6eng")
+
+[node name="ParedInferior" type="CollisionShape2D" parent="Camara Nivel/ParedesCamara" unique_id=509499016]
+position = Vector2(0, 180)
+shape = SubResource("RectangleShape2D_b58qb")
+
+[node name="ParedLateralIzq" type="CollisionShape2D" parent="Camara Nivel/ParedesCamara" unique_id=1988541091]
+position = Vector2(-320, 0)
+shape = SubResource("RectangleShape2D_u03n3")
+
+[node name="ParedLateralDer" type="CollisionShape2D" parent="Camara Nivel/ParedesCamara" unique_id=1526697680]
+position = Vector2(320, 0)
+shape = SubResource("RectangleShape2D_5fa6v")
 
 [node name="Salida Derecha" type="Area2D" parent="." unique_id=1145922088]
 editor_description = "Al atravesar el extremo derecho se entra al Nivel 2. Destino editable en la raiz: Siguiente Nivel."
@@ -379,8 +412,5 @@ collision_mask = 2
 
 [node name="Colision Salida" type="CollisionShape2D" parent="Salida Derecha" unique_id=756222085]
 shape = SubResource("RectangleShape2D_salida")
-
-[node name="HongoTirador" parent="." unique_id=1382673604 instance=ExtResource("16_lhl8s")]
-position = Vector2(241, 105)
 
 [connection signal="body_entered" from="Salida Derecha" to="." method="_salir_del_nivel"]
