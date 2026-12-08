@@ -1,0 +1,284 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://personajes/clases_jugador/mago/mago.tscn" id="mago"]
+[ext_resource type="Script" path="res://personajes/enemigos_nivel2/arana_roca/prueba_arana.gd" id="prueba"]
+
+[ext_resource type="PackedScene" path="res://personajes/personajeBase/personaje_base.tscn" id="base"]
+[ext_resource type="Script" path="res://personajes/enemigos_nivel2/arana_roca/arana_roca.gd" id="ia"]
+[ext_resource type="Texture2D" path="res://personajes/enemigos_nivel2/arana_roca/arana_roca.png" id="imagen"]
+
+[sub_resource type="Animation" id="RESET"]
+resource_name = "RESET"
+length = 0.01
+tracks/0/type = "value"
+tracks/0/path = NodePath("Pose/Pata izquierda:rotation")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Pose/Colmillo izquierdo:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Pose/Colmillo derecho:rotation")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Pose/Pata derecha:rotation")
+tracks/3/interp = 1
+tracks/3/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0]}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Pose:position")
+tracks/4/interp = 1
+tracks/4/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [Vector2(0, 0)]}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Pose:scale")
+tracks/5/interp = 1
+tracks/5/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [Vector2(0.55, 0.55)]}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Pose:rotation")
+tracks/6/interp = 1
+tracks/6/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0]}
+tracks/7/type = "value"
+tracks/7/path = NodePath("Pose:modulate")
+tracks/7/interp = 1
+tracks/7/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [Color(1,1,1,1)]}
+
+[sub_resource type="Animation" id="Zarpazo"]
+resource_name = "Zarpazo"
+length = 0.47
+tracks/0/type = "value"
+tracks/0/path = NodePath("Pose/Pata izquierda:rotation")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, 0.48, -0.75, -0.54, 0]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Pose/Colmillo izquierdo:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, 0.45, -0.32, 0.1, 0]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Pose/Colmillo derecho:rotation")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, -0.45, 0.32, -0.1, 0]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Pose/Pata derecha:rotation")
+tracks/3/interp = 1
+tracks/3/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, -0.48, 0.75, 0.54, 0]}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Pose:position")
+tracks/4/interp = 1
+tracks/4/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0, 0), Vector2(0, -3), Vector2(0, 7), Vector2(0, 5), Vector2(0, 0)]}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Pose:scale")
+tracks/5/interp = 1
+tracks/5/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0.55, 0.55), Vector2(0.58, 0.52), Vector2(0.5, 0.62), Vector2(0.52, 0.59), Vector2(0.55, 0.55)]}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Pose:rotation")
+tracks/6/interp = 1
+tracks/6/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, 0, 0, 0, 0]}
+tracks/7/type = "value"
+tracks/7/path = NodePath("Pose:modulate")
+tracks/7/interp = 1
+tracks/7/keys = {"times": PackedFloat32Array(0, 0.15, 0.23, 0.32, 0.47), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [Color(1,1,1,1), Color(1,1,1,1), Color(1,1,1,1), Color(1,1,1,1), Color(1,1,1,1)]}
+tracks/8/type = "method"
+tracks/8/path = NodePath("..")
+tracks/8/keys = {"times": PackedFloat32Array(0.23), "transitions": PackedFloat32Array(1), "values": [{"method": &"_impactar", "args": []}]}
+
+[sub_resource type="Animation" id="Muerte"]
+resource_name = "Muerte"
+length = 0.82
+tracks/0/type = "value"
+tracks/0/path = NodePath("Pose/Pata izquierda:rotation")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, -0.24, -1.25, -1.09, -1.09]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Pose/Colmillo izquierdo:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, -0.25, -0.76, -0.7, -0.7]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Pose/Colmillo derecho:rotation")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, 0.25, 0.76, 0.7, 0.7]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Pose/Pata derecha:rotation")
+tracks/3/interp = 1
+tracks/3/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, 0.24, 1.25, 1.09, 1.09]}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Pose:position")
+tracks/4/interp = 1
+tracks/4/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0, 0), Vector2(0, -3), Vector2(1, 2), Vector2(2, 5), Vector2(2, 5)]}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Pose:scale")
+tracks/5/interp = 1
+tracks/5/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0.55, 0.55), Vector2(0.54, 0.57), Vector2(0.54, 0.47), Vector2(0.57, 0.38), Vector2(0.57, 0.38)]}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Pose:rotation")
+tracks/6/interp = 1
+tracks/6/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [0, -0.13, 0.18, 0.31, 0.31]}
+tracks/7/type = "value"
+tracks/7/path = NodePath("Pose:modulate")
+tracks/7/interp = 1
+tracks/7/keys = {"times": PackedFloat32Array(0, 0.12, 0.32, 0.52, 0.82), "transitions": PackedFloat32Array(1, 1, 1, 1, 1), "update": 0, "values": [Color(1,1,1,1), Color(1,0.84,0.68,1), Color(0.79,0.68,0.7,1), Color(0.58,0.52,0.56,1), Color(0.58,0.52,0.56,0)]}
+
+[sub_resource type="AnimationLibrary" id="Combate"]
+_data = {&"RESET": SubResource("RESET"), &"Zarpazo": SubResource("Zarpazo"), &"Muerte": SubResource("Muerte")}
+
+[sub_resource type="RectangleShape2D" id="Patas"]
+size = Vector2(30, 22)
+
+[sub_resource type="CircleShape2D" id="Coraza"]
+radius = 11.0
+
+[sub_resource type="CircleShape2D" id="Impacto"]
+radius = 12.0
+
+[sub_resource type="RectangleShape2D" id="Horizontal"]
+size = Vector2(640, 16)
+
+[sub_resource type="RectangleShape2D" id="Vertical"]
+size = Vector2(16, 360)
+
+[node name="Prueba Araña" type="Node2D"]
+script = ExtResource("prueba")
+
+[node name="Suelo" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.092, 0.074, 0.11, 1)
+
+[node name="Arena" type="ColorRect" parent="."]
+offset_left = 24.0
+offset_top = 74.0
+offset_right = 616.0
+offset_bottom = 306.0
+mouse_filter = 2
+color = Color(0.21, 0.15, 0.19, 1)
+
+[node name="Limites" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Superior" type="CollisionShape2D" parent="Limites"]
+position = Vector2(320, 66)
+shape = SubResource("Horizontal")
+
+[node name="Inferior" type="CollisionShape2D" parent="Limites"]
+position = Vector2(320, 314)
+shape = SubResource("Horizontal")
+
+[node name="Izquierdo" type="CollisionShape2D" parent="Limites"]
+position = Vector2(16, 180)
+shape = SubResource("Vertical")
+
+[node name="Derecho" type="CollisionShape2D" parent="Limites"]
+position = Vector2(624, 180)
+shape = SubResource("Vertical")
+
+[node name="Araña" parent="." groups=["Enemigo"] instance=ExtResource("base")]
+position = Vector2(142, 180)
+motion_mode = 1
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("ia")
+es_jugador = false
+velocidad = 24.0
+dano = 2
+
+[node name="Imagen Personaje" parent="Araña" index="1"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("imagen")
+hframes = 4
+
+[node name="HitBox" parent="Araña" index="3"]
+collision_layer = 4
+
+[node name="Colision Cuerpo" parent="Araña/HitBox" index="0"]
+position = Vector2(0, 0)
+shape = SubResource("Patas")
+
+[node name="Coraza" type="CollisionShape2D" parent="Araña/HitBox"]
+shape = SubResource("Coraza")
+disabled = true
+
+[node name="Ataque" type="Area2D" parent="Araña"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Impacto" type="CollisionShape2D" parent="Araña/Ataque"]
+shape = SubResource("Impacto")
+disabled = true
+
+[node name="Giro" type="Node2D" parent="Araña"]
+visible = false
+
+[node name="Pose" type="Node2D" parent="Araña/Giro"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+
+[node name="Pata izquierda" type="Polygon2D" parent="Araña/Giro/Pose"]
+position = Vector2(-10, 11)
+texture = ExtResource("imagen")
+polygon = PackedVector2Array(-6, 3, -4, 0, -1, -3, 2, -3, 3, 1, 3, 17, -6, 17)
+uv = PackedVector2Array(16, 46, 18, 43, 21, 40, 24, 40, 25, 44, 25, 60, 16, 60)
+
+[node name="Colmillo izquierdo" type="Polygon2D" parent="Araña/Giro/Pose"]
+position = Vector2(-4, 12)
+texture = ExtResource("imagen")
+polygon = PackedVector2Array(-3, 1, -1, -1, 2, -1, 3, 1, 3, 16, -3, 16)
+uv = PackedVector2Array(25, 45, 27, 43, 30, 43, 31, 45, 31, 60, 25, 60)
+
+[node name="Colmillo derecho" type="Polygon2D" parent="Araña/Giro/Pose"]
+position = Vector2(6, 12)
+texture = ExtResource("imagen")
+polygon = PackedVector2Array(-3, 2, -1, -1, 1, -1, 3, 1, 3, 5, 1, 7, 1, 16, -3, 16)
+uv = PackedVector2Array(35, 46, 37, 43, 39, 43, 41, 45, 41, 49, 39, 51, 39, 60, 35, 60)
+
+[node name="Pata derecha" type="Polygon2D" parent="Araña/Giro/Pose"]
+position = Vector2(12, 11)
+texture = ExtResource("imagen")
+polygon = PackedVector2Array(-3, 2, -2, -2, 1, -3, 4, 0, 6, 3, 6, 17, -5, 17, -5, 8, -3, 6)
+uv = PackedVector2Array(41, 45, 42, 41, 45, 40, 48, 43, 50, 46, 50, 60, 39, 60, 39, 51, 41, 49)
+
+[node name="Coraza" type="Polygon2D" parent="Araña/Giro/Pose"]
+position = Vector2(0, 0)
+texture = ExtResource("imagen")
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, 18, 32, 18, 14, 16, 11, 13, 8, 10, 9, 9, 13, 7, 11, 5, 11, 3, 14, 3, 28, -1, 28, -1, 13, -2, 11, -5, 11, -7, 13, -7, 12, -8, 8, -11, 8, -14, 11, -16, 14, -16, 32, -32, 32)
+uv = PackedVector2Array(0, 0, 64, 0, 64, 64, 50, 64, 50, 46, 48, 43, 45, 40, 42, 41, 41, 45, 39, 43, 37, 43, 35, 46, 35, 60, 31, 60, 31, 45, 30, 43, 27, 43, 25, 45, 25, 44, 24, 40, 21, 40, 18, 43, 16, 46, 16, 64, 0, 64)
+
+[node name="Animaciones" type="AnimationPlayer" parent="Araña/Giro"]
+callback_mode_process = 0
+callback_mode_method = 1
+libraries/ = SubResource("Combate")
+
+[node name="Sapo Mago" parent="." instance=ExtResource("mago")]
+position = Vector2(455, 180)
+
+[node name="Titulo" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 11.0
+theme_override_colors/font_color = Color(1, 0.83, 0.63, 1)
+theme_override_font_sizes/font_size = 22
+text = "Araña Roca"
+
+[node name="Instrucciones" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 40.0
+theme_override_font_sizes/font_size = 14
+text = "WASD para moverte. Acércate con A y esquiva con W o S."
+
+[node name="Vida" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 322.0
+text = "Vida del sapo"
+
+[node name="Reiniciar" type="Button" parent="."]
+offset_left = 498.0
+offset_right = 616.0
+offset_top = 318.0
+offset_bottom = 350.0
+focus_mode = 0
+text = "Reiniciar"
+
+[connection signal="animation_finished" from="Araña/Giro/Animaciones" to="Araña" method="_terminar_animacion"]
+
+[editable path="Araña"]
