@@ -5,8 +5,10 @@ const PERSONAJES := "res://ui/seleccion_personaje/seleccion_personaje.tscn"
 
 
 func _initialize() -> void:
-	var carpeta := OS.get_environment("APPDATA").replace("\\", "/")
-	if OS.get_environment("BEASTBOUND_SAVE_TESTS") != "1" or not carpeta.ends_with("/test-appdata") or not OS.get_user_data_dir().replace("\\", "/").begins_with(carpeta + "/"):
+	# Solo en una carpeta de datos aislada (contiene /test-appdata): protege partidas y ajustes reales.
+	# En Linux/Flatpak se activa con un override.cfg temporal (ver tests/README.md).
+	if not OS.get_user_data_dir().replace("\\", "/").contains("/test-appdata") or OS.get_environment("BEASTBOUND_SAVE_TESTS") != "1":
+		push_error("Ejecuta las pruebas con una carpeta de datos aislada (test-appdata).")
 		quit(1)
 		return
 	_comprobar.call_deferred()

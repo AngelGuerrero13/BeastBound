@@ -2,7 +2,7 @@ extends SceneTree
 
 # Run with Godot --headless --path . --script tests/vegetation_editor_check.gd
 func _initialize() -> void:
-	var scene = load("res://niveles/nivel 1/nivel 1.tscn").instantiate()
+	var scene = load("res://niveles/nivel 1/nivel_oleda_1.tscn").instantiate()
 	var checked_cells := 0
 	var checked_patterns := 0
 	var wall: TileMapLayer = scene.get_node("Fondo/Capa 7 Pared Superior")

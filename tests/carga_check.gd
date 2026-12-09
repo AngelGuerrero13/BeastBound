@@ -40,7 +40,7 @@ func _comprobar() -> void:
 	while not pantalla.boton_volver.visible and Time.get_ticks_msec() < limite:
 		await process_frame
 	assert(pantalla.boton_volver.is_visible_in_tree(), "Una carga fallida debe permitir volver.")
-	assert(pantalla.texto_estado.text == "No se pudo cargar el mapa.")
+	assert(pantalla.texto_estado.text == "No se pudo cargar la escena.")
 	assert(not porcentaje.visible and pantalla.progreso < 100, "Una carga fallida no debe mostrar 100 %.")
 	assert(not pantalla.is_processing())
 	assert(pantalla.get_global_rect().encloses(panel.get_global_rect()), "El panel debe quedar dentro del viewport.")

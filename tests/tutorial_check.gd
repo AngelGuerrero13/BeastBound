@@ -1,10 +1,13 @@
 extends SceneTree
 
+const SELECCION_PERSONAJE := "res://ui/seleccion_personaje/seleccion_personaje.tscn"
+
 
 func _initialize() -> void:
-	var carpeta := OS.get_environment("APPDATA").replace("\\", "/")
-	if not carpeta.ends_with("/tutorial-tests/test-appdata") or not OS.get_user_data_dir().replace("\\", "/").begins_with(carpeta + "/"):
-		push_error("Usa APPDATA aislado en .godot/tutorial-tests/test-appdata.")
+	# Solo en una carpeta de datos aislada (contiene /test-appdata): protege partidas y ajustes reales.
+	# En Linux/Flatpak se activa con un override.cfg temporal (ver tests/README.md).
+	if not OS.get_user_data_dir().replace("\\", "/").contains("/test-appdata"):
+		push_error("Ejecuta las pruebas con una carpeta de datos aislada (test-appdata).")
 		quit(1)
 		return
 	call_deferred("_comprobar")
@@ -15,6 +18,17 @@ func _esperar_escena() -> void:
 	await process_frame
 
 
+func _esperar_nivel(nombre: String) -> void:
+	var limite := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < limite:
+		await process_frame
+		if current_scene and current_scene.name == nombre and current_scene.can_process():
+			break
+	for i in 6:
+		await process_frame
+	assert(current_scene.name == nombre, "No se abrió " + nombre)
+
+
 func _comprobar() -> void:
 	var partidas = root.get_node("Partidas")
 	for espacio in [1, 2]:
@@ -22,14 +36,21 @@ func _comprobar() -> void:
 			assert(partidas.eliminar(espacio) == OK)
 	assert(partidas.crear(1, "Equipo tutorial") == OK)
 	assert(partidas.leer(1).tutorial_pendiente)
+	# Abrir activa la partida; el tutorial se carga como escena independiente.
 	assert(partidas.abrir(1) == OK)
-	await _esperar_escena()
-	assert(current_scene.scene_file_path == partidas.TUTORIAL)
 	assert(not partidas.leer(1).tutorial_pendiente)
+	root.get_node("Ajustes").jugadores_seleccionados = {"p1": 1}
+	root.get_node("Progreso").reiniciar()
+	var arranque := Node.new()
+	root.add_child(arranque)
+	current_scene = arranque
+	assert(root.get_node("Progreso").cambiar_nivel(partidas.TUTORIAL) == OK)
+	await _esperar_nivel("Tutorial")
+	assert(current_scene.scene_file_path == partidas.TUTORIAL)
 	var tutorial := current_scene
 	var boton: Button = tutorial.get_node("Interfaz Tutorial/Boton Avanzar")
 	var reloj: Timer = tutorial.get_node("Tiempo Practica")
-	assert(reloj.wait_time == 60.0 and reloj.time_left > 59.0)
+	assert(reloj.wait_time == 60.0 and reloj.time_left > 58.0)
 	assert(not boton.visible and boton.disabled)
 	var suelo: TileMapLayer = tutorial.get_node("Fondo/Suelo")
 	assert(suelo.tile_set.tile_size == Vector2i(16, 16))
@@ -96,7 +117,9 @@ func _comprobar() -> void:
 		assert(atlas != null and atlas.texture != null)
 		assert(atlas.has_tile(suelo.get_cell_atlas_coords(celda)))
 	assert(tutorial.get_node("Camara Tutorial").is_current())
-	assert(not tutorial.get_node("Mago/Camara Personaje").enabled)
+	for camara in tutorial.find_children("*", "Camera2D", true, false):
+		assert(camara.name == "Camara Tutorial" or not camara.enabled, "Solo la cámara del tutorial debe estar activa.")
+	assert(tutorial.has_node("Interfaz Global"), "El tutorial trae su propio HUD.")
 	tutorial._avanzar()
 	assert(current_scene == tutorial)
 	paused = true
@@ -115,13 +138,15 @@ func _comprobar() -> void:
 	assert(boton.get_theme_stylebox("normal") is StyleBoxTexture)
 	assert(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(boton.get_global_rect()))
 	boton.pressed.emit()
-	await _esperar_escena()
-	assert(current_scene.scene_file_path == partidas.MUNDO)
-	assert(current_scene.get_node("Nivel 1/Mago").vida > 0)
+	await _esperar_nivel("NivelOleda1")
+	assert(current_scene.scene_file_path == partidas.ESCENAS_NIVEL[1])
+	var jugadores := get_nodes_in_group("Jugador").filter(func(j): return current_scene.is_ancestor_of(j))
+	assert(jugadores.size() == 1 and jugadores[0].vida > 0)
 	assert(partidas.guardar_actual() == OK)
+	assert(partidas.leer(1).escena == partidas.ESCENAS_NIVEL[1])
 	assert(partidas.abrir(1) == OK)
 	await _esperar_escena()
-	assert(current_scene.scene_file_path == partidas.MUNDO)
+	assert(current_scene.scene_file_path == partidas.ESCENAS_NIVEL[1], "Abrir no cambia de escena.")
 	# Una segunda partida entra una sola vez, aunque abandone el tutorial.
 	assert(change_scene_to_file("res://ui/seleccion_partidas.tscn") == OK)
 	await _esperar_escena()
@@ -129,14 +154,15 @@ func _comprobar() -> void:
 	cartel.get_node("Nombre Nuevo").text = "Otro equipo"
 	cartel.get_node("Boton Partida").pressed.emit()
 	await _esperar_escena()
-	assert(current_scene.scene_file_path == partidas.TUTORIAL)
+	assert(current_scene.scene_file_path == SELECCION_PERSONAJE)
+	assert(not partidas.leer(2).tutorial_pendiente, "La entrada al tutorial se consume al abrir.")
 	assert(change_scene_to_file("res://ui/seleccion_partidas.tscn") == OK)
 	await _esperar_escena()
 	cartel = current_scene.espacios.get_child(1)
 	assert(cartel.get_node("Boton Partida").text == "JUGAR")
 	cartel.get_node("Boton Partida").pressed.emit()
 	await _esperar_escena()
-	assert(current_scene.scene_file_path == partidas.MUNDO)
+	assert(current_scene.scene_file_path == SELECCION_PERSONAJE)
 	var antiguo := ConfigFile.new()
 	assert(antiguo.load("user://partidas/partida_2.cfg") == OK)
 	antiguo.erase_section_key("partida", "tutorial_pendiente")
@@ -144,8 +170,8 @@ func _comprobar() -> void:
 	assert(not partidas.leer(2).tutorial_pendiente)
 	assert(partidas.abrir(2) == OK)
 	await _esperar_escena()
-	assert(current_scene.scene_file_path == partidas.MUNDO)
+	assert(current_scene.scene_file_path == SELECCION_PERSONAJE)
 	for espacio in [1, 2]:
 		assert(partidas.eliminar(espacio) == OK)
-	print("PASS: tutorial por partida nueva, 60 segundos, pausa, boton, Nivel 1, guardado y compatibilidad anterior.")
+	print("PASS: tutorial independiente con HUD, 60 segundos, pausa, boton, Nivel 1 asincrono, guardado y compatibilidad anterior.")
 	quit()

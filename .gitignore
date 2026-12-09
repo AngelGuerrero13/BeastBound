@@ -116,3 +116,6 @@ export_credentials.cfg
 # Se conservan escenas, scripts, recursos, arte fuente usado, archivos .import,
 # identificadores .uid y export_presets.cfg, salvo los borradores indicados arriba.
 
+
+# Carpeta de datos aislada para las pruebas (ver tests/README.md)
+override.cfg

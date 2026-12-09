@@ -2,9 +2,10 @@ extends SceneTree
 
 # Ejecutar con APPDATA en tests/test-appdata para aislar los ajustes.
 func _initialize() -> void:
-	var carpeta_pruebas := OS.get_environment("APPDATA").replace("\\", "/")
-	if not carpeta_pruebas.ends_with("/test-appdata") or not OS.get_user_data_dir().replace("\\", "/").begins_with(carpeta_pruebas + "/"):
-		push_error("Usa APPDATA en tests/test-appdata para proteger los ajustes reales.")
+	# Solo en una carpeta de datos aislada (contiene /test-appdata): protege partidas y ajustes reales.
+	# En Linux/Flatpak se activa con un override.cfg temporal (ver tests/README.md).
+	if not OS.get_user_data_dir().replace("\\", "/").contains("/test-appdata"):
+		push_error("Ejecuta las pruebas con una carpeta de datos aislada (test-appdata).")
 		quit(1)
 		return
 	call_deferred("_comprobar")
@@ -14,12 +15,13 @@ func _comprobar() -> void:
 	var escenas := [
 		"res://PersonajeBase.tscn",
 		"res://assets/art/fondos/beastbound_fondos_arboles_nivel_v2/fondos_nivel1.tscn",
-		"res://niveles/mundo.tscn",
-		"res://niveles/nivel 1/nivel 1.tscn",
+		"res://niveles/nivel 1/nivel_oleda_1.tscn",
+		"res://niveles/nivel 1/JefeZona/jefe_nivel_1.tscn",
+		"res://niveles/nivel 2/nivel_oleada_2.tscn",
 		"res://personajes/personajeBase/personaje_base.tscn",
-		"res://personajes/mago/mago.tscn",
-		"res://personajes/mago/bola_fuego.tscn",
-		"res://personajes/tanque/tanque.tscn",
+		"res://personajes/clases_jugador/mago/mago.tscn",
+		"res://personajes/clases_jugador/mago/bola_fuego.tscn",
+		"res://personajes/clases_jugador/tanque/tanque.tscn",
 		"res://personajes/enemigoBasico/enemigo_basico.tscn",
 		"res://personajes/muñecoPrueba/muñeco_prueba.tscn",
 		"res://ui/menu_principal.tscn",
@@ -41,26 +43,34 @@ func _comprobar() -> void:
 	assert(tutorial.get_node("Interfaz Tutorial/Boton Avanzar").theme.get_stylebox("normal", "Button") is StyleBoxTexture)
 	assert(tutorial.get_node("Camara Tutorial").limit_right == 480)
 	tutorial.free()
-	var nivel: Node = load(escenas[3]).instantiate()
+	var nivel: Node = load("res://niveles/nivel 1/nivel_oleda_1.tscn").instantiate()
 	var superior: CollisionShape2D = nivel.get_node("Limites Nivel/Pared Superior/Colision Superior")
 	var inferior: CollisionShape2D = nivel.get_node("Limites Nivel/Pared Inferior/Colision Inferior")
 	assert(superior.position.y < inferior.position.y)
 	assert(nivel.get_node("Fondo/Capa 7 Pared Superior") is TileMapLayer)
 	assert(nivel.get_node("Camara Nivel") is Camera2D)
-	var mago := nivel.get_node("Mago")
+	# Los personajes ya no están fijos en el nivel: los crea PuntosSpawn al jugar.
+	assert(nivel.has_node("PuntosSpawn") and nivel.has_node("Interfaz Global"))
+	var mago: Node = load("res://personajes/clases_jugador/mago/mago.tscn").instantiate()
 	var animaciones: AnimationPlayer = mago.get_node("Animaciones Personaje")
 	for nombre in animaciones.get_animation_list():
 		var animacion := animaciones.get_animation(nombre)
 		for indice in animacion.get_track_count():
 			var ruta := String(animacion.track_get_path(indice)).get_slice(":", 0)
 			assert(mago.has_node(ruta), "La animacion debe apuntar al nodo renombrado.")
-	var corazones: HBoxContainer = mago.get_node("Interfaz Jugador/Corazones Vida")
+	# Los corazones están en el HUD heredado del nivel (Interfaz Global).
+	var hud: Control = nivel.get_node("Interfaz Global/Interfaces/Interfaz Jugador")
+	var corazones: HBoxContainer = hud.get_node("Interfaz/Marco Vida/Corazones Vida")
 	var corazon_original := corazones.get_child(0)
 	root.add_child(nivel)
+	root.add_child(mago)
+	mago.vida_maxima = 6
 	mago.vida = 3
-	mago.actualizar_corazones()
+	hud.vincular(mago)
 	assert(corazones.get_child(0) == corazon_original, "Conservar los corazones editados en la escena.")
-	assert(corazones.get_child_count() == 3)
+	assert(corazones.get_children().filter(func(c): return c.visible).size() == 3)
+	assert(corazones.get_child(1).texture == hud.textura_corazon_mitad)
+	mago.queue_free()
 	nivel.queue_free()
 	assert(change_scene_to_file("res://ui/menu_principal.tscn") == OK)
 	await process_frame
@@ -84,5 +94,5 @@ func _comprobar() -> void:
 	assert(menu.get_global_rect().encloses(ventana.get_global_rect()))
 	menu._cerrar_modal()
 	assert(not menu.modal.visible)
-	print("PASS: 13 escenas, tutorial editable, paredes, camara, animaciones, corazones y ventanas del menu.")
+	print("PASS: %d escenas, tutorial editable, paredes, camara, animaciones, corazones del HUD y ventanas del menu." % escenas.size())
 	quit()
