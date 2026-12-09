@@ -1,5 +1,10 @@
 extends Node2D
 
+## Bloqueo de cámara (lo conecta nivel_base.gd con Camara Nivel).
+## centro_x = NAN: bloquear donde esté la cámara ahora.
+signal combate_iniciado(centro_x: float)
+signal combate_terminado
+
 @export var hongo_cac: PackedScene
 @export var hongo_explosivo: PackedScene
 @export var hongo_tanque: PackedScene
@@ -21,6 +26,10 @@ extends Node2D
 @export_file("*.tscn") var escena_jefe: String = ""
 @export var duracion_vamos: float = 5.0
 
+@export_group("Cámara")
+## Las oleadas por tiempo también bloquean la cámara donde estén los jugadores.
+@export var bloquear_camara_en_oleadas: bool = true
+
 @onready var timer = $TimerOleada
 
 @onready var punto_spawn_1 = $"PuntosSpawn/Oleada 1 Salida"
@@ -39,6 +48,9 @@ var oleada_actual: int = 1
 var enemigos_vivos: int = 0
 var total_oleadas: int = 1
 var cambiando_escena: bool = false
+## Combates que mantienen la cámara bloqueada (oleada por tiempo y/o ZonaCombate).
+var combates_activos: int = 0
+var oleada_bloquea_camara: bool = false
 
 func _ready() -> void:
 	timer.timeout.connect(iniciar_oleada)
@@ -51,6 +63,14 @@ func _ready() -> void:
 			if e.has_signal("activada"):
 				e.activada.connect(_on_emboscada_activada)
 	
+	# Zonas de combate (zona_combate.tscn) en cualquier parte del gestor
+	for zona in find_children("*", "Area2D", true, false):
+		if zona.has_signal("zona_activada"):
+			zona.zona_activada.connect(_on_zona_combate_activada)
+
+	if label_vamos == null:
+		label_vamos = _crear_label_vamos()
+
 	# La salida empieza apagada y oculta el mensaje
 	if zona_salida:
 		zona_salida.set_deferred("monitoring", false)
@@ -127,11 +147,17 @@ func iniciar_oleada() -> void:
 		return
 	
 	enemigos_vivos = escenas_validas.size()
+	oleada_bloquea_camara = bloquear_camara_en_oleadas
+	if oleada_bloquea_camara:
+		_iniciar_combate(NAN)
 	spawnear_grupo(escenas_validas, obtener_punto_spawn_actual().global_position, _on_enemigo_muerto)
 
 func _on_enemigo_muerto() -> void:
 	enemigos_vivos -= 1
 	if enemigos_vivos <= 0:
+		if oleada_bloquea_camara:
+			oleada_bloquea_camara = false
+			_terminar_combate()
 		_avanzar_oleada()
 
 func _avanzar_oleada() -> void:
@@ -154,6 +180,49 @@ func _on_emboscada_activada(escenas: Array, posicion: Vector2) -> void:
 	# Estos enemigos no cuentan para avanzar de oleada
 	spawnear_grupo(validas, posicion, func(): pass)
 
+# ---------------- ZONAS DE COMBATE (bloqueo de cámara) ----------------
+
+func _on_zona_combate_activada(zona: Area2D) -> void:
+	var validas: Array = zona.enemigos.filter(func(e): return e != null)
+	if validas.is_empty():
+		return
+	print("¡Arena bloqueada: ", zona.name, "!")
+	_iniciar_combate(zona.centro_x())
+
+	var restantes := {"n": validas.size()}
+	var al_morir := func():
+		restantes["n"] -= 1
+		if restantes["n"] <= 0:
+			_terminar_combate()
+
+	for i in validas.size():
+		spawnear_enemigo(validas[i], _posicion_spawn_zona(zona, i), al_morir)
+		await get_tree().create_timer(tiempo_entre_spawns).timeout
+
+func _posicion_spawn_zona(zona: Area2D, indice: int) -> Vector2:
+	if not zona.puntos_spawn.is_empty():
+		var punto: Marker2D = zona.puntos_spawn[indice % zona.puntos_spawn.size()]
+		if punto:
+			return calcular_posicion_spawn(punto.global_position, 0, 1)
+	# Sin puntos: justo fuera de pantalla, alternando lados.
+	var mitad := 160.0
+	var camara := get_viewport().get_camera_2d()
+	if camara:
+		mitad = get_viewport().get_visible_rect().size.x * 0.5 / camara.zoom.x
+	var lado := 1.0 if indice % 2 == 0 else -1.0
+	var centro := Vector2(zona.centro_x() + lado * (mitad + 24.0), zona.global_position.y)
+	return calcular_posicion_spawn(centro, 0, 1)
+
+func _iniciar_combate(centro_x: float) -> void:
+	combates_activos += 1
+	combate_iniciado.emit(centro_x)
+
+func _terminar_combate() -> void:
+	combates_activos = maxi(combates_activos - 1, 0)
+	if combates_activos == 0:
+		combate_terminado.emit()
+		mostrar_vamos()
+
 # ---------------- FINAL DE ZONA ----------------
 
 func zona_despejada() -> void:
@@ -164,16 +233,42 @@ func zona_despejada() -> void:
 func mostrar_vamos() -> void:
 	if label_vamos == null:
 		return
-	label_vamos.text = "¡VAMOS!"
+	label_vamos.text = "¡VAMOS! >>"
 	label_vamos.visible = true
 	label_vamos.modulate.a = 1.0
 	
+	if _tween_vamos and _tween_vamos.is_valid():
+		_tween_vamos.kill()
 	var tween = create_tween()
+	_tween_vamos = tween
 	var parpadeos = int(duracion_vamos / 0.8)
 	for i in range(parpadeos):
 		tween.tween_property(label_vamos, "modulate:a", 0.2, 0.4)
 		tween.tween_property(label_vamos, "modulate:a", 1.0, 0.4)
 	tween.tween_callback(func(): label_vamos.visible = false)
+
+var _tween_vamos: Tween
+
+# Si la escena no trae CanvasLayer/LabelVamos, se crea uno a la derecha de la pantalla.
+func _crear_label_vamos() -> Label:
+	var capa := get_node_or_null("CanvasLayer") as CanvasLayer
+	if capa == null:
+		capa = CanvasLayer.new()
+		capa.name = "CanvasLayer"
+		add_child(capa)
+	var label := Label.new()
+	label.name = "LabelVamos"
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	label.offset_left = -140
+	label.offset_right = -16
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	capa.add_child(label)
+	return label
 
 var jugadores_en_zona: Array[Node2D] = []
 

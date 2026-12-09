@@ -38,6 +38,9 @@ func _ready() -> void:
 		push_warning("Nivel '%s': falta asignar la capa de suelo o las paredes laterales." % name)
 	
 	camara.position_smoothing_speed = suavizado_camara
+	if "anticipacion_horizontal" in camara:
+		camara.anticipacion_horizontal = anticipacion_horizontal
+	_conectar_gestor_oleadas()
 
 	process_priority = 10
 	camara.process_priority = 20
@@ -49,6 +52,18 @@ func _ready() -> void:
 	if camara.enabled:
 		camara.make_current()
 		camara.reset_smoothing()
+
+# GestorOleadas avisa cuándo empieza y termina un combate; la cámara se
+# bloquea en la arena y se suelta al despejarla.
+func _conectar_gestor_oleadas() -> void:
+	var gestor := get_node_or_null("GestorOleadas")
+	if gestor == null or not gestor.has_signal("combate_iniciado"):
+		return
+	if not camara.has_method("bloquear"):
+		push_warning("Nivel '%s': Camara Nivel no tiene camara_nivel.gd; no habrá bloqueo de arena." % name)
+		return
+	gestor.combate_iniciado.connect(camara.bloquear)
+	gestor.combate_terminado.connect(camara.desbloquear)
 
 # Sin suelo (por ejemplo, la arena del jefe), la cámara usa el borde interior
 # de las paredes laterales de "Limites Nivel".
@@ -95,6 +110,7 @@ func _process(_delta: float) -> void:
 
 func _actualizar_objetivo() -> void:
 	var primero: Node2D = null
+	var vivos: Array[Node2D] = []
 	for candidato in get_tree().get_nodes_in_group("Jugador"):
 		if not candidato is Node2D or not is_ancestor_of(candidato) or candidato.is_queued_for_deletion():
 			continue
@@ -105,9 +121,13 @@ func _actualizar_objetivo() -> void:
 			continue
 		if "vida" in candidato and candidato.vida <= 0:
 			continue
+		vivos.append(candidato)
 		if primero == null or candidato.global_position.x > primero.global_position.x:
 			primero = candidato
+	# jugador_seguido sigue siendo el más adelantado (lo usan otros scripts y las pruebas).
 	jugador_seguido = primero
 	# La cámara pertenece al nivel: sobrevive al jugador que estaba siguiendo.
-	if jugador_seguido != null:
+	if camara.has_method("seguir"):
+		camara.seguir(vivos)
+	elif jugador_seguido != null:
 		camara.global_position = jugador_seguido.global_position + Vector2(anticipacion_horizontal, 0)

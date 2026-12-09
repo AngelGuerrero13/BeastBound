@@ -1,25 +1,132 @@
 extends "res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel_1).gd"
 
+# El escorpión es un hongo_CaC más rápido: el "cabezazo" heredado son sus
+# tenazas (ataque normal, usa HitboxCabezazo y tiempo_anticipacion) y suma
+# un aguijón con veneno como ataque especial con cooldown.
 
-const SPEED = 300.0
-const JUMP_VELOCITY = -400.0
+@export_group("Patrullaje")
+@export var distancia_patrulla: float = 120.0
+@export var velocidad_patrulla: float = 90.0
 
+@export_group("Ataque Aguijón y Veneno")
+@export var dano_aguijon: int = 1
+@export var duracion_veneno: float = 4.0
+@export var dano_veneno_por_segundo: int = 1
+@export var cooldown_aguijon: float = 5.0
+@export var tiempo_anticipacion_aguijon: float = 0.4
+
+@onready var hitbox_aguijon: CollisionShape2D = $ZonaImpacto/HitboxAguijon
+
+const NOMBRE_TIMER_VENENO := "VenenoEscorpion"
+
+var punto_origen: Vector2
+var direccion_patrulla: float = 1.0
+
+func _ready() -> void:
+	super()
+	punto_origen = global_position
+	hitbox_aguijon.set_deferred("disabled", true)
 
 func _physics_process(delta: float) -> void:
-	# Add the gravity.
-	if not is_on_floor():
-		velocity += get_gravity() * delta
+	# Sin jugador a la vista: patrulla. Si lo ve, ataca o muere, usa la IA de enemigo_basico.
+	if (not jugador_objetivo or not is_instance_valid(jugador_objetivo)) and not esta_atacando and vida > 0:
+		gestionar_cooldowns(delta)
+		patrullar()
+		move_and_slide()
+		return
 
-	# Handle jump.
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+	super(delta)
 
-	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
-	var direction := Input.get_axis("ui_left", "ui_right")
-	if direction:
-		velocity.x = direction * SPEED
-	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
+func patrullar() -> void:
+	velocity.x = direccion_patrulla * velocidad_patrulla
+	velocity.y = 0.0
+	voltear_hacia(direccion_patrulla)
 
-	move_and_slide()
+	# Cambia de dirección en los límites de la patrulla o al chocar con una pared
+	if global_position.x >= punto_origen.x + distancia_patrulla:
+		direccion_patrulla = -1.0
+	elif global_position.x <= punto_origen.x - distancia_patrulla:
+		direccion_patrulla = 1.0
+	elif is_on_wall():
+		direccion_patrulla *= -1.0
+
+# Prioriza el aguijón cuando está disponible; si no, tenazas.
+func decidir_ataque(distancia: float) -> String:
+	if distancia <= distancia_ataque_melee:
+		if habilidad_disponible("aguijon"):
+			return "aguijon"
+		elif puede_atacar_normal:
+			return "ataque_normal"
+	return ""
+
+func iniciar_ataque(ataque: String) -> void:
+	if ataque != "aguijon":
+		super(ataque) # tenazas: flujo estándar de enemigo_basico
+		return
+
+	esta_atacando = true
+	aplicar_cooldown("aguijon", cooldown_aguijon)
+	ejecutar_ataque_aguijon(jugador_objetivo)
+
+	await get_tree().create_timer(duracion_ataque).timeout
+	esta_atacando = false
+
+# Tenazas = ejecutar_ataque_normal heredado del hongo (no hace falta reescribirlo).
+
+func ejecutar_ataque_aguijon(objetivo) -> void:
+	if objetivo and is_instance_valid(objetivo):
+		zona_impacto.scale.x = -1 if objetivo.global_position.x < global_position.x else 1
+
+	await get_tree().create_timer(tiempo_anticipacion_aguijon).timeout
+	if vida <= 0:
+		return
+
+	hitbox_aguijon.set_deferred("disabled", false)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	for area in zona_impacto.get_overlapping_areas():
+		var victima = area.get_parent()
+		if victima != self and victima.is_in_group("Jugador") and victima.has_method("recibir_dano"):
+			victima.recibir_dano(dano_aguijon)
+			aplicar_veneno(victima)
+
+	await get_tree().create_timer(0.1).timeout
+	hitbox_aguijon.set_deferred("disabled", true)
+
+func aplicar_veneno(victima: Node) -> void:
+	if not is_instance_valid(victima):
+		return
+	# Si el jugador tiene su propio sistema de veneno, se usa ese.
+	if victima.has_method("aplicar_veneno"):
+		victima.aplicar_veneno(duracion_veneno, dano_veneno_por_segundo)
+		return
+
+	var ticks := int(duracion_veneno)
+	if ticks <= 0:
+		return
+
+	# Si ya está envenenado, solo se refresca la duración (no se acumula).
+	var timer: Timer = victima.get_node_or_null(NOMBRE_TIMER_VENENO)
+	if timer:
+		timer.set_meta("ticks", ticks)
+		return
+
+	# El Timer vive en la víctima: el veneno sigue aunque el escorpión muera.
+	timer = Timer.new()
+	timer.name = NOMBRE_TIMER_VENENO
+	timer.wait_time = 1.0
+	timer.set_meta("ticks", ticks)
+	var dano_tick := dano_veneno_por_segundo
+	timer.timeout.connect(func():
+		if "vida" in victima and victima.vida <= 0:
+			timer.queue_free()
+			return
+		victima.recibir_dano(dano_tick)
+		var restantes: int = timer.get_meta("ticks") - 1
+		timer.set_meta("ticks", restantes)
+		if restantes <= 0:
+			timer.queue_free()
+	)
+	victima.add_child(timer)
+	timer.start()
