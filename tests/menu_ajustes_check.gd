@@ -2,9 +2,10 @@ extends SceneTree
 
 # APPDATA aislada para no modificar los ajustes de la persona.
 func _initialize() -> void:
-	var carpeta := OS.get_environment("APPDATA").replace("\\", "/")
-	if not carpeta.ends_with("/test-appdata") or not OS.get_user_data_dir().replace("\\", "/").begins_with(carpeta + "/"):
-		push_error("Usa APPDATA aislada en test-appdata.")
+	# Solo en una carpeta de datos aislada (contiene /test-appdata): protege partidas y ajustes reales.
+	# En Linux/Flatpak se activa con un override.cfg temporal (ver tests/README.md).
+	if not OS.get_user_data_dir().replace("\\", "/").contains("/test-appdata"):
+		push_error("Ejecuta las pruebas con una carpeta de datos aislada (test-appdata).")
 		quit(1)
 		return
 	call_deferred("_comprobar")

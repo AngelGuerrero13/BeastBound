@@ -1,11 +1,12 @@
 extends SceneTree
 
-# Ejecutar con APPDATA apuntando a una carpeta de pruebas y BEASTBOUND_SAVE_TESTS=1.
+# Ejecutar con una carpeta de datos aislada (test-appdata) y BEASTBOUND_SAVE_TESTS=1.
+const SELECCION_PERSONAJE := "res://ui/seleccion_personaje/seleccion_personaje.tscn"
 func _initialize() -> void:
-	var carpeta_pruebas := OS.get_environment("APPDATA").replace("\\", "/")
-	var datos_usuario := OS.get_user_data_dir().replace("\\", "/")
-	if OS.get_environment("BEASTBOUND_SAVE_TESTS") != "1" or not carpeta_pruebas.ends_with("/test-appdata") or not datos_usuario.begins_with(carpeta_pruebas + "/"):
-		push_error("Usa una carpeta APPDATA aislada terminada en test-appdata para proteger las partidas reales.")
+	# Solo en una carpeta de datos aislada (contiene /test-appdata): protege partidas y ajustes reales.
+	# En Linux/Flatpak se activa con un override.cfg temporal (ver tests/README.md).
+	if not OS.get_user_data_dir().replace("\\", "/").contains("/test-appdata") or OS.get_environment("BEASTBOUND_SAVE_TESTS") != "1":
+		push_error("Ejecuta las pruebas con una carpeta de datos aislada (test-appdata).")
 		quit(1)
 		return
 	call_deferred("_comprobar")
@@ -14,6 +15,24 @@ func _initialize() -> void:
 func _esperar_escena() -> void:
 	await process_frame
 	await process_frame
+
+
+func _esperar_nivel(nombre: String) -> void:
+	var limite := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < limite:
+		await process_frame
+		if current_scene and current_scene.name == nombre and current_scene.can_process():
+			break
+	for i in 6:
+		await process_frame
+	assert(current_scene.name == nombre, "No se abrió " + nombre)
+
+
+func _jugador_p1() -> Node2D:
+	for jugador in get_nodes_in_group("Jugador"):
+		if current_scene.is_ancestor_of(jugador) and jugador.prefijo_input == "p1":
+			return jugador
+	return null
 
 
 func _comprobar() -> void:
@@ -51,7 +70,7 @@ func _comprobar() -> void:
 	assert(boton_guardar.text == "GUARDAR PARTIDA")
 	assert(boton_guardar.get_theme_stylebox("normal") is StyleBoxTexture)
 	assert(boton_guardar.get_theme_stylebox("normal").texture.atlas.resource_path.ends_with("cartel_sin_cuerdas.png"))
-	assert(menu_editable.get_node("Fondo/Imagen Granja").texture.resource_path == "res://ui/introduccion_granja.svg")
+	assert(menu_editable.get_node("Fondo/Imagen Granja").texture.resource_path == "res://ui/Valle pixelado al atardecer.png")
 	for boton in menu_editable.get_node("Centro Menu/Margen Interior/Botones Menu").find_children("*", "TextureButton", true, false):
 		assert(boton.texture_normal != null and boton.texture_pressed != null, "Los sprites del menú deben verse en el editor.")
 	menu_editable.free()
@@ -88,13 +107,17 @@ func _comprobar() -> void:
 		else:
 			cartel.get_node("Boton Partida").pressed.emit()
 		await _esperar_escena()
-		assert(current_scene.scene_file_path == partidas.TUTORIAL)
+		# Crear abre la selección de personaje; el tutorial se carga como escena independiente.
+		assert(current_scene.scene_file_path == SELECCION_PERSONAJE)
 		assert(partidas.espacio_activo == espacio)
 		assert(not partidas.leer(espacio).tutorial_pendiente)
+		root.get_node("Progreso").reiniciar()
+		assert(root.get_node("Progreso").cambiar_nivel(partidas.TUTORIAL) == OK)
+		await _esperar_nivel("Tutorial")
 		var salida: Button = current_scene.get_node("Interfaz Tutorial/Boton Avanzar")
 		var reloj: Timer = current_scene.get_node("Tiempo Practica")
 		assert(not salida.visible and salida.disabled)
-		assert(reloj.wait_time == 60.0 and reloj.time_left > 59.0)
+		assert(reloj.wait_time == 60.0 and reloj.time_left > 58.0)
 		current_scene._avanzar()
 		assert(current_scene.scene_file_path == partidas.TUTORIAL, "No se puede avanzar antes del minuto.")
 		paused = true
@@ -109,16 +132,19 @@ func _comprobar() -> void:
 			assert(change_scene_to_file("res://ui/seleccion_partidas.tscn") == OK)
 			await _esperar_escena()
 			current_scene.espacios.get_child(espacio - 1).get_node("Boton Partida").pressed.emit()
+			await _esperar_escena()
+			assert(current_scene.scene_file_path == SELECCION_PERSONAJE)
+			assert(root.get_node("Progreso").cambiar_nivel(partidas.leer(espacio).escena) == OK)
 		else:
 			reloj.timeout.emit()
 			assert(salida.visible and not salida.disabled)
 			assert(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(salida.get_global_rect()))
 			salida.pressed.emit()
-		await _esperar_escena()
-		assert(current_scene.scene_file_path == partidas.MUNDO)
+		await _esperar_nivel("NivelOleda1")
+		assert(current_scene.scene_file_path == partidas.ESCENAS_NIVEL[1])
 		assert(partidas.espacio_activo == espacio)
 		current_scene.process_mode = Node.PROCESS_MODE_DISABLED
-		var jugador = current_scene.get_node("Nivel 1/Mago")
+		var jugador = _jugador_p1()
 		jugador.global_position += Vector2(espacio * 32, 0)
 		jugador.vida = espacio + 1
 		if espacio == 1:
@@ -133,7 +159,8 @@ func _comprobar() -> void:
 		assert(menu.mensaje.text == "PARTIDA %d GUARDADA." % espacio)
 		assert(partidas.leer(espacio).jugadores[0].vida == espacio + 1)
 		assert(partidas.leer(espacio).nombre == "Equipo %d" % espacio)
-		assert(partidas.leer(espacio).nivel == 1)
+		assert(partidas.leer(espacio).nivel == 1 and partidas.leer(espacio).escena == partidas.ESCENAS_NIVEL[1])
+		assert(partidas.leer(espacio).jugadores[0].prefijo == "p1")
 		var guardado: Dictionary = partidas.leer(espacio)
 		assert(partidas.crear(espacio) == ERR_ALREADY_EXISTS)
 		assert(partidas.leer(espacio) == guardado)
@@ -150,11 +177,16 @@ func _comprobar() -> void:
 		assert(not cartel.get_node("Nombre Nuevo").visible)
 	current_scene.espacios.get_child(0).get_node("Boton Partida").pressed.emit()
 	await _esperar_escena()
+	assert(current_scene.scene_file_path == SELECCION_PERSONAJE)
+	# Entrar al nivel guardado restaura la posición y la vida de cada jugador.
+	root.get_node("Progreso").reiniciar()
+	assert(root.get_node("Progreso").cambiar_nivel(partidas.leer(1).escena) == OK)
+	await _esperar_nivel("NivelOleda1")
 	current_scene.process_mode = Node.PROCESS_MODE_DISABLED
-	var jugador = current_scene.get_node("Nivel 1/Mago")
+	var jugador = _jugador_p1()
 	assert(jugador.global_position == posicion_guardada)
 	assert(jugador.vida == 2)
-	jugador.global_position.x = current_scene.get_node("Nivel 1/Camara Nivel").limit_right - 10
+	jugador.global_position.x = current_scene.camara.limit_right - 10
 	assert(partidas.guardar_actual() == OK)
 	var avance_maximo: int = partidas.leer(1).avance
 	assert(avance_maximo >= 99)

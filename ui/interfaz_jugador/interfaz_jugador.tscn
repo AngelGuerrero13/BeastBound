@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ddkvw5u4b6boi"]
 
-[ext_resource type="Texture2D" uid="uid://c4m0wyrn73wiq" path="res://assets/art/ui/Sprout Lands - UI Pack - Basic pack/Sprout Lands - UI Pack - Basic pack/Sprite sheets/Sprite sheet for Basic Pack.png" id="1_hw4ng"]
+[ext_resource type="Texture2D" uid="uid://c4m0wyrn73wiq" path="res://assets/art/ui/Sprout Lands - UI Pack - Basic pack/Sprite sheets/Sprite sheet for Basic Pack.png" id="1_hw4ng"]
 [ext_resource type="Script" uid="uid://qrukxf2uhi33" path="res://ui/interfaz_jugador/interfaz_jugador.gd" id="1_ywy8n"]
 [ext_resource type="Texture2D" uid="uid://c4m0wyrn73wiq" path="res://assets/art/ui/Sprout Lands - UI Pack - Basic pack/Sprite sheets/Sprite sheet for Basic Pack.png" id="2_4guwc"]
 

@@ -6,15 +6,18 @@ extends Node2D
 @export_range(1.0, 30.0, 0.5) var suavizado_camara: float = 12.0
 
 @onready var camara: Camera2D = $"Camara Nivel"
-@onready var spawner_jugadores = $PuntosSpawn
+@onready var spawner_jugadores = get_node_or_null("PuntosSpawn")
 @export var suelo: TileMapLayer
 
 var jugador_seguido: Node2D
 var cambiando_nivel := false
 
 func _ready() -> void:
-	spawner_jugadores.generar_jugadores()
-	
+	if spawner_jugadores:
+		spawner_jugadores.generar_jugadores()
+	else:
+		push_warning("Nivel '%s': falta el nodo PuntosSpawn; no se generan jugadores." % name)
+
 	var posicion_inicial_x = 0.0
 	var lista_jugadores = get_tree().get_nodes_in_group("Jugador")
 	
@@ -23,18 +26,16 @@ func _ready() -> void:
 		
 	set_meta("inicio_avance", posicion_inicial_x)
 	
-	print("DEBUG nivel: ", scene_file_path, " | suelo = ", suelo)
-	
 	if suelo == null:
 		suelo = find_child("Suelo Pasto", true, false) as TileMapLayer
-	
-	if suelo:
+
+	if suelo and suelo.tile_set and suelo.get_used_rect().has_area():
 		var area: Rect2i = suelo.get_used_rect()
 		var tamano_tile: Vector2i = suelo.tile_set.tile_size
 		camara.limit_left = roundi(suelo.to_global(Vector2(area.position * tamano_tile)).x)
 		camara.limit_right = roundi(suelo.to_global(Vector2(area.end * tamano_tile)).x)
-	else:
-		push_warning("Nivel '%s': falta asignar la capa de suelo." % name)
+	elif not _limitar_camara_con_paredes():
+		push_warning("Nivel '%s': falta asignar la capa de suelo o las paredes laterales." % name)
 	
 	camara.position_smoothing_speed = suavizado_camara
 
@@ -49,6 +50,23 @@ func _ready() -> void:
 		camara.make_current()
 		camara.reset_smoothing()
 
+# Sin suelo (por ejemplo, la arena del jefe), la cámara usa el borde interior
+# de las paredes laterales de "Limites Nivel".
+func _limitar_camara_con_paredes() -> bool:
+	var izquierda := get_node_or_null("Limites Nivel/Paredes Laterales/Colision Izquierda") as CollisionShape2D
+	var derecha := get_node_or_null("Limites Nivel/Paredes Laterales/Colision Derecha") as CollisionShape2D
+	if izquierda == null or derecha == null:
+		return false
+	camara.limit_left = roundi(_borde_pared(izquierda, 1.0))
+	camara.limit_right = roundi(_borde_pared(derecha, -1.0))
+	return true
+
+func _borde_pared(pared: CollisionShape2D, lado: float) -> float:
+	var mitad := 0.0
+	if pared.shape is RectangleShape2D:
+		mitad = pared.shape.size.x * 0.5 * absf(pared.global_scale.x)
+	return pared.global_position.x + mitad * lado
+
 func _salir_del_nivel(cuerpo: Node2D) -> void:
 	if cambiando_nivel or siguiente_nivel.is_empty():
 		return
@@ -59,18 +77,19 @@ func _salir_del_nivel(cuerpo: Node2D) -> void:
 	call_deferred("_cambiar_nivel")
 
 func _cambiar_nivel() -> void:
-	var mundo := get_parent()
-	var resultado: Error
-	if mundo.has_method("ir_al_siguiente_nivel"):
-		resultado = mundo.ir_al_siguiente_nivel()
-	else:
-		resultado = Ajustes.cambiar_escena(siguiente_nivel)
+	# Carga asíncrona conservando las estadísticas de los jugadores.
+	var resultado := Progreso.cambiar_nivel(siguiente_nivel)
 	if resultado != OK:
 		cambiando_nivel = false
 		push_error("No se pudo abrir el siguiente nivel: %s" % error_string(resultado))
 
 func _process(_delta: float) -> void:
 	_actualizar_objetivo()
+	# Un nivel cargado en segundo plano nace en pausa con la cámara apagada;
+	# al empezar a procesarse se enciende.
+	if not camara.enabled:
+		camara.enabled = true
+		camara.reset_smoothing()
 	if not camara.is_current():
 		camara.make_current()
 

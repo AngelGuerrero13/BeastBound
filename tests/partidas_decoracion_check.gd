@@ -19,10 +19,11 @@ func _comprobar() -> void:
 	var hojas: Sprite2D = escena.get_node("Animacion del Fondo/Hojas Animadas")
 	assert(hojas.texture.resource_path.ends_with("fondo_pradera/hojas_flores.png"))
 	var viento: AnimationPlayer = escena.get_node("Animacion del Fondo/Animacion Viento")
-	assert(viento.has_animation("Viento") and viento.autoplay.is_empty())
+	# Desde "Animar vegetación y oleaje del fondo de partidas" el viento se reproduce solo.
+	assert(viento.has_animation("Viento") and viento.autoplay == "Viento")
 	root.add_child(escena)
 	await process_frame
-	assert(not viento.is_playing())
+	assert(viento.is_playing())
 	var ultima_tabla: TextureRect = escena.get_node("Carteles/Cartel 3/Tabla")
 	var volver: Button = escena.get_node("Boton Volver")
 	assert(not ultima_tabla.get_global_rect().intersects(volver.get_global_rect()), "El cartel no debe tocar el boton Volver.")
@@ -33,5 +34,5 @@ func _comprobar() -> void:
 		assert(cartel.get_node("Boton Partida").pressed.get_connections().size() == 1)
 		assert(cartel.get_node("Nombre Nuevo").text_submitted.get_connections().size() == 1)
 	escena.queue_free()
-	print("PASS: tres maderas editables, controles y animacion sin activar.")
+	print("PASS: tres maderas editables, controles y animacion del viento activa.")
 	quit()

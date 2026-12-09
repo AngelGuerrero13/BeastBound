@@ -19,7 +19,13 @@ func generar_jugadores():
 
 		if nuevo_personaje.get("prefijo_input") != null:
 			nuevo_personaje.prefijo_input = prefijo
+		# Vida, daño, energía e inventario que traía del nivel anterior.
+		Progreso.aplicar_a(nuevo_personaje)
+		# Si se entra al nivel de la partida guardada: su vida y posición.
+		Partidas.aplicar_a(nuevo_personaje, get_parent())
 
 		get_parent().call_deferred("add_child", nuevo_personaje)
 
 		i += 1
+
+	Partidas.estado_aplicado(get_parent())

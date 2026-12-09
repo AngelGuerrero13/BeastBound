@@ -7,8 +7,8 @@ extends Area2D
 @onready var animacion: AnimatedSprite2D = $"animaciones espinas"
 
 func _ready() -> void:
-	animacion.sprite_frames.set_animation_loop("vuelo", true)
-	animacion.play("vuelo")
+	animacion.sprite_frames.set_animation_loop("vuelo espinas", true)
+	animacion.play("vuelo espinas")
 
 	body_entered.connect(_cuando_colisiona)
 

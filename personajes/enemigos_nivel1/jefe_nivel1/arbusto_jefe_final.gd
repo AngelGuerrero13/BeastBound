@@ -20,7 +20,7 @@ var puede_atacar: bool = true
 @export var escena_espina: PackedScene
 @onready var detector: Area2D = $Area2D
 @onready var animacion_arbusto: AnimatedSprite2D = $AnimacionArbusto
-@onready var boss_health_bar = $CanvasLayer/BossHealthBar
+@onready var interfaz_jefe: CanvasLayer = $"Interfaz Jefe"
 
 func _ready() -> void:
 	es_jugador = false
@@ -37,6 +37,7 @@ func _ready() -> void:
 	detector.body_entered.connect(_cuando_entra_jugador)
 	detector.body_exited.connect(_cuando_sale_jugador)
 	vida_cambiada.connect(_actualizar_barra_jefe)
+	interfaz_jefe.configurar(vida_maxima, vida)
 	
 	if barra_vida_enemigo:
 		barra_vida_enemigo.max_value = vida_maxima
@@ -74,7 +75,7 @@ func _physics_process(delta:float)-> void:
 
 
 func patrullar() -> void:
-	animacion_arbusto.play("patruya")
+	animacion_arbusto.play("patrullar")
 	
 	if global_position.distance_to(destino_patruya) < 2.0:
 		elegir_destino_patruya()
@@ -147,7 +148,7 @@ func elegir_ataque() -> void:
 		
 		
 func ataque_espinas() -> void:
-	animacion_arbusto.play("ataque_espinas")
+	animacion_arbusto.play("ataque espinas")
 
 	print("¡El arbusto prepara sus espinas!")
 
@@ -175,7 +176,7 @@ func elegir_destino_patruya() -> void:
 		
 		
 func ataque_raices()-> void:
-	animacion_arbusto.play("ataque_raices")
+	animacion_arbusto.play("ataque raices")
 	print("¡Saldran raices del suelo!")
 	
 	await  get_tree().create_timer(0.375).timeout
@@ -195,7 +196,7 @@ func ataque_raices()-> void:
 
 
 func ataque_esporas() -> void:
-	animacion_arbusto.play("ataque_esporas")
+	animacion_arbusto.play("ataque esporas")
 	print("¡La flor del arbusto comienza a abrirse!")
 
 	await get_tree().create_timer(0.375).timeout
@@ -233,7 +234,7 @@ func revisar_fase() -> void:
 		print("¡Fase 2! El arbusto se vuelve más agresivo.")
 
 func _actualizar_barra_jefe(nueva_vida:int) -> void:
-	boss_health_bar.value = nueva_vida
+	interfaz_jefe.actualizar_vida(nueva_vida)
 	
 func morir() -> void:
 	if estado == "muriendo":
@@ -252,7 +253,7 @@ func morir() -> void:
 	if not is_inside_tree():
 		return
 	
-	boss_health_bar.visible = false
+	interfaz_jefe.visible = false
 	ha_muerto.emit()
 	queue_free()
 	

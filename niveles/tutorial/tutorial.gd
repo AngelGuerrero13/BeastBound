@@ -20,8 +20,12 @@ func _ready() -> void:
 
 	if temporizador and temporizador.is_stopped():
 		temporizador.start()
+	# Los jugadores se agregan en diferido: centrar la cámara cuando ya existan.
+	_actualizar_objetivo.call_deferred()
 
 func _process(_delta: float) -> void:
+	if not camara.is_current():
+		camara.make_current()
 	if temporizador and not temporizador.is_stopped():
 		var segundos := ceili(temporizador.time_left)
 		mensaje.text = "PRACTICA TUS HABILIDADES · %02d:%02d" % [floori(segundos / 60.0), segundos % 60]
@@ -49,12 +53,8 @@ func _avanzar() -> void:
 	call_deferred("_cambiar_nivel")
 
 func _cambiar_nivel() -> void:
-	var mundo := get_parent()
-	if not mundo.has_method("ir_al_siguiente_nivel"):
-		push_error("El tutorial no está dentro de Mundo (padre: %s). Ejecuta mundo.tscn." % mundo.name)
-		boton.disabled = false
-		return
-	var resultado: Error = mundo.ir_al_siguiente_nivel()
+	# Carga asíncrona del Nivel 1 conservando las estadísticas de los jugadores.
+	var resultado := Progreso.cambiar_nivel(siguiente_nivel)
 	if resultado != OK:
 		boton.disabled = false
 		mensaje.text = "NO SE PUDO ABRIR EL NIVEL 1. INTENTA DE NUEVO."

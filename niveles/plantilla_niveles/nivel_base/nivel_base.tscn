@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://c70rple81urpg"]
 
 [ext_resource type="Script" uid="uid://ckq7yr4pty45h" path="res://niveles/plantilla_niveles/nivel_base/nivel_base.gd" id="1_cw823"]
+[ext_resource type="PackedScene" uid="uid://cf8qr4gwr7dl2" path="res://ui/interfaz_jugador/interfaz_global.tscn" id="2_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vniob"]
 size = Vector2(1261, 16)
@@ -10,7 +11,6 @@ size = Vector2(16, 140.5)
 
 [node name="NivelBase" type="Node2D" unique_id=76547120]
 script = ExtResource("1_cw823")
-siguiente_nivel = "res://niveles/nivel 2/nivel 2.tscn"
 
 [node name="Ambiente" type="Node2D" parent="." unique_id=1051767340]
 
@@ -52,3 +52,6 @@ position_smoothing_enabled = true
 drag_vertical_enabled = true
 drag_top_margin = 0.4
 drag_bottom_margin = 0.4
+
+[node name="Interfaz Global" parent="." unique_id=1176805796 instance=ExtResource("2_hud")]
+editor_description = "HUD de los jugadores (retrato y corazones). Lo heredan todos los niveles."

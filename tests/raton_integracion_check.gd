@@ -1,10 +1,20 @@
 extends SceneTree
 
 func _initialize() -> void:
-	if not OS.get_user_data_dir().replace("\\", "/").contains("/test-appdata/"):
+	if not OS.get_user_data_dir().replace("\\", "/").contains("/test-appdata"):
 		quit(1)
 		return
 	call_deferred("_comprobar")
+
+func _esperar_nivel(nombre: String) -> void:
+	var limite := Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < limite:
+		await process_frame
+		if current_scene and current_scene.name == nombre and current_scene.can_process():
+			break
+	for i in 6:
+		await process_frame
+	assert(current_scene.name == nombre, "No se abrió " + nombre)
 
 func _esperar() -> void:
 	await process_frame
@@ -15,20 +25,24 @@ func _comprobar() -> void:
 	var ajustes = root.get_node("Ajustes")
 	ajustes.jugadores_seleccionados = {"p2": 3}
 	root.get_node("Partidas").estado_pendiente = {}
-	var escena = load("res://personajes/clases_jugador/raton_tirador/raton_tirador.tscn")
+	root.get_node("Progreso").reiniciar()
+	var escena = load("res://personajes/clases_jugador/tirador/tirador.tscn")
 	var editable = escena.instantiate()
 	assert(editable.get_script().get_base_script().resource_path == "res://personajes/personajeBase/personaje_base.gd")
 	var dibujo: AnimatedSprite2D = editable.get_node("Imagen Personaje/Animacion Raton")
 	for animacion in dibujo.sprite_frames.get_animation_names():
 		assert(dibujo.sprite_frames.get_frame_texture(animacion, 0) != null)
-	assert(editable.get_node("Colision Cuerpo").shape != null)
+	assert(editable.get_node("HitBox/Colision Cuerpo").shape != null)
 	assert(editable.retrato != null)
 	editable.free()
-	assert(change_scene_to_file("res://niveles/mundo.tscn") == OK)
-	await _esperar()
-	var mundo = current_scene
+	# Sin Mundo: cada nivel es una escena independiente cargada con Progreso.
+	var arranque := Node.new()
+	root.add_child(arranque)
+	current_scene = arranque
+	assert(root.get_node("Progreso").cambiar_nivel("res://niveles/tutorial/tutorial.tscn") == OK)
+	await _esperar_nivel("Tutorial")
 	for indice in range(2):
-		var nivel = mundo.nivel_actual
+		var nivel = current_scene
 		var raton: CharacterBody2D
 		for jugador in get_nodes_in_group("Jugador"):
 			if nivel.is_ancestor_of(jugador) and jugador.prefijo_input == "p2":
@@ -71,8 +85,8 @@ func _comprobar() -> void:
 		assert(flecha.get_node("Imagen Flecha/Punta Flecha") is Polygon2D)
 		flecha.queue_free()
 		if indice == 0:
-			assert(mundo.ir_al_siguiente_nivel() == OK)
-			await _esperar()
+			nivel._cambiar_nivel()
+			await _esperar_nivel("NivelOleda1")
 	print("PASS: ratón visible desde selección 3, movimiento heredado en cuatro direcciones, P2 independiente, salto, daño, disparo y paso Tutorial → Nivel 1.")
 	quit()
 
