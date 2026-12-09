@@ -18,15 +18,15 @@ position = Vector2(0, 23)
 position = Vector2(12, 0)
 texture = ExtResource("2_2g0vp")
 
-[node name="Colision Cuerpo" parent="." index="2" unique_id=1954197429]
-position = Vector2(0, 10)
-
-[node name="Colision Sombra" parent="." index="3" unique_id=1812325256]
+[node name="Colision Sombra" parent="." index="2" unique_id=1812325256]
 position = Vector2(0, 23)
 
-[node name="Barra Ataque Cargado" parent="." index="6" unique_id=511213222]
+[node name="Barra Ataque Cargado" parent="." index="5" unique_id=511213222]
 visible = false
 
-[node name="Barra Vida Enemigo" parent="." index="7" unique_id=26031977]
+[node name="Barra Vida Enemigo" parent="." index="6" unique_id=26031977]
 offset_top = -24.0
 offset_bottom = -6.0
+
+[node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
+position = Vector2(0, 10)

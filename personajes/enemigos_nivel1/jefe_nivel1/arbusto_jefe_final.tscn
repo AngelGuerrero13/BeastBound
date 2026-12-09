@@ -5,6 +5,23 @@
 [ext_resource type="PackedScene" uid="uid://8p85xcbmjjs7" path="res://personajes/enemigos_nivel1/jefe_nivel1/espina.tscn" id="3_5ppkt"]
 [ext_resource type="Texture2D" uid="uid://d2wsvhtxwo25v" path="res://personajes/enemigos_nivel1/jefe_nivel1/Hoja de sprites del jefe planta】【。.png" id="3_48aci"]
 [ext_resource type="Texture2D" uid="uid://bonugprwhitj" path="res://personajes/enemigos_nivel1/jefe_nivel1/Hoja Sombría_ Animaciones de Reposo y Patrulla.png" id="4_5ppkt"]
+[ext_resource type="Texture2D" uid="uid://bhjjtwm7xul72" path="res://assets/art/ui/Pixel UI pack 3/04.png" id="5_barra"]
+[ext_resource type="Script" uid="uid://b1f6bfiscxyr8" path="res://personajes/enemigoBasico/BossHealtBar.gd" id="6_barra"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_barra_fondo"]
+atlas = ExtResource("5_barra")
+region = Rect2(287.78485, 1.7737589, 45.292694, 10.414786)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_barra_marco"]
+atlas = ExtResource("5_barra")
+region = Rect2(-0.29074955, 2.0050716, 48.953724, 12.5348835)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_barra_relleno"]
+atlas = ExtResource("5_barra")
+region = Rect2(50.100906, 2.5720787, 44.761986, 10.866425)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_golpe_jefe"]
+size = Vector2(20, 22)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4g8of"]
 size = Vector2(640, 360)
@@ -285,6 +302,14 @@ visible = false
 position = Vector2(-1.4305115e-06, 0.5)
 scale = Vector2(0.33333328, 0.3125)
 
+[node name="HitBox" parent="." index="4" unique_id=1019743775]
+editor_description = "Capa 3 (Enemigo): la zona que reciben los golpes de los jugadores."
+collision_layer = 4
+
+[node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
+position = Vector2(0, 7)
+shape = SubResource("RectangleShape2D_golpe_jefe")
+
 [node name="Barra Ataque Cargado" parent="." index="7" unique_id=511213222]
 offset_left = -6.0
 offset_top = -18.0
@@ -295,3 +320,20 @@ offset_bottom = -1.0
 offset_top = -22.0
 offset_right = 42.0
 offset_bottom = -4.0
+
+[node name="Interfaz Jefe" type="CanvasLayer" parent="." unique_id=1702938411]
+editor_description = "Barra de vida global del jefe, fija arriba de la pantalla. La actualiza arbusto_jefe_final.gd."
+layer = 5
+script = ExtResource("6_barra")
+
+[node name="Barra Vida Jefe" type="TextureProgressBar" parent="Interfaz Jefe" unique_id=884213576]
+offset_left = 222.0
+offset_top = 10.0
+offset_right = 271.0
+offset_bottom = 23.0
+scale = Vector2(4, 4)
+max_value = 30.0
+value = 30.0
+texture_under = SubResource("AtlasTexture_barra_fondo")
+texture_over = SubResource("AtlasTexture_barra_marco")
+texture_progress = SubResource("AtlasTexture_barra_relleno")
