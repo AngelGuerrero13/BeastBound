@@ -14,10 +14,10 @@ escenas_personajes = Array[PackedScene]([ExtResource("4_pdd5j"), ExtResource("2_
 position = Vector2(1, 1)
 
 [node name="Spawn2" type="Marker2D" parent="." unique_id=2115316019]
-position = Vector2(4, 1)
+position = Vector2(25, 1)
 
 [node name="Spawn3" type="Marker2D" parent="." unique_id=102140855]
-position = Vector2(1, 4)
+position = Vector2(1, 25)
 
 [node name="Spawn4" type="Marker2D" parent="." unique_id=1059058207]
-position = Vector2(4, 4)
+position = Vector2(25, 25)

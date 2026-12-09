@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://ekvk3ftdwj0w" path="res://niveles/tutorial/tutorial.tscn" id="2_u22hk"]
 [ext_resource type="Texture2D" uid="uid://bjjemqk4bxftb" path="res://assets/art/ui/mapa/tileset desierto mapa.png" id="3_hyli6"]
 [ext_resource type="PackedScene" uid="uid://dbq710apt56s4" path="res://niveles/nivel 1/nivel_oleda_1.tscn" id="3_jlt3d"]
-[ext_resource type="PackedScene" path="res://niveles/nivel 2/nivel 2.tscn" id="3_u22hk"]
+[ext_resource type="PackedScene" path="res://niveles/nivel 2/nivel_oleada_2.tscn" id="3_u22hk"]
 [ext_resource type="Texture2D" uid="uid://cwhbueik2ffh1" path="res://assets/art/ui/mapa/tileset bosque mapa.png" id="4_8k142"]
 [ext_resource type="Texture2D" uid="uid://b5rqshm3m17tf" path="res://assets/art/ui/mapa/tileset prodigia 2 mapa.png" id="4_qr8jk"]
 [ext_resource type="Texture2D" uid="uid://c0ik6nwe2841y" path="res://assets/art/ui/mapa/Tileset prodigia mapa.png" id="4_ugymr"]

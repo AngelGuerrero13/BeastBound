@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://c70rple81urpg" path="res://niveles/plantilla_niveles/nivel_base/nivel_base.tscn" id="1_y12bo"]
 [ext_resource type="PackedScene" uid="uid://bcenw2rnuxqwv" path="res://niveles/spawn/puntos_spawn.tscn" id="2_5myg4"]
+[ext_resource type="Script" uid="uid://el5fstw1xw41" path="res://niveles/plantilla_niveles/nivel_jefe_base/gestor_jefe.gd" id="3_gestor"]
+[ext_resource type="Theme" uid="uid://3sqk08dminil" path="res://ui/tema_menu.tres" id="5_tema"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5myg4"]
 size = Vector2(892, 16)
@@ -29,6 +31,8 @@ shape = SubResource("RectangleShape2D_h6hl3")
 position = Vector2(866, 116)
 
 [node name="GestorJefe" type="Node2D" parent="." index="5" unique_id=1341069168]
+editor_description = "Al morir el jefe abre ZonaSalida; cuando todos los jugadores vivos la cruzan, carga Siguiente Nivel conservando sus estadisticas."
+script = ExtResource("3_gestor")
 
 [node name="PosicionJefe" type="Marker2D" parent="GestorJefe" index="0" unique_id=182908284]
 position = Vector2(556, 118)
@@ -41,3 +45,22 @@ collision_mask = 2
 [node name="AreaActivacion" type="CollisionShape2D" parent="GestorJefe/ZonaSalida" index="0" unique_id=1153791471]
 position = Vector2(0, 1.5)
 shape = SubResource("RectangleShape2D_07rpb")
+
+[node name="Interfaz Salida" type="CanvasLayer" parent="GestorJefe" index="2" unique_id=1938467201]
+layer = 4
+
+[node name="Aviso Salida" type="Label" parent="GestorJefe/Interfaz Salida" unique_id=603318472]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 300.0
+offset_bottom = 330.0
+grow_horizontal = 2
+theme = ExtResource("5_tema")
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.22, 0.14, 0.08, 1)
+theme_override_constants/outline_size = 6
+text = "¡JEFE DERROTADO! AVANZA HACIA LA SALIDA"
+horizontal_alignment = 1
+vertical_alignment = 1
+

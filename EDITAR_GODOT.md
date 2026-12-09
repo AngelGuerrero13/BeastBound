@@ -29,15 +29,20 @@ Abre `niveles/nivel 1/nivel 1.tscn`.
 
 Las capas 1 a 10 usan los TileSet `assets/art/fondos/vegetacion_editable/01_Siluetas.tres` a `10_MalezaInferior.tres`; los nombres de esos archivos se conservan. **Color Fondo** usa `color_fondo.png` de esa carpeta. No se han añadido fondos. Para pintar piezas completas, usa **TileMap → Patrones**. Más detalles en `assets/art/fondos/vegetacion_editable/COMO_EDITAR.md`.
 
-La escena `niveles/mundo.tscn` contiene **Nivel 1** y **Nivel 2** como instancias guardadas, con sus hijos editables. Expande cada nivel en el árbol para editar suelo, personajes, límites, cámara y marcadores. Nivel 2 está oculto en Mundo para que los dibujos de ambos niveles no se superpongan; abre su escena propia para ver y editar su suelo. Al jugar, solo el nivel activo procesa movimiento, colisiones, cámara e interfaz.
+Cada nivel es una escena independiente: `niveles/tutorial/tutorial.tscn`, `niveles/nivel 1/nivel_oleda_1.tscn`, `niveles/nivel 1/JefeZona/jefe_nivel_1.tscn` y `niveles/nivel 2/nivel_oleada_2.tscn`. Los niveles de oleadas heredan de `niveles/plantilla_niveles/nivel_oleada_base/nivel_oleda.tscn` y la arena del jefe de `nivel_jefe_base.tscn`; ambas heredan de `nivel_base.tscn`, que trae **Interfaz Global** (el HUD), la cámara y los límites.
 
-## Paso al Nivel 2
+## Paso entre niveles
 
-En `niveles/nivel 1/nivel 1.tscn`, **Salida Derecha → Colision Salida** es la zona que abre Nivel 2 al atravesar el extremo derecho. **Limites Nivel → Paredes Laterales → Colision Derecha** está desactivada para permitir el paso. El destino está en **Nivel 1 → Siguiente Nivel** en el Inspector.
+El autoload **Progreso** (`niveles/progreso.gd`) carga cada nivel en segundo plano con la pantalla de carga y conserva vida, vida máxima, daño, energía e inventario de cada jugador:
 
-Abre `niveles/nivel 2/nivel 2.tscn`. **Fondo → Suelo Pasto** contiene las mismas baldosas y dimensiones del Nivel 1, sin color de fondo, vegetación ni polen. Su TileSet usa `assets/art/fondos/MagicMarketFondo/Tilesets/TilesetFloor.png`; no se añadió ninguna textura de fondo. Los límites, cámara, personajes y marcadores siguen siendo nodos editables. El Nivel 2 conserva su pared derecha porque todavía no hay un Nivel 3.
+- Tutorial → **Boton Avanzar** abre el **Siguiente Nivel** del nodo raíz (Nivel 1).
+- Nivel 1 → al terminar las oleadas, **GestorOleadas → ZonaSalida** abre **Escena Jefe**.
+- Arena del jefe → al derrotar a **GestorJefe → Jefe Arbusto** se activa **ZonaSalida**; cuando todos los jugadores vivos la cruzan, se abre **GestorJefe → Siguiente Nivel** (`nivel_oleada_2.tscn`).
+- El mapa selector abre directamente la escena elegida en **Escenas Niveles**.
 
-Al jugar desde el menú, el mundo desactiva Nivel 1 y activa el nodo Nivel 2 ya guardado en la escena, conservando la vida del jugador. Guardar y cargar recuerda el nivel, la posición y la vida; el porcentaje de avance empieza de cero al cambiar de nivel. Las partidas antiguas del Nivel 1 siguen cargando.
+Abre `niveles/nivel 2/nivel_oleada_2.tscn`. **Fondo → Suelo Pasto** contiene las mismas baldosas y dimensiones del Nivel 1, sin color de fondo, vegetación ni polen. Su TileSet usa `assets/art/fondos/MagicMarketFondo/Tilesets/TilesetFloor.png`; no se añadió ninguna textura de fondo. Los enemigos de cada oleada se asignan en **GestorOleadas** desde el Inspector.
+
+Guardar recuerda la escena del nivel, la posición y la vida de cada jugador (por p1…p4). Al volver a entrar a ese nivel desde el mapa, los jugadores aparecen donde se guardó. Las partidas guardadas con la antigua escena Mundo conservan su nivel, pero no las posiciones.
 
 **Polen Suave** guarda en la escena una textura `GradientTexture2D` de 2 × 2 píxeles y un gradiente de aparición y desaparición. Son 360 partículas repartidas a lo largo del nivel, de 1 a 2,5 px/s, escala de 0,65 a 1,05 y opacidad máxima del 62%; se dibujan detrás de los personajes y de su interfaz. No añade fondos ni rayos de luz.
 

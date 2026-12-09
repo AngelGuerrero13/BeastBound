@@ -230,4 +230,7 @@ func ir_al_jefe() -> void:
 		tween.tween_property(fundido, "modulate:a", 1.0, 0.8)
 		await tween.finished
 	
-	get_tree().call_deferred("change_scene_to_file", escena_jefe)
+	# Carga asíncrona conservando vida, daño y energía de los jugadores.
+	if Progreso.cambiar_nivel(escena_jefe) != OK:
+		cambiando_escena = false
+		push_error("No se pudo abrir la escena del jefe: %s" % escena_jefe)

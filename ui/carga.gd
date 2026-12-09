@@ -102,7 +102,7 @@ func _esperar_dibujo() -> void:
 
 func _mostrar_error() -> void:
 	set_process(false)
-	texto_estado.text = "No se pudo cargar el mapa."
+	texto_estado.text = "No se pudo cargar la escena."
 	porcentaje.hide()
 	boton_volver.show()
 	boton_volver.grab_focus()

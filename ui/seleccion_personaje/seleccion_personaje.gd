@@ -36,6 +36,7 @@ func iniciar_juego():
 	if inicio_pendiente:
 		return
 	Ajustes.jugadores_seleccionados = jugadores_listos.duplicate()
+	Progreso.reiniciar()
 	inicio_pendiente = true
 	mensaje_inicio.text = "Cargando mapa..."
 	mensaje_inicio.show()

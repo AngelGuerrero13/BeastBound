@@ -1,5 +1,13 @@
 [gd_scene format=3 uid="uid://cu5eg1o0kbq4p"]
 
 [ext_resource type="PackedScene" uid="uid://c3nrxyj8e7jxp" path="res://niveles/plantilla_niveles/nivel_jefe_base/nivel_jefe_base.tscn" id="1_hlybh"]
+[ext_resource type="PackedScene" uid="uid://dcsc42p762drd" path="res://personajes/enemigos_nivel1/jefe_nivel1/arbusto_jefe_final.tscn" id="2_jefe"]
 
 [node name="JefeNivel1" unique_id=76547120 instance=ExtResource("1_hlybh")]
+
+[node name="GestorJefe" parent="." index="5" unique_id=1341069168 node_paths=PackedStringArray("jefe")]
+jefe = NodePath("Jefe Arbusto")
+siguiente_nivel = "res://niveles/nivel 2/nivel_oleada_2.tscn"
+
+[node name="Jefe Arbusto" parent="GestorJefe" unique_id=1127734650 instance=ExtResource("2_jefe")]
+position = Vector2(556, 118)
