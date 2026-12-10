@@ -5,14 +5,26 @@
 [ext_resource type="PackedScene" uid="uid://b2fotkioobix8" path="res://personajes/enemigos_nivel2/Phantom Volador/proyectil_phantom.tscn" id="3_h2dk3"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6epcc"]
+radius = 9.0
+height = 62.0
 
 [node name="Phantom volador" unique_id=1382673604 instance=ExtResource("1_k0otf")]
 script = ExtResource("2_k0otf")
 escena_proyectil = ExtResource("3_h2dk3")
-altura_flote = 50.0
-rango_ataque = 250.0
+altura_flote = 40.0
+rango_ataque = 220.0
+tiempo_recarga_normal = 2.2
+velocidad = 80.0
+
+[node name="HitBox" parent="." index="3" unique_id=1019743775]
+collision_layer = 4
+collision_mask = 19
 
 [node name="Colision Cuerpo" parent="HitBox" parent_id_path=PackedInt32Array(1019743775) index="0" unique_id=862487744]
+position = Vector2(0, -14)
+editor_description = "Va desde la sombra hasta el cuerpo en el aire: los ataques cuerpo a cuerpo lo alcanzan al pasar por debajo."
 shape = SubResource("CapsuleShape2D_6epcc")
 
 [node name="Origen Disparo" type="Marker2D" parent="." index="8" unique_id=1958487235]
+position = Vector2(10, -39)
+editor_description = "Desde aquí sale el proyectil. phantom_volador.gd lo sube a la altura de vuelo y lo pone delante."
