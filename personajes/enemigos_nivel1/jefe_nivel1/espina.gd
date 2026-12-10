@@ -1,29 +1,89 @@
+
 extends Area2D
 
 @export var velocidad: float = 180.0
 @export var dano: int = 1
 @export var tiempo_vida: float = 3.0
 
+var direccion: Vector2 = Vector2.LEFT
+var impacto: bool = false
+
 @onready var animacion: AnimatedSprite2D = $"animaciones espinas"
 
-func _ready() -> void:
-	animacion.sprite_frames.set_animation_loop("vuelo espinas", true)
-	animacion.play("vuelo espinas")
 
-	body_entered.connect(_cuando_colisiona)
+func _ready() -> void:
+
+	direccion = direccion.normalized()
+
+	monitoring = true
+	collision_layer = 0
+	collision_mask = 2
+	monitoring = true
+	animacion.play("vuelo espinas")
+	animacion.rotation = direccion.angle() + PI
+
+	if not body_entered.is_connected(_cuando_colisiona):
+		body_entered.connect(_cuando_colisiona)
+
+	if not area_entered.is_connected(_cuando_entra_area):
+		area_entered.connect(_cuando_entra_area)
 
 	await get_tree().create_timer(tiempo_vida).timeout
 	queue_free()
 
 
 func _physics_process(delta: float) -> void:
-	global_position.x -= velocidad * delta
+
+	if impacto:
+		return
+
+	global_position += direccion * velocidad * delta
 
 
 func _cuando_colisiona(cuerpo: Node2D) -> void:
-	if is_queued_for_deletion():
+
+	print("CUERPO DETECTADO: ", cuerpo.get_path())
+
+	aplicar_dano(cuerpo)
+
+
+func _cuando_entra_area(area: Area2D) -> void:
+
+	print("AREA DETECTADA: ", area.get_path())
+	print("PADRE DEL AREA: ", area.get_parent().name)
+
+	aplicar_dano(area)
+
+
+func aplicar_dano(objetivo: Node) -> void:
+
+	if impacto or is_queued_for_deletion():
 		return
 
-	if cuerpo.is_in_group("Jugador"):
-		cuerpo.recibir_dano(dano)
-		queue_free()
+	var candidato: Node = objetivo
+
+	while is_instance_valid(candidato):
+
+		if candidato.is_in_group("Jugador"):
+
+			print("JUGADOR ENCONTRADO: ", candidato.name)
+
+			if candidato.has_method("recibir_dano"):
+
+				impacto = true
+
+				candidato.recibir_dano(dano)
+
+				print("DAÑO APLICADO: ", dano)
+
+				queue_free()
+				return
+
+			else:
+				print("ERROR: No tiene recibir_dano")
+
+			return
+
+		candidato = candidato.get_parent()
+
+	print("Impacto ignorado: no pertenece al jugador")
