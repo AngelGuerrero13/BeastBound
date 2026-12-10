@@ -14,7 +14,11 @@
 [ext_resource type="TileSet" uid="uid://omtg8kqqrt0m" path="res://assets/art/fondos/vegetacion_editable/08_ArbustosConFlores.tres" id="10_68b6s"]
 [ext_resource type="TileSet" uid="uid://ct6f4uwe31wgn" path="res://assets/art/fondos/vegetacion_editable/09_Piedras.tres" id="11_7vsef"]
 [ext_resource type="TileSet" uid="uid://b06hmalywha0n" path="res://assets/art/fondos/vegetacion_editable/10_MalezaInferior.tres" id="12_gt2hc"]
-[ext_resource type="PackedScene" uid="uid://dcsc42p762drd" path="res://personajes/enemigos_nivel1/jefe_nivel1/arbusto_jefe_final.tscn" id="16_ipki5"]
+[ext_resource type="PackedScene" uid="uid://bjp30gibi1pc" path="res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel1).tscn" id="20_cac"]
+[ext_resource type="PackedScene" uid="uid://cls33u2m5qch8" path="res://personajes/enemigos_nivel1/hongo_explosivo/hongo_explosivo.tscn" id="21_explosivo"]
+[ext_resource type="PackedScene" uid="uid://boaiy5jhvwiia" path="res://personajes/enemigos_nivel1/hongo_tanque/hongo_tanque.tscn" id="22_tanque"]
+[ext_resource type="PackedScene" uid="uid://cmgs18jfyukj0" path="res://personajes/enemigos_nivel1/hongo_tirador/hongo_tirador.tscn" id="23_tirador"]
+[ext_resource type="Script" uid="uid://dav1n2nuc8e1l" path="res://niveles/plantilla_niveles/nivel_oleada_base/emboscada.gd" id="24_emboscada"]
 
 [sub_resource type="Gradient" id="Gradient_punto_polen"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
@@ -162,6 +166,10 @@ size = Vector2(16, 164)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_q2k40"]
 size = Vector2(20, 166)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_emboscada4"]
+size = Vector2(20, 164)
+
 
 [node name="NivelOleda1" unique_id=76547120 node_paths=PackedStringArray("suelo") instance=ExtResource("1_gg34e")]
 script = ExtResource("2_oyqr2")
@@ -332,23 +340,140 @@ position = Vector2(4807, 128)
 shape = SubResource("RectangleShape2D_ipki5")
 
 [node name="GestorOleadas" parent="." index="4" unique_id=61592127]
-oleada_1_enemigos = Array[PackedScene]([ExtResource("16_ipki5")])
+editor_description = "Nivel 1, dificultad normal. Cada oleada mezcla enemigos; desde la 2, una 'Emboscada Oleada N' entra por detrás para acorralar. Entre arenas hay 4 emboscadas por contacto, también por detrás."
+oleada_1_enemigos = Array[PackedScene]([ExtResource("20_cac"),ExtResource("23_tirador"),ExtResource("20_cac")])
+oleada_2_enemigos = Array[PackedScene]([ExtResource("20_cac"),ExtResource("21_explosivo"),ExtResource("23_tirador")])
+oleada_3_enemigos = Array[PackedScene]([ExtResource("22_tanque"),ExtResource("20_cac"),ExtResource("23_tirador")])
+oleada_4_enemigos = Array[PackedScene]([ExtResource("20_cac"),ExtResource("22_tanque"),ExtResource("23_tirador"),ExtResource("20_cac")])
+oleada_5_enemigos = Array[PackedScene]([ExtResource("22_tanque"),ExtResource("20_cac"),ExtResource("23_tirador"),ExtResource("21_explosivo"),ExtResource("20_cac")])
 escena_jefe = "uid://cu5eg1o0kbq4p"
 
 [node name="Emboscada 1" parent="GestorOleadas/Emboscadas" parent_id_path=PackedInt32Array(360792914) index="0" unique_id=739327426]
-enemigos = Array[PackedScene]([])
+editor_description = "Entre la oleada 1 y la 2: CaC + Explosivo por detrás."
+position = Vector2(950, 91)
+enemigos = Array[PackedScene]([ExtResource("20_cac"),ExtResource("21_explosivo")])
 
-[node name="Emboscada 2" parent="GestorOleadas/Emboscadas" parent_id_path=PackedInt32Array(360792914) index="1" unique_id=202051366]
+[node name="PuntoSpawn" parent="GestorOleadas/Emboscadas/Emboscada 1" index="1" unique_id=1201942678]
+position = Vector2(-190, 24)
+
+[node name="Emboscada 2" parent="GestorOleadas/Emboscadas" parent_id_path=PackedInt32Array(360792914) index="1" unique_id=202051366 node_paths=PackedStringArray("punto_spawn")]
+editor_description = "Entre la oleada 2 y la 3: Tirador + CaC por detrás."
+visible = true
+position = Vector2(1800, 115)
+collision_layer = 0
+collision_mask = 2
+enemigos = Array[PackedScene]([ExtResource("23_tirador"),ExtResource("20_cac")])
+punto_spawn = NodePath("PuntoSpawn")
+
+[node name="AreaActivacion" parent="GestorOleadas/Emboscadas/Emboscada 2" index="0" unique_id=839317855]
 visible = true
 
-[node name="Emboscada 3" parent="GestorOleadas/Emboscadas" parent_id_path=PackedInt32Array(360792914) index="2" unique_id=1391179913]
+[node name="PuntoSpawn" parent="GestorOleadas/Emboscadas/Emboscada 2" index="1" unique_id=1105941415]
 visible = true
+position = Vector2(-200, 0)
+
+[node name="Emboscada 3" parent="GestorOleadas/Emboscadas" parent_id_path=PackedInt32Array(360792914) index="2" unique_id=1391179913 node_paths=PackedStringArray("punto_spawn")]
+editor_description = "Entre la oleada 3 y la 4: Tanque + CaC por detrás."
+visible = true
+position = Vector2(2750, 115)
+collision_layer = 0
+collision_mask = 2
+enemigos = Array[PackedScene]([ExtResource("22_tanque"),ExtResource("20_cac")])
+punto_spawn = NodePath("PuntoSpawn")
 
 [node name="AreaActivacion" parent="GestorOleadas/Emboscadas/Emboscada 3" index="0" unique_id=1036715267]
 visible = true
 
 [node name="PuntoSpawn" parent="GestorOleadas/Emboscadas/Emboscada 3" index="1" unique_id=1306223896]
 visible = true
+position = Vector2(-200, 0)
+
+[node name="Emboscada 4" type="Area2D" parent="GestorOleadas/Emboscadas" index="3" unique_id=1572846390 node_paths=PackedStringArray("punto_spawn")]
+editor_description = "Entre la oleada 4 y la 5: Tirador + Explosivo + CaC por detrás."
+position = Vector2(3750, 115)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("24_emboscada")
+enemigos = Array[PackedScene]([ExtResource("23_tirador"),ExtResource("21_explosivo"),ExtResource("20_cac")])
+punto_spawn = NodePath("PuntoSpawn")
+
+[node name="AreaActivacion" type="CollisionShape2D" parent="GestorOleadas/Emboscadas/Emboscada 4" index="0" unique_id=1840673125]
+shape = SubResource("RectangleShape2D_emboscada4")
+
+[node name="PuntoSpawn" type="Marker2D" parent="GestorOleadas/Emboscadas/Emboscada 4" index="1" unique_id=1093582764]
+position = Vector2(-200, 0)
+
+[node name="Emboscada Oleada 2" type="Area2D" parent="GestorOleadas/Emboscadas" index="4" unique_id=1311824571 node_paths=PackedStringArray("punto_spawn")]
+editor_description = "Acorrala en la oleada 2: CaC + CaC entran por detrás (izquierda) 2,5 s después de que empiece. Mueve PuntoSpawn para cambiar de dónde salen."
+position = Vector2(1190, 115)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("24_emboscada")
+enemigos = Array[PackedScene]([ExtResource("20_cac"),ExtResource("20_cac")])
+punto_spawn = NodePath("PuntoSpawn")
+oleada = 2
+retraso = 2.5
+
+[node name="AreaActivacion" type="CollisionShape2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 2" index="0" unique_id=1448021936]
+shape = SubResource("RectangleShape2D_emboscada4")
+disabled = true
+
+[node name="PuntoSpawn" type="Marker2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 2" index="1" unique_id=1590237718]
+
+[node name="Emboscada Oleada 3" type="Area2D" parent="GestorOleadas/Emboscadas" index="5" unique_id=1622419087 node_paths=PackedStringArray("punto_spawn")]
+editor_description = "Acorrala en la oleada 3: Explosivo + CaC entran por detrás (izquierda) 2,5 s después de que empiece. Mueve PuntoSpawn para cambiar de dónde salen."
+position = Vector2(2150, 115)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("24_emboscada")
+enemigos = Array[PackedScene]([ExtResource("21_explosivo"),ExtResource("20_cac")])
+punto_spawn = NodePath("PuntoSpawn")
+oleada = 3
+retraso = 2.5
+
+[node name="AreaActivacion" type="CollisionShape2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 3" index="0" unique_id=1734560291]
+shape = SubResource("RectangleShape2D_emboscada4")
+disabled = true
+
+[node name="PuntoSpawn" type="Marker2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 3" index="1" unique_id=1856201744]
+
+[node name="Emboscada Oleada 4" type="Area2D" parent="GestorOleadas/Emboscadas" index="6" unique_id=1967302815 node_paths=PackedStringArray("punto_spawn")]
+editor_description = "Acorrala en la oleada 4: Explosivo entran por detrás (izquierda) 2,5 s después de que empiece. Mueve PuntoSpawn para cambiar de dónde salen."
+position = Vector2(3110, 115)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("24_emboscada")
+enemigos = Array[PackedScene]([ExtResource("21_explosivo")])
+punto_spawn = NodePath("PuntoSpawn")
+oleada = 4
+retraso = 2.5
+
+[node name="AreaActivacion" type="CollisionShape2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 4" index="0" unique_id=1078415629]
+shape = SubResource("RectangleShape2D_emboscada4")
+disabled = true
+
+[node name="PuntoSpawn" type="Marker2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 4" index="1" unique_id=1189526730]
+
+[node name="Emboscada Oleada 5" type="Area2D" parent="GestorOleadas/Emboscadas" index="7" unique_id=1290637841 node_paths=PackedStringArray("punto_spawn")]
+editor_description = "Acorrala en la oleada 5: Tanque + Tirador entran por detrás (izquierda) 2,5 s después de que empiece. Mueve PuntoSpawn para cambiar de dónde salen."
+position = Vector2(4070, 115)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("24_emboscada")
+enemigos = Array[PackedScene]([ExtResource("22_tanque"),ExtResource("23_tirador")])
+punto_spawn = NodePath("PuntoSpawn")
+oleada = 5
+retraso = 2.5
+
+[node name="AreaActivacion" type="CollisionShape2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 5" index="0" unique_id=1301748952]
+shape = SubResource("RectangleShape2D_emboscada4")
+disabled = true
+
+[node name="PuntoSpawn" type="Marker2D" parent="GestorOleadas/Emboscadas/Emboscada Oleada 5" index="1" unique_id=1412850063]
 
 [node name="AreaActivacion" parent="GestorOleadas/ZonaSalida" parent_id_path=PackedInt32Array(100756854) index="0" unique_id=80546213]
 position = Vector2(0, 27)

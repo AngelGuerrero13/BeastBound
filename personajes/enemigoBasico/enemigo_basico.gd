@@ -24,6 +24,8 @@ func _physics_process(delta: float) -> void:
 		var ataque_elegido = decidir_ataque(distancia)
 		
 		if ataque_elegido != "":
+			# Girar hacia el jugador al empezar el ataque (no solo al caminar).
+			voltear_hacia(jugador_objetivo.global_position.x - global_position.x)
 			iniciar_ataque(ataque_elegido)
 		else:
 			mover_hacia_objetivo(distancia)

@@ -6,14 +6,19 @@ extends "res://personajes/enemigoBasico/enemigo_basico.gd"
 @onready var zona_impacto: Area2D = $ZonaImpacto
 @onready var hitbox_cabezazo: CollisionShape2D = $ZonaImpacto/HitboxCabezazo
 
+## Distancia del cabezazo al centro; se coloca delante de hacia donde mira.
+var _alcance_cabezazo: float
+
 func _ready() -> void:
 	super()
+	_alcance_cabezazo = absf(zona_impacto.position.x)
 	hitbox_cabezazo.set_deferred("disabled", true)
 
 func ejecutar_ataque_normal(objetivo) -> void:
 	if objetivo:
-		zona_impacto.scale.x = -1 if objetivo.global_position.x < global_position.x else 1
-	
+		voltear_hacia(objetivo.global_position.x - global_position.x)
+	zona_impacto.position.x = _alcance_cabezazo * obtener_direccion_frente().x
+
 	await get_tree().create_timer(tiempo_anticipacion).timeout
 	
 	if vida <= 0:

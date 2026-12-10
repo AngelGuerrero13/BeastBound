@@ -12,9 +12,14 @@ var jugadores_golpeados: Array = []
 
 @onready var hitbox_frontal: CollisionShape2D = $AreaEmbestida/HitboxFrontal
 
+## Distancia del golpe de embestida al centro; va delante de la dirección de carga.
+var _alcance_embestida: float
+
 func _ready() -> void:
-	super() 
-	if hitbox_frontal: hitbox_frontal.set_deferred("disabled", true)
+	super()
+	if hitbox_frontal:
+		_alcance_embestida = absf(hitbox_frontal.position.x)
+		hitbox_frontal.set_deferred("disabled", true)
 
 func decidir_ataque(distancia: float) -> String:
 	if esta_embistiendo:
@@ -55,7 +60,9 @@ func iniciar_embestida() -> void:
 	
 	voltear_hacia(direccion_embestida.x)
 
-	if hitbox_frontal: hitbox_frontal.set_deferred("disabled", false)
+	if hitbox_frontal:
+		hitbox_frontal.position.x = _alcance_embestida * obtener_direccion_frente().x
+		hitbox_frontal.set_deferred("disabled", false)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	for cuerpo in $AreaEmbestida.get_overlapping_bodies():

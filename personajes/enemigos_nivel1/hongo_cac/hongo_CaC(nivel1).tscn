@@ -18,26 +18,29 @@ radius = 8.601622
 [node name="hongo_CaC" unique_id=1382673604 instance=ExtResource("1_d5whp")]
 script = ExtResource("2_vfe3u")
 tiempo_anticipacion = 0.35
-distancia_ataque_melee = 60.0
-rango_ataque = 30.0
+distancia_ataque_melee = 45.0
+rango_ataque = 45.0
 tiempo_recarga_normal = 2.0
+desfase_horizontal_sprite = 11.0
 
 [node name="Sombra" parent="." index="0" unique_id=1873168614]
 visible = false
 
 [node name="Imagen Personaje" parent="." index="1" unique_id=647587542]
+position = Vector2(11, 1)
 scale = Vector2(1, 1)
 texture = ExtResource("3_n761y")
 
 [node name="Colision Sombra" parent="." index="2" unique_id=1812325256]
-position = Vector2(-11, 26)
+position = Vector2(0, 26)
+scale = Vector2(1, 4)
 
 [node name="HitBox" parent="." index="3" unique_id=1019743775]
 collision_layer = 4
 collision_mask = 19
 
 [node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
-position = Vector2(-11.5, 3)
+position = Vector2(-0.5, 3)
 shape = SubResource("RectangleShape2D_py2p6")
 
 [node name="CollisionShape2D" parent="AreaDeteccion" parent_id_path=PackedInt32Array(1027424982) index="0" unique_id=885380396]
@@ -45,7 +48,7 @@ position = Vector2(-0.99998856, 5.722046e-06)
 shape = SubResource("RectangleShape2D_4vuwf")
 
 [node name="ZonaImpacto" type="Area2D" parent="." index="7" unique_id=1721791531]
-position = Vector2(-33, 22)
+position = Vector2(-22, 22)
 collision_layer = 0
 collision_mask = 2
 
@@ -61,5 +64,5 @@ offset_right = 42.0
 offset_bottom = -7.0
 
 [node name="Movimiento" parent="." instance=ExtResource("movimientos")]
-position = Vector2(-11.5, 23)
+position = Vector2(-0.5, 23)
 visible = false
