@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://ckq7yr4pty45h" path="res://niveles/plantilla_niveles/nivel_base/nivel_base.gd" id="1_cw823"]
 [ext_resource type="PackedScene" uid="uid://cf8qr4gwr7dl2" path="res://ui/interfaz_jugador/interfaz_global.tscn" id="2_hud"]
 [ext_resource type="Script" path="res://niveles/plantilla_niveles/nivel_base/camara_nivel.gd" id="3_camara"]
+[ext_resource type="PackedScene" path="res://ui/pantalla_derrota/pantalla_derrota.tscn" id="4_derrota"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vniob"]
 size = Vector2(1261, 16)
@@ -57,3 +58,6 @@ drag_bottom_margin = 0.4
 
 [node name="Interfaz Global" parent="." unique_id=1176805796 instance=ExtResource("2_hud")]
 editor_description = "HUD de los jugadores (retrato y corazones). Lo heredan todos los niveles."
+
+[node name="Pantalla Derrota" parent="." unique_id=1847261930 instance=ExtResource("4_derrota")]
+editor_description = "Aparece al caer todos los jugadores: Reiniciar nivel o Menú principal. Lo heredan todos los niveles."

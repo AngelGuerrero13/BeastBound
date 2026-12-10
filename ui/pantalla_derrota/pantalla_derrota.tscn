@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pantalla_derrota/pantalla_derrota.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ce3kkqtv53f36" path="res://assets/art/ui/partidas_rusticas/cartel_sin_cuerdas.png" id="2_madera"]
+[ext_resource type="Theme" uid="uid://yrjkfcaf3t3y" path="res://ui/tema_partidas.tres" id="3_tema"]
+[ext_resource type="FontFile" uid="uid://bjejslilhfrgo" path="res://assets/art/fuentes/alagard.ttf" id="4_alagard"]
+
+[sub_resource type="AtlasTexture" id="Cartel_Madera"]
+atlas = ExtResource("2_madera")
+region = Rect2(20, 140, 2136, 440)
+filter_clip = true
+
+[sub_resource type="StyleBoxTexture" id="Boton_Normal"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+texture = SubResource("Cartel_Madera")
+
+[sub_resource type="StyleBoxTexture" id="Boton_Presionado"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 7.0
+texture = SubResource("Cartel_Madera")
+modulate_color = Color(0.85, 0.82, 0.78, 1)
+
+[sub_resource type="StyleBoxTexture" id="Boton_Hover"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+texture = SubResource("Cartel_Madera")
+modulate_color = Color(1.12, 1.08, 1.02, 1)
+
+[node name="Pantalla Derrota" type="CanvasLayer"]
+process_mode = 3
+layer = 60
+visible = false
+script = ExtResource("1_script")
+
+[node name="Sombra" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.02, 0.02, 0.72)
+
+[node name="Centro Derrota" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Cartel Derrota" type="VBoxContainer" parent="Centro Derrota"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Titulo Derrota" type="Label" parent="Centro Derrota/Cartel Derrota"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.04, 0.02, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("4_alagard")
+theme_override_font_sizes/font_size = 32
+text = "HAS CAÍDO"
+horizontal_alignment = 1
+
+[node name="Boton Reiniciar" type="Button" parent="Centro Derrota/Cartel Derrota"]
+custom_minimum_size = Vector2(252, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("3_tema")
+theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.035, 0.015, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Boton_Normal")
+theme_override_styles/pressed = SubResource("Boton_Presionado")
+theme_override_styles/hover = SubResource("Boton_Hover")
+theme_override_styles/focus = SubResource("Boton_Hover")
+text = "REINICIAR NIVEL"
+
+[node name="Boton Menu" type="Button" parent="Centro Derrota/Cartel Derrota"]
+custom_minimum_size = Vector2(252, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("3_tema")
+theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.035, 0.015, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Boton_Normal")
+theme_override_styles/pressed = SubResource("Boton_Presionado")
+theme_override_styles/hover = SubResource("Boton_Hover")
+theme_override_styles/focus = SubResource("Boton_Hover")
+text = "MENÚ PRINCIPAL"
+
+[node name="Estado Derrota" type="Label" parent="Centro Derrota/Cartel Derrota"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.72, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1

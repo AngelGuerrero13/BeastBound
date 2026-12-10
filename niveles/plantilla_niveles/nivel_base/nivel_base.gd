@@ -11,6 +11,8 @@ extends Node2D
 
 var jugador_seguido: Node2D
 var cambiando_nivel := false
+## Ya hubo algún jugador con vida (para no dar la derrota antes de que aparezcan).
+var _hubo_jugadores := false
 
 func _ready() -> void:
 	if spawner_jugadores:
@@ -124,6 +126,10 @@ func _actualizar_objetivo() -> void:
 		vivos.append(candidato)
 		if primero == null or candidato.global_position.x > primero.global_position.x:
 			primero = candidato
+	if not vivos.is_empty():
+		_hubo_jugadores = true
+	elif _hubo_jugadores and not cambiando_nivel:
+		_mostrar_derrota()
 	# jugador_seguido sigue siendo el más adelantado (lo usan otros scripts y las pruebas).
 	jugador_seguido = primero
 	# La cámara pertenece al nivel: sobrevive al jugador que estaba siguiendo.
@@ -131,3 +137,9 @@ func _actualizar_objetivo() -> void:
 		camara.seguir(vivos)
 	elif jugador_seguido != null:
 		camara.global_position = jugador_seguido.global_position + Vector2(anticipacion_horizontal, 0)
+
+## Cayeron todos los jugadores: pantalla con Reiniciar nivel y Menú principal.
+func _mostrar_derrota() -> void:
+	var derrota := get_node_or_null("Pantalla Derrota")
+	if derrota and derrota.has_method("mostrar"):
+		derrota.mostrar()
