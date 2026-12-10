@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://personajes/enemigos_nivel1/hongo_explosivo/estallido_explosivo.gd" id="comportamiento"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/enemigos/nivel 1/explosivo/estallido_explosivo.png" id="llamas"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/enemigos/nivel 1/explosivo/crater_explosivo.png" id="crater"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/explosivo_estallido.wav" id="golpe"]
+
+[sub_resource type="AtlasTexture" id="Cuadro_0"]
+atlas = ExtResource("llamas")
+region = Rect2(0, 0, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_1"]
+atlas = ExtResource("llamas")
+region = Rect2(128, 0, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_2"]
+atlas = ExtResource("llamas")
+region = Rect2(256, 0, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_3"]
+atlas = ExtResource("llamas")
+region = Rect2(384, 0, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_4"]
+atlas = ExtResource("llamas")
+region = Rect2(512, 0, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_5"]
+atlas = ExtResource("llamas")
+region = Rect2(0, 100, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_6"]
+atlas = ExtResource("llamas")
+region = Rect2(128, 100, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_7"]
+atlas = ExtResource("llamas")
+region = Rect2(256, 100, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_8"]
+atlas = ExtResource("llamas")
+region = Rect2(384, 100, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_9"]
+atlas = ExtResource("llamas")
+region = Rect2(512, 100, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_10"]
+atlas = ExtResource("llamas")
+region = Rect2(0, 200, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_11"]
+atlas = ExtResource("llamas")
+region = Rect2(128, 200, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_12"]
+atlas = ExtResource("llamas")
+region = Rect2(256, 200, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_13"]
+atlas = ExtResource("llamas")
+region = Rect2(384, 200, 128, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Cuadro_14"]
+atlas = ExtResource("llamas")
+region = Rect2(512, 200, 128, 100)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="Cuadros_Estallido"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Cuadro_0")}, {"duration": 1.0, "texture": SubResource("Cuadro_1")}, {"duration": 1.0, "texture": SubResource("Cuadro_2")}, {"duration": 1.0, "texture": SubResource("Cuadro_3")}, {"duration": 1.0, "texture": SubResource("Cuadro_4")}, {"duration": 1.0, "texture": SubResource("Cuadro_5")}, {"duration": 1.0, "texture": SubResource("Cuadro_6")}, {"duration": 1.0, "texture": SubResource("Cuadro_7")}, {"duration": 1.0, "texture": SubResource("Cuadro_8")}, {"duration": 1.0, "texture": SubResource("Cuadro_9")}, {"duration": 1.0, "texture": SubResource("Cuadro_10")}, {"duration": 1.0, "texture": SubResource("Cuadro_11")}, {"duration": 1.0, "texture": SubResource("Cuadro_12")}, {"duration": 1.0, "texture": SubResource("Cuadro_13")}, {"duration": 1.0, "texture": SubResource("Cuadro_14")}],
+"loop": false,
+"name": &"default",
+"speed": 23.0
+}]
+
+[node name="Marca Explosiva" type="Node2D"]
+texture_filter = 1
+script = ExtResource("comportamiento")
+
+[node name="Crater" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(0, 1)
+texture = ExtResource("crater")
+
+[node name="Estallido" type="AnimatedSprite2D" parent="."]
+z_index = 2
+position = Vector2(0, -16.5)
+scale = Vector2(0.75, 0.75)
+sprite_frames = SubResource("Cuadros_Estallido")
+
+[node name="Sonido Estallido" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("golpe")
+volume_db = -2.0
+max_distance = 440.0
+bus = &"Efectos"
