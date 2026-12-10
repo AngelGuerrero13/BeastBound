@@ -303,6 +303,24 @@ theme_override_styles/pressed = SubResource("Guardar_Presionado")
 theme_override_styles/hover = SubResource("Guardar_Hover")
 text = "GUARDAR PARTIDA"
 
+[node name="Boton Reiniciar Nivel" type="Button" parent="Centro Menu/Margen Interior/Botones Menu" unique_id=1729384056]
+editor_description = "Solo aparece en la pausa dentro de un nivel: lo vuelve a empezar con la vida con la que se entró."
+custom_minimum_size = Vector2(252, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("tema_carteles")
+theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.035, 0.015, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Guardar_Normal")
+theme_override_styles/pressed = SubResource("Guardar_Presionado")
+theme_override_styles/hover = SubResource("Guardar_Hover")
+text = "REINICIAR NIVEL"
+
 [node name="Estado Partida" type="Label" parent="." unique_id=1034826708]
 layout_mode = 1
 anchors_preset = 10

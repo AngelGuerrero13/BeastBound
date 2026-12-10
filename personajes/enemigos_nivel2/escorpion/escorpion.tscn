@@ -6,8 +6,24 @@
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_cwi25"]
 load_path = "res://.godot/imported/hongo simple.png-dc1914936760a1cdb787e6e361c6b175.ctex"
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aguijon"]
+size = Vector2(26, 10)
+
 [node name="Escorpion" unique_id=1382673604 instance=ExtResource("1_myp08")]
 script = ExtResource("2_cwi25")
+velocidad = 170.0
+tiempo_anticipacion = 0.25
 
 [node name="Imagen Personaje" parent="." index="1" unique_id=647587542]
 texture = SubResource("CompressedTexture2D_cwi25")
+
+[node name="ZonaImpacto" parent="." index="7" unique_id=1721791531]
+position = Vector2(-11, 22)
+
+[node name="HitboxCabezazo" parent="ZonaImpacto" index="0" unique_id=830055918]
+position = Vector2(22, 0)
+
+[node name="HitboxAguijon" type="CollisionShape2D" parent="ZonaImpacto" index="1" unique_id=1590347215]
+position = Vector2(30, -4)
+shape = SubResource("RectangleShape2D_aguijon")
+disabled = true

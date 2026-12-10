@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://niveles/plantilla_niveles/nivel_oleada_base/zona_combate.gd" id="1_zona"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
+size = Vector2(20, 200)
+
+[node name="ZonaCombate" type="Area2D" node_paths=PackedStringArray("centro_camara")]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_zona")
+centro_camara = NodePath("CentroCamara")
+
+[node name="Disparador" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_zona")
+
+[node name="CentroCamara" type="Marker2D" parent="."]
+position = Vector2(120, 0)

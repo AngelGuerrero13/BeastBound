@@ -77,7 +77,8 @@ func aplicar_a(jugador: Node) -> void:
 
 
 ## Guarda a los jugadores y carga `ruta` en segundo plano mostrando la pantalla de carga.
-func cambiar_nivel(ruta: String) -> Error:
+## Con guardar = false los jugadores vuelven con lo que traían al entrar (reinicio).
+func cambiar_nivel(ruta: String, guardar := true) -> Error:
 	if cambiando:
 		return ERR_BUSY
 	if ruta.begins_with("uid://"):
@@ -88,7 +89,8 @@ func cambiar_nivel(ruta: String) -> Error:
 	if not ResourceLoader.exists(ruta):
 		push_error("Progreso: no existe la escena '%s'." % ruta)
 		return ERR_FILE_NOT_FOUND
-	guardar_jugadores()
+	if guardar:
+		guardar_jugadores()
 	cambiando = true
 	var arbol := get_tree()
 	var anterior := arbol.current_scene
@@ -101,3 +103,17 @@ func cambiar_nivel(ruta: String) -> Error:
 		anterior.queue_free()
 	Ajustes.reanudar()
 	return OK
+
+
+## La escena actual es un nivel jugable (tiene PuntosSpawn) que se puede volver a empezar.
+func puede_reiniciar_nivel() -> bool:
+	var escena := get_tree().current_scene
+	return escena != null and escena.has_node("PuntosSpawn") and not escena.scene_file_path.is_empty()
+
+
+## Vuelve a empezar el nivel actual desde el principio. Los jugadores entran con
+## las estadísticas que traían al llegar a él, no con las del momento de morir.
+func reiniciar_nivel() -> Error:
+	if not puede_reiniciar_nivel():
+		return ERR_UNAVAILABLE
+	return cambiar_nivel(get_tree().current_scene.scene_file_path, false)

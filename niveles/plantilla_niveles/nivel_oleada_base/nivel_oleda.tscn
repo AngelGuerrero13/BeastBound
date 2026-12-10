@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://boaiy5jhvwiia" path="res://personajes/enemigos_nivel1/hongo_tanque/hongo_tanque.tscn" id="6_qvilj"]
 [ext_resource type="PackedScene" uid="uid://cmgs18jfyukj0" path="res://personajes/enemigos_nivel1/hongo_tirador/hongo_tirador.tscn" id="7_m8gam"]
 [ext_resource type="Script" uid="uid://dav1n2nuc8e1l" path="res://niveles/plantilla_niveles/nivel_oleada_base/emboscada.gd" id="8_tvxd2"]
+[ext_resource type="PackedScene" path="res://niveles/plantilla_niveles/nivel_oleada_base/zona_combate.tscn" id="9_zonas"]
+[ext_resource type="PackedScene" path="res://ui/cartel_vamos/cartel_vamos.tscn" id="10_cartel"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ov55q"]
 size = Vector2(20, 164)
@@ -96,3 +98,31 @@ collision_mask = 2
 [node name="AreaActivacion" type="CollisionShape2D" parent="GestorOleadas/ZonaSalida" index="0" unique_id=80546213]
 position = Vector2(0, 12.5)
 shape = SubResource("RectangleShape2D_e1ec4")
+
+[node name="Zonas Oleada" type="Node2D" parent="GestorOleadas" index="4" unique_id=1873402215]
+editor_description = "Al tocar la Zona Oleada N, la cámara se mueve a su CentroCamara, se bloquea y aparece la Oleada N en su punto de spawn. Mueve la zona y su CentroCamara para encuadrar la pelea."
+
+[node name="Zona Oleada 1" parent="GestorOleadas/Zonas Oleada" index="0" unique_id=1290481736 instance=ExtResource("9_zonas")]
+position = Vector2(300, 96)
+oleada = 1
+
+[node name="Zona Oleada 2" parent="GestorOleadas/Zonas Oleada" index="1" unique_id=1408813527 instance=ExtResource("9_zonas")]
+position = Vector2(1260, 96)
+oleada = 2
+
+[node name="Zona Oleada 3" parent="GestorOleadas/Zonas Oleada" index="2" unique_id=1663027419 instance=ExtResource("9_zonas")]
+position = Vector2(2220, 96)
+oleada = 3
+
+[node name="Zona Oleada 4" parent="GestorOleadas/Zonas Oleada" index="3" unique_id=1735190864 instance=ExtResource("9_zonas")]
+position = Vector2(3180, 96)
+oleada = 4
+
+[node name="Zona Oleada 5" parent="GestorOleadas/Zonas Oleada" index="4" unique_id=1981637250 instance=ExtResource("9_zonas")]
+position = Vector2(4140, 96)
+oleada = 5
+
+[node name="Interfaz Vamos" type="CanvasLayer" parent="GestorOleadas" index="5" unique_id=1617294058]
+layer = 4
+
+[node name="Cartel Vamos" parent="GestorOleadas/Interfaz Vamos" index="0" unique_id=1246650937 instance=ExtResource("10_cartel")]

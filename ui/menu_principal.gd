@@ -31,6 +31,9 @@ func _ready() -> void:
 	_boton_menu("Salir").pressed.connect(_salir)
 	_boton_menu("GuardarPartida").pressed.connect(_guardar_partida)
 	_boton_menu("GuardarPartida").visible = modo_pausa
+	var reiniciar := botones.get_node("Boton Reiniciar Nivel") as BaseButton
+	reiniciar.pressed.connect(_reiniciar_nivel)
+	reiniciar.visible = modo_pausa and Progreso.puede_reiniciar_nivel()
 	if modo_pausa:
 		$Fondo.hide()
 		$"Sombra Pantalla".show()
@@ -134,6 +137,12 @@ func _jugar() -> void:
 		Ajustes.reanudar()
 	else:
 		_cambiar_escena(SELECCION_PARTIDAS)
+
+
+func _reiniciar_nivel() -> void:
+	var resultado := Progreso.reiniciar_nivel()
+	if resultado != OK:
+		mensaje.text = "NO SE PUDO REINICIAR EL NIVEL. ERROR: %s" % resultado
 
 
 func _guardar_partida() -> void:

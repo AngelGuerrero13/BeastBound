@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://cb82voiqy2ma4"]
+
+[ext_resource type="Script" uid="uid://62gfpyug32v4" path="res://ui/cartel_vamos/cartel_vamos.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dv4r3yuk1v5no" path="res://assets/art/ui/flecha vamos.png" id="2_imagen"]
+[ext_resource type="Theme" uid="uid://3sqk08dminil" path="res://ui/tema_menu.tres" id="3_tema"]
+[ext_resource type="FontFile" uid="uid://bjejslilhfrgo" path="res://assets/art/fuentes/alagard.ttf" id="4_o5yo5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bandera"]
+atlas = ExtResource("2_imagen")
+region = Rect2(4, 4, 188, 67)
+
+[node name="Cartel Vamos" type="Control" unique_id=1402716583]
+editor_description = "Mensaje de avanzar tras despejar una oleada. Bandera recorta res://assets/art/ui/flecha vamos.png; cartel_vamos.gd solo lo anima."
+layout_mode = 3
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -208.0
+offset_top = -60.0
+offset_right = -16.0
+offset_bottom = 7.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_tema")
+script = ExtResource("1_script")
+
+[node name="Bandera" type="TextureRect" parent="." unique_id=1785309254]
+layout_mode = 0
+offset_right = 188.0
+offset_bottom = 67.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_bandera")
+stretch_mode = 2
+
+[node name="Texto Vamos" type="Label" parent="." unique_id=1129850461]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 8.0
+offset_right = 166.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.05, 0.04, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4_o5yo5")
+theme_override_font_sizes/font_size = 28
+text = "¡VAMOS!"
+horizontal_alignment = 1
+vertical_alignment = 1

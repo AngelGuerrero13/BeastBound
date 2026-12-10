@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://ckq7yr4pty45h" path="res://niveles/plantilla_niveles/nivel_base/nivel_base.gd" id="1_cw823"]
 [ext_resource type="PackedScene" uid="uid://cf8qr4gwr7dl2" path="res://ui/interfaz_jugador/interfaz_global.tscn" id="2_hud"]
+[ext_resource type="Script" path="res://niveles/plantilla_niveles/nivel_base/camara_nivel.gd" id="3_camara"]
+[ext_resource type="PackedScene" path="res://ui/pantalla_derrota/pantalla_derrota.tscn" id="4_derrota"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vniob"]
 size = Vector2(1261, 16)
@@ -46,7 +48,8 @@ position = Vector2(1234, 114.5)
 shape = SubResource("RectangleShape2D_lateral")
 
 [node name="Camara Nivel" type="Camera2D" parent="." unique_id=53130753]
-editor_description = "Sigue al jugador mas adelantado. Anticipacion y suavizado se ajustan en el nodo Nivel 1."
+editor_description = "Sigue el punto medio de los jugadores y se bloquea en las arenas de combate (camara_nivel.gd). Anticipacion y suavizado se ajustan en el nodo del nivel."
+script = ExtResource("3_camara")
 zoom = Vector2(2, 2)
 position_smoothing_enabled = true
 drag_vertical_enabled = true
@@ -55,3 +58,6 @@ drag_bottom_margin = 0.4
 
 [node name="Interfaz Global" parent="." unique_id=1176805796 instance=ExtResource("2_hud")]
 editor_description = "HUD de los jugadores (retrato y corazones). Lo heredan todos los niveles."
+
+[node name="Pantalla Derrota" parent="." unique_id=1847261930 instance=ExtResource("4_derrota")]
+editor_description = "Aparece al caer todos los jugadores: Reiniciar nivel o Menú principal. Lo heredan todos los niveles."
