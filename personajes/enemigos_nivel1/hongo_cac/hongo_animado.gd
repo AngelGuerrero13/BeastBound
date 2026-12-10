@@ -6,6 +6,15 @@ extends "res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel_1).gd"
 
 var orientacion := "izquierda"
 
+## Tras cada cabezazo se aleja hasta esta distancia y espera a poder atacar otra vez.
+@export var distancia_espera: float = 80.0
+## Velocidad al retroceder (más lenta que al avanzar, para que se note el paso atrás).
+@export var velocidad_retroceso: float = 70.0
+## Al retroceder no se acerca más que esto al borde de la cámara.
+@export var margen_pantalla: float = 24.0
+
+var _retrocediendo := false
+
 func _ready() -> void:
 	super()
 	sprite.hide()
@@ -21,7 +30,7 @@ func _physics_process(delta: float) -> void:
 		if pasos.is_playing():
 			_reposar()
 		return
-	orientacion = _direccion(marcha)
+	orientacion = _direccion(-marcha if _retrocediendo else marcha)
 	pasos.play("caminar_" + orientacion)
 
 func _reposar() -> void:
@@ -51,7 +60,31 @@ func decidir_ataque(_distancia: float) -> String:
 
 func mover_hacia_objetivo(_distancia: float) -> void:
 	var rumbo := _hacia_jugador()
-	velocity = rumbo.normalized() * velocidad if not _al_alcance(rumbo) else Vector2.ZERO
+	_retrocediendo = false
+	if not puede_atacar_normal:
+		soltar_hueco()
+		# Recargando: se separa del jugador en vez de quedarse pegado a él.
+		if rumbo.length() < distancia_espera:
+			_retrocediendo = true
+			var huida := Vector2(-signf(rumbo.x) if absf(rumbo.x) > 0.5 else 1.0, 0.0)
+			velocity = huida * velocidad_retroceso
+			if not _puede_retroceder(huida.x):
+				velocity = Vector2.ZERO
+		else:
+			velocity = Vector2.ZERO
+		return
+	velocity = _hacia_hueco(rango_ataque * 0.8, figura.global_position) if not _al_alcance(rumbo) or _hueco.y > 0 else Vector2.ZERO
+
+## Retroceder hacia dir_x no lo saca de la vista de la cámara.
+func _puede_retroceder(dir_x: float) -> bool:
+	var camara := get_viewport().get_camera_2d()
+	if camara == null:
+		return true
+	var mitad := get_viewport().get_visible_rect().size.x * 0.5 / camara.zoom.x
+	var centro := camara.get_screen_center_position().x
+	if dir_x < 0.0:
+		return global_position.x > centro - mitad + margen_pantalla
+	return global_position.x < centro + mitad - margen_pantalla
 
 func ejecutar_ataque_normal(objetivo) -> void:
 	if not is_instance_valid(objetivo):

@@ -4,11 +4,27 @@ extends "res://personajes/personajeBase/personaje_base.gd"
 @export var distancia_ataque_melee: float = 40.0
 @export var duracion_ataque: float = 0.6
 
+@export_group("Separación")
+## Distancia mínima entre los pies de dos enemigos: así no se amontonan en uno solo.
+@export var separacion_enemigos: float = 32.0
+## Distancia mínima entre los pies del enemigo y los del jugador.
+@export var separacion_jugador: float = 26.0
+## Velocidad con la que se aparta cuando está demasiado cerca.
+@export var fuerza_separacion: float = 90.0
+
+## Hueco junto al jugador que ocupa este enemigo: x = lado (-1 izquierda, 1 derecha),
+## y = fila (0 frente a frente; 1 y 2 esperan más atrás, arriba y abajo). ZERO = ninguno.
+var _hueco := Vector2i.ZERO
+
+## Si el jugador sale de su área de detección pero está más cerca que esto, lo sigue persiguiendo.
+@export var distancia_olvido: float = 320.0
+
 var jugador_objetivo: Node2D = null
 var diccionario_cooldowns: Dictionary = {}
 
 func _ready() -> void:
 	es_jugador = false
+	add_to_group("Enemigos")
 	super()
 
 func _physics_process(delta: float) -> void:
@@ -19,6 +35,9 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 		
+	if not (jugador_objetivo and is_instance_valid(jugador_objetivo)):
+		jugador_objetivo = _jugador_cercano()
+
 	if jugador_objetivo and is_instance_valid(jugador_objetivo):
 		var distancia = global_position.distance_to(jugador_objetivo.global_position)
 		var ataque_elegido = decidir_ataque(distancia)
@@ -31,6 +50,10 @@ func _physics_process(delta: float) -> void:
 			mover_hacia_objetivo(distancia)
 	else:
 		velocity = Vector2.ZERO
+
+	if usa_separacion():
+		velocity += _empuje_separacion() * fuerza_separacion
+		_no_salir_de_camara()
 		
 	move_and_slide()
 
@@ -39,11 +62,15 @@ func _on_area_deteccion_body_entered(body: Node2D) -> void:
 		jugador_objetivo = body
 
 func _on_area_deteccion_body_exited(body: Node2D) -> void:
+	# Al ser empujado o tras embestir puede salir del área: mientras el jugador siga
+	# a menos de una pantalla, no lo olvida (si no, se queda quieto para siempre).
+	if body == jugador_objetivo and is_instance_valid(body) and global_position.distance_to(body.global_position) <= distancia_olvido:
+		return
 	if body == jugador_objetivo:
 		jugador_objetivo = null
 
 func decidir_ataque(distancia: float) -> String:
-	if distancia <= distancia_ataque_melee and puede_atacar_normal:
+	if en_alcance_melee() and puede_atacar_normal:
 		return "ataque_normal"
 	return ""
 
@@ -62,10 +89,9 @@ func iniciar_ataque(ataque: String) -> void:
 		puede_atacar_normal = true
 
 func mover_hacia_objetivo(distancia: float) -> void:
-	if distancia > distancia_ataque_melee:
-		var direccion = (jugador_objetivo.global_position - global_position).normalized()
-		velocity = direccion * velocidad
-		voltear_hacia(direccion.x)
+	if not en_alcance_melee() or _hueco.y > 0:
+		velocity = _hacia_hueco(distancia_ataque_melee * 0.8, _pies())
+		voltear_hacia(velocity.x if velocity.x != 0.0 else jugador_objetivo.global_position.x - global_position.x)
 	else:
 		velocity = Vector2.ZERO
 
@@ -85,3 +111,111 @@ func aturdir(duracion: float) -> void:
 	await get_tree().create_timer(duracion).timeout
 	if vida > 0:
 		esta_atacando = false
+
+## Los ataques que avanzan a propósito (embestida, explosión) la desactivan.
+func usa_separacion() -> bool:
+	return true
+
+func _pies() -> Vector2:
+	var sombra := get_node_or_null("Colision Sombra") as Node2D
+	return sombra.global_position if sombra else global_position
+
+## Suma de empujes que lo alejan de otros enemigos y del jugador cuando están
+## demasiado cerca. Cuanto más cerca, más fuerte.
+func _empuje_separacion() -> Vector2:
+	var empuje := Vector2.ZERO
+	var mis_pies := _pies()
+	for otro in get_tree().get_nodes_in_group("Enemigos"):
+		if otro == self or not is_instance_valid(otro) or otro.vida <= 0:
+			continue
+		empuje += _alejarse(mis_pies, otro._pies(), separacion_enemigos, get_instance_id() < otro.get_instance_id())
+	if is_instance_valid(jugador_objetivo):
+		var sombra := jugador_objetivo.get_node_or_null("Colision Sombra") as Node2D
+		var pies_jugador := sombra.global_position if sombra else jugador_objetivo.global_position
+		# Apartarse del jugador tiene prioridad sobre apartarse de otro enemigo.
+		empuje += _alejarse(mis_pies, pies_jugador, separacion_jugador, true) * 2.0
+	return empuje.limit_length(1.0)
+
+func _alejarse(desde: Vector2, otro: Vector2, radio: float, desempate: bool) -> Vector2:
+	var lejos := desde - otro
+	var medida := lejos
+	var d := medida.length()
+	if d >= radio:
+		return Vector2.ZERO
+	if d < 0.5:
+		lejos = Vector2.RIGHT if desempate else Vector2.LEFT # encima exacto: cada uno a un lado
+	return lejos.normalized() * (1.0 - d / radio)
+
+## Con la cámara bloqueada, apartarse no debe sacarlo de la vista.
+func _no_salir_de_camara() -> void:
+	var camara := get_viewport().get_camera_2d()
+	if camara == null:
+		return
+	var mitad := get_viewport().get_visible_rect().size.x * 0.5 / camara.zoom.x - 16.0
+	var centro := camara.get_screen_center_position().x
+	if global_position.x <= centro - mitad and velocity.x < 0.0:
+		velocity.x = 0.0
+	elif global_position.x >= centro + mitad and velocity.x > 0.0:
+		velocity.x = 0.0
+
+func _pies_de(nodo: Node2D) -> Vector2:
+	var sombra := nodo.get_node_or_null("Colision Sombra") as Node2D
+	return sombra.global_position if sombra else nodo.global_position
+
+## Elige un hueco libre alrededor del jugador: primero frente a frente por su lado,
+## luego espera detrás por ese lado; solo cruza al otro lado si el suyo está lleno. Así no se amontonan todos
+## en el mismo punto ni se meten encima del jugador.
+func _punto_de_ataque(alcance: float) -> Vector2:
+	var pies_jugador := _pies_de(jugador_objetivo)
+	var lado := 1 if _pies().x >= pies_jugador.x else -1
+	var opciones := [Vector2i(lado, 0), Vector2i(lado, 1), Vector2i(-lado, 0), Vector2i(lado, 2), Vector2i(-lado, 1), Vector2i(-lado, 2)]
+	_hueco = opciones[-1]
+	for h in opciones:
+		if not _hueco_ocupado(h):
+			_hueco = h
+			break
+	if _hueco.y == 0:
+		return pies_jugador + Vector2(_hueco.x * alcance, 0.0)
+	return pies_jugador + Vector2(_hueco.x * alcance * 1.8, -18.0 if _hueco.y == 1 else 18.0)
+
+func _hueco_ocupado(h: Vector2i) -> bool:
+	for otro in get_tree().get_nodes_in_group("Enemigos"):
+		if otro != self and is_instance_valid(otro) and otro.vida > 0 and otro._hueco == h and otro.jugador_objetivo == jugador_objetivo:
+			return true
+	return false
+
+## Velocidad para llegar a su hueco desde el punto "desde" (sus pies o su figura).
+func _hacia_hueco(alcance: float, desde: Vector2) -> Vector2:
+	var rumbo := _punto_de_ataque(alcance) - desde
+	if rumbo.length() < 3.0:
+		return Vector2.ZERO
+	# Si el hueco está al otro lado del jugador, lo rodea por arriba o por abajo.
+	var pies_jugador := _pies_de(jugador_objetivo)
+	if signf(desde.x - pies_jugador.x) != signf(rumbo.x + desde.x - pies_jugador.x) and absf(desde.y - pies_jugador.y) < 26.0 and absf(desde.x - pies_jugador.x) < 64.0:
+		rumbo = Vector2(rumbo.x * 0.25, 30.0 if desde.y >= pies_jugador.y else -30.0)
+	return rumbo.normalized() * minf(velocidad, rumbo.length() * 8.0)
+
+## Deja libre su hueco (al retroceder) para que otro enemigo pueda ocuparlo.
+func soltar_hueco() -> void:
+	_hueco = Vector2i.ZERO
+
+## Golpe cuerpo a cuerpo: el jugador está a su lado (pies casi a la misma altura),
+## no encima ni debajo de él.
+func en_alcance_melee() -> bool:
+	if not is_instance_valid(jugador_objetivo):
+		return false
+	var rumbo := _pies_de(jugador_objetivo) - _pies()
+	return rumbo.length() <= distancia_ataque_melee and absf(rumbo.y) <= 10.0 and absf(rumbo.x) >= 12.0
+
+## Sin objetivo (por ejemplo, si nació fuera de la vista en una emboscada), busca
+## al jugador vivo más cercano a menos de distancia_olvido.
+func _jugador_cercano() -> Node2D:
+	var mejor: Node2D = null
+	var mejor_d := distancia_olvido
+	for j in get_tree().get_nodes_in_group("Jugador"):
+		if j is Node2D and is_instance_valid(j) and j != self and j.get("vida") != null and j.vida > 0:
+			var d := global_position.distance_to(j.global_position)
+			if d <= mejor_d:
+				mejor = j
+				mejor_d = d
+	return mejor

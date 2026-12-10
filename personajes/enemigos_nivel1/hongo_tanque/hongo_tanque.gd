@@ -25,10 +25,10 @@ func decidir_ataque(distancia: float) -> String:
 	if esta_embistiendo:
 		return ""
 	
-	if distancia <= distancia_ataque_melee and puede_atacar_normal:
+	if en_alcance_melee() and puede_atacar_normal:
 		return "ataque_normal"
 	
-	if distancia <= distancia_activacion_embestida and distancia > distancia_ataque_melee and habilidad_disponible("embestida"):
+	if distancia <= distancia_activacion_embestida and not en_alcance_melee() and habilidad_disponible("embestida"):
 		return "embestida"
 		
 	return ""
@@ -79,7 +79,7 @@ func iniciar_ataque_lento() -> void:
 	
 	await get_tree().create_timer(0.6).timeout
 	
-	if is_instance_valid(jugador_objetivo) and global_position.distance_to(jugador_objetivo.global_position) <= distancia_ataque_melee + 15.0:
+	if is_instance_valid(jugador_objetivo) and _pies().distance_to(_pies_de(jugador_objetivo)) <= distancia_ataque_melee + 15.0:
 		ejecutar_ataque_normal(jugador_objetivo)
 	
 	esta_atacando = false
@@ -95,3 +95,7 @@ func _on_area_embestida_body_entered(body: Node2D) -> void:
 		body.recibir_dano(int(dano * multiplicador_dano_embestida))
 		if body.has_method("aturdir"):
 			body.aturdir(duracion_aturdimiento)
+
+## Durante la embestida va directo al jugador sin apartarse.
+func usa_separacion() -> bool:
+	return not esta_embistiendo
