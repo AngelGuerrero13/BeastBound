@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bonugprwhitj"
-path="res://.godot/imported/Hoja Sombría_ Animaciones de Reposo y Patrulla.png-8c3b70cc652d8d4976472105d9586cc0.ctex"
+uid="uid://cabj2gw3dj620"
+path="res://.godot/imported/Animación pixel art de humo tóxicorayele.png-4ea5453bfa8113dc91da69e35dd8dbca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://personajes/enemigos_nivel1/jefe_nivel1/Hoja Sombría_ Animaciones de Reposo y Patrulla.png"
-dest_files=["res://.godot/imported/Hoja Sombría_ Animaciones de Reposo y Patrulla.png-8c3b70cc652d8d4976472105d9586cc0.ctex"]
+source_file="res://personajes/enemigos_nivel1/jefe_nivel1/Animación pixel art de humo tóxicorayele.png"
+dest_files=["res://.godot/imported/Animación pixel art de humo tóxicorayele.png-4ea5453bfa8113dc91da69e35dd8dbca.ctex"]
 
 [params]
 

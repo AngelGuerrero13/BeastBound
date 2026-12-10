@@ -14,6 +14,7 @@
 [ext_resource type="TileSet" uid="uid://omtg8kqqrt0m" path="res://assets/art/fondos/vegetacion_editable/08_ArbustosConFlores.tres" id="10_68b6s"]
 [ext_resource type="TileSet" uid="uid://ct6f4uwe31wgn" path="res://assets/art/fondos/vegetacion_editable/09_Piedras.tres" id="11_7vsef"]
 [ext_resource type="TileSet" uid="uid://b06hmalywha0n" path="res://assets/art/fondos/vegetacion_editable/10_MalezaInferior.tres" id="12_gt2hc"]
+[ext_resource type="PackedScene" uid="uid://dcsc42p762drd" path="res://personajes/enemigos_nivel1/jefe_nivel1/arbusto_jefe_final.tscn" id="16_ipki5"]
 
 [sub_resource type="Gradient" id="Gradient_punto_polen"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
@@ -331,6 +332,7 @@ position = Vector2(4807, 128)
 shape = SubResource("RectangleShape2D_ipki5")
 
 [node name="GestorOleadas" parent="." index="4" unique_id=61592127]
+oleada_1_enemigos = Array[PackedScene]([ExtResource("16_ipki5")])
 escena_jefe = "uid://cu5eg1o0kbq4p"
 
 [node name="Emboscada 1" parent="GestorOleadas/Emboscadas" parent_id_path=PackedInt32Array(360792914) index="0" unique_id=739327426]
