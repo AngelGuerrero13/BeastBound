@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://bjp30gibi1pc"]
 
 [ext_resource type="PackedScene" uid="uid://di2623p60lpat" path="res://personajes/enemigoBasico/enemigo_basico.tscn" id="1_d5whp"]
-[ext_resource type="Script" uid="uid://fckqsu8g11tb" path="res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel_1).gd" id="2_vfe3u"]
+[ext_resource type="Script" path="res://personajes/enemigos_nivel1/hongo_cac/hongo_animado.gd" id="2_vfe3u"]
 [ext_resource type="Texture2D" uid="uid://cwa6jfdewjuhb" path="res://personajes/muñecoPrueba/hongo simple.png" id="3_n761y"]
+
+[ext_resource type="PackedScene" path="res://personajes/enemigos_nivel1/hongo_cac/movimientos_hongo.tscn" id="movimientos"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_py2p6"]
 size = Vector2(25, 44)
@@ -57,3 +59,7 @@ disabled = true
 offset_top = -25.0
 offset_right = 42.0
 offset_bottom = -7.0
+
+[node name="Movimiento" parent="." instance=ExtResource("movimientos")]
+position = Vector2(-11.5, 23)
+visible = false
