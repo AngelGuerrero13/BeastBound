@@ -17,6 +17,8 @@ extends "res://personajes/enemigoBasico/enemigo_basico.gd"
 @export var distancia_minima: float = 70.0
 ## Espacio que deja con el borde de la cámara.
 @export var margen_pantalla: float = 24.0
+## Segundos que tarda en caer al suelo al morir.
+@export var duracion_caida: float = 0.35
 
 @onready var punto_disparo: Marker2D = get_node_or_null("Origen Disparo")
 @onready var caja_golpe: Area2D = get_node_or_null("HitBox")
@@ -25,6 +27,7 @@ var _tiempo_vuelo := 0.0
 var _sprite_base_y := 0.0
 var _origen_disparo_x := 10.0
 var _barra_base_y := 0.0
+var _cayendo := false
 
 func _ready() -> void:
 	super()
@@ -61,7 +64,8 @@ func _aplicar_altura() -> void:
 func mover_hacia_objetivo(_distancia: float) -> void:
 	var pies_jugador := _pies_de(jugador_objetivo)
 	var mis_pies := _pies()
-	var lado := 1.0 if mis_pies.x >= pies_jugador.x else -1.0
+	var lado_real := 1.0 if mis_pies.x >= pies_jugador.x else -1.0
+	var lado := lado_real
 	var bordes := _bordes_camara()
 	var destino_x := pies_jugador.x + lado * distancia_preferida
 	if destino_x < bordes.x or destino_x > bordes.y:
@@ -70,7 +74,12 @@ func mover_hacia_objetivo(_distancia: float) -> void:
 	var rumbo := Vector2(destino_x, pies_jugador.y) - mis_pies
 	var lejos := absf(mis_pies.x - pies_jugador.x)
 	if lejos < distancia_minima:
-		rumbo.x = lado * velocidad # demasiado cerca: se aleja ya
+		# Demasiado cerca: se aleja por su propio lado (no cruza por encima del jugador),
+		# salvo que esté contra el borde de la cámara y solo pueda escapar por el otro.
+		var huye := lado_real
+		if (huye > 0.0 and mis_pies.x >= bordes.y) or (huye < 0.0 and mis_pies.x <= bordes.x):
+			huye = -huye
+		rumbo.x = huye * velocidad
 	if rumbo.length() < 6.0:
 		velocity = Vector2.ZERO
 	else:
@@ -113,8 +122,19 @@ func ejecutar_ataque_normal(objetivo) -> void:
 	proyectil.global_position = origen
 	proyectil.configurar(destino - origen, false, dano)
 
-## Al morir cae al suelo antes de desaparecer.
+## Al morir deja de recibir golpes, cae al suelo y luego desaparece.
 func morir() -> void:
-	altura = 0.0
-	_aplicar_altura()
+	if _cayendo:
+		return
+	_cayendo = true
+	velocity = Vector2.ZERO
+	if caja_golpe:
+		caja_golpe.set_deferred("monitorable", false)
+		caja_golpe.set_deferred("monitoring", false)
+	if barra_vida_enemigo:
+		barra_vida_enemigo.visible = false
+	var caida := create_tween()
+	caida.tween_property(self, "altura", 0.0, duracion_caida).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	caida.tween_callback(_aplicar_altura)
+	await caida.finished
 	super()
