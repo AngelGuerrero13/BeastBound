@@ -257,6 +257,101 @@ tracks/13/keys = {"times": PackedFloat32Array(0, 0.325, 0.415), "transitions": P
 [sub_resource type="AnimationLibrary" id="Biblioteca"]
 _data = {&"caminar_izquierda": SubResource("caminar_izquierda"), &"cabezazo_izquierda": SubResource("cabezazo_izquierda"), &"caminar_derecha": SubResource("caminar_derecha"), &"cabezazo_derecha": SubResource("cabezazo_derecha")}
 
+[sub_resource type="Animation" id="dano_izquierda"]
+resource_name = "dano_izquierda"
+length = 0.24
+tracks/0/type = "value"
+tracks/0/path = NodePath("Figura:position")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.029, 0.076, 0.126, 0.19, 0.24), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0, 0), Vector2(2, 0), Vector2(1.5, 0), Vector2(-0.45, 0), Vector2(0.15, 0), Vector2(0, 0)]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Figura:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.029, 0.076, 0.126, 0.19, 0.24), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 0, "values": [0.000, 0.160, 0.108, -0.033, 0.011, 0.000]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Figura:modulate")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.029, 0.076, 0.126, 0.19, 0.24), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 0, "values": [Color(2.0, 1.57, 1.57, 1), Color(1.91, 1.32, 1.32, 1), Color(1.37, 0.88, 0.9, 1), Color(1.14, 1.04, 1.04, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)]}
+
+[sub_resource type="Animation" id="dano_derecha"]
+resource_name = "dano_derecha"
+length = 0.24
+tracks/0/type = "value"
+tracks/0/path = NodePath("Figura:position")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.029, 0.076, 0.126, 0.19, 0.24), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0, 0), Vector2(-2, 0), Vector2(-1.5, 0), Vector2(0.45, 0), Vector2(-0.15, 0), Vector2(0, 0)]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Figura:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.029, 0.076, 0.126, 0.19, 0.24), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 0, "values": [0.000, -0.160, -0.108, 0.033, -0.011, 0.000]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Figura:modulate")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.029, 0.076, 0.126, 0.19, 0.24), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 0, "values": [Color(2.0, 1.57, 1.57, 1), Color(1.91, 1.32, 1.32, 1), Color(1.37, 0.88, 0.9, 1), Color(1.14, 1.04, 1.04, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)]}
+
+[sub_resource type="Animation" id="muerte_izquierda"]
+resource_name = "muerte_izquierda"
+length = 0.86
+tracks/0/type = "value"
+tracks/0/path = NodePath("Figura:position")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0, 0), Vector2(0.9, -0.8), Vector2(1.35, -1), Vector2(0.8, -0.8), Vector2(1.9, -1), Vector2(3.8, 0), Vector2(4.45, -0.8), Vector2(4.5, 0), Vector2(4.5, 0), Vector2(4.5, 0), Vector2(4.5, 0.35), Vector2(4.5, 1)]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Figura:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0.000, 0.170, 0.290, 0.220, 0.830, 1.500, 1.360, 1.530, 1.530, 1.530, 1.530, 1.530]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Figura:modulate")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Color(1.65, 1.22, 1.3, 1), Color(1.39, 0.94, 1.06, 1), Color(1.22, 0.88, 0.93, 1), Color(1.02, 0.81, 0.85, 1), Color(0.95, 0.77, 0.82, 1), Color(0.93, 0.73, 0.76, 1), Color(0.82, 0.7, 0.75, 1), Color(0.76, 0.65, 0.71, 1), Color(0.74, 0.64, 0.7, 1), Color(0.74, 0.64, 0.7, 0.92), Color(0.74, 0.64, 0.7, 0.46), Color(0.74, 0.64, 0.7, 0)]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Figura:scale")
+tracks/3/interp = 1
+tracks/3/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1.043, 0.955), Vector2(1.06, 0.94), Vector2(1.025, 1.01), Vector2(1, 1.03), Vector2(1.06, 0.85), Vector2(1.04, 0.91), Vector2(1, 0.9), Vector2(1, 0.9), Vector2(1, 0.9), Vector2(1, 0.9), Vector2(1, 0.9)]}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Esporas:emitting")
+tracks/4/interp = 0
+tracks/4/keys = {"times": PackedFloat32Array(0, 0.32), "transitions": PackedFloat32Array(1, 1), "update": 1, "values": [false, true]}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Esporas:position")
+tracks/5/interp = 0
+tracks/5/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 1, "values": [Vector2(26, -2)]}
+
+[sub_resource type="Animation" id="muerte_derecha"]
+resource_name = "muerte_derecha"
+length = 0.86
+tracks/0/type = "value"
+tracks/0/path = NodePath("Figura:position")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0, 0), Vector2(-0.9, -0.8), Vector2(-1.35, -1), Vector2(-0.8, -0.8), Vector2(-1.9, -1), Vector2(-3.8, 0), Vector2(-4.45, -0.8), Vector2(-4.5, 0), Vector2(-4.5, 0), Vector2(-4.5, 0), Vector2(-4.5, 0.35), Vector2(-4.5, 1)]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Figura:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0.000, -0.170, -0.290, -0.220, -0.830, -1.500, -1.360, -1.530, -1.530, -1.530, -1.530, -1.530]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Figura:modulate")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Color(1.65, 1.22, 1.3, 1), Color(1.39, 0.94, 1.06, 1), Color(1.22, 0.88, 0.93, 1), Color(1.02, 0.81, 0.85, 1), Color(0.95, 0.77, 0.82, 1), Color(0.93, 0.73, 0.76, 1), Color(0.82, 0.7, 0.75, 1), Color(0.76, 0.65, 0.71, 1), Color(0.74, 0.64, 0.7, 1), Color(0.74, 0.64, 0.7, 0.92), Color(0.74, 0.64, 0.7, 0.46), Color(0.74, 0.64, 0.7, 0)]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Figura:scale")
+tracks/3/interp = 1
+tracks/3/keys = {"times": PackedFloat32Array(0, 0.052, 0.112, 0.188, 0.263, 0.32, 0.37, 0.448, 0.58, 0.66, 0.76, 0.86), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(-1, 1), Vector2(-1.043, 0.955), Vector2(-1.06, 0.94), Vector2(-1.025, 1.01), Vector2(-1, 1.03), Vector2(-1.06, 0.85), Vector2(-1.04, 0.91), Vector2(-1, 0.9), Vector2(-1, 0.9), Vector2(-1, 0.9), Vector2(-1, 0.9), Vector2(-1, 0.9)]}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Esporas:emitting")
+tracks/4/interp = 0
+tracks/4/keys = {"times": PackedFloat32Array(0, 0.32), "transitions": PackedFloat32Array(1, 1), "update": 1, "values": [false, true]}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Esporas:position")
+tracks/5/interp = 0
+tracks/5/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 1, "values": [Vector2(-26, -2)]}
+
+[sub_resource type="Gradient" id="Gradiente_Esporas"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(0.99, 0.85, 0.65, 1, 0.90, 0.64, 0.66, 0.92, 0.69, 0.47, 0.56, 0.58, 0.60, 0.40, 0.51, 0)
+
+[sub_resource type="AnimationLibrary" id="Biblioteca_Dano"]
+_data = {&"dano_izquierda": SubResource("dano_izquierda"), &"dano_derecha": SubResource("dano_derecha"), &"muerte_izquierda": SubResource("muerte_izquierda"), &"muerte_derecha": SubResource("muerte_derecha")}
+
 [node name="Hongo" type="Node2D"]
 texture_filter = 1
 
@@ -308,7 +403,26 @@ texture = ExtResource("arte")
 region_enabled = true
 region_rect = Rect2(0, 4, 25, 22)
 
+[node name="Esporas" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 12
+lifetime = 0.49
+one_shot = true
+explosiveness = 0.96
+fixed_fps = 20
+direction = Vector2(0, -1)
+spread = 64
+gravity = Vector2(0, 79)
+initial_velocity_min = 18.0
+initial_velocity_max = 43.0
+scale_amount_min = 1.0
+scale_amount_max = 2.4
+color_ramp = SubResource("Gradiente_Esporas")
+
 [node name="Animaciones" type="AnimationPlayer" parent="."]
 callback_mode_process = 0
 callback_mode_method = 1
 libraries/ = SubResource("Biblioteca")
+
+[node name="Reacción Daño" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("Biblioteca_Dano")

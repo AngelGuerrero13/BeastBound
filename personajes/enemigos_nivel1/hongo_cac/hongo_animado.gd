@@ -8,6 +8,9 @@ extends "res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel_1).gd"
 @onready var voz: AudioStreamPlayer2D = $"Voz del hongo"
 @onready var voz_esfuerzo: AudioStreamPlayer2D = $"Voz de ataque"
 @onready var sonido_ataque: AudioStreamPlayer2D = $"Sonido Ataque"
+@onready var reaccion: AnimationPlayer = $"Movimiento/Reacción Daño"
+@onready var sonido_dano: AudioStreamPlayer2D = $"Voz de daño"
+@onready var sonido_muerte: AudioStreamPlayer2D = $"Voz de muerte"
 @onready var sonido_impacto: AudioStreamPlayer2D = $"Sonido Impacto"
 
 var orientacion := "izquierda"
@@ -22,6 +25,7 @@ var repitio_voz_esfuerzo := false
 @export var margen_pantalla: float = 24.0
 
 var _retrocediendo := false
+var _muriendo := false
 
 func _ready() -> void:
 	super()
@@ -152,6 +156,52 @@ func _impactar() -> void:
 			golpeados[jugador] = true
 			jugador.recibir_dano(dano)
 
+func recibir_dano(cantidad: int) -> void:
+	if vida <= 0:
+		return
+	super(cantidad)
+	if cantidad <= 0 or vida <= 0:
+		return
+
+	sonido_dano.pitch_scale = randf_range(0.94, 1.06)
+	reaccion.stop(true)
+	reaccion.play("dano_" + orientacion)
+	reaccion.advance(0.0)
+	sonido_dano.play()
+
+
+func morir() -> void:
+	if _muriendo:
+		return
+	_muriendo = true
+	vida = 0
+	esta_atacando = false
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	soltar_hueco()
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
+	$HitBox.set_deferred("collision_layer", 0)
+	$HitBox.set_deferred("monitoring", false)
+	$HitBox.set_deferred("monitorable", false)
+	$AreaDeteccion.set_deferred("monitoring", false)
+	barra_vida_enemigo.hide()
+
+	_reposar()
+	voz.stop()
+	voz_esfuerzo.stop()
+	sonido_ataque.stop()
+	sonido_dano.stop()
+	reaccion.stop(true)
+	reaccion.play("muerte_" + orientacion)
+	reaccion.advance(0.0)
+	sonido_muerte.play()
+	await reaccion.animation_finished
+	super()
+
+
 func aturdir(duracion: float) -> void:
+	if vida <= 0:
+		return
 	_reposar()
 	super(duracion)
