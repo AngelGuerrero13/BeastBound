@@ -92,14 +92,14 @@ tracks/4/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.
 tracks/5/type = "value"
 tracks/5/path = NodePath("Figura/Tronco/Busto/Cuello:rotation")
 tracks/5/interp = 1
-tracks/5/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0, 0.1, 0.18, 0, -0.6, -0.58, -0.26, 0]}
+tracks/5/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0.0, 0.048, 0.137, 0.244, 0.204, 0.09, -0.25, -0.6, -0.56, -0.38, -0.14, 0.0]}
 tracks/6/type = "value"
 tracks/6/path = NodePath("Figura/Tronco/Busto/Cuello:scale")
 tracks/6/interp = 1
-tracks/6/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(0.98, 1.04), Vector2(0.96, 1.06), Vector2(1, 1), Vector2(1.2, 0.8), Vector2(1.18, 0.84), Vector2(1.03, 0.98), Vector2(1, 1)]}
+tracks/6/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(0.992, 1.02), Vector2(0.98, 1.035), Vector2(0.97, 1.055), Vector2(0.98, 1.046), Vector2(1, 1.035), Vector2(1.05, 1), Vector2(1.2, 0.8), Vector2(1.17, 0.84), Vector2(1.065, 0.94), Vector2(1.025, 0.982), Vector2(1, 1)]}
 tracks/7/type = "method"
 tracks/7/path = NodePath("..")
-tracks/7/keys = {"times": PackedFloat32Array(0.35), "transitions": PackedFloat32Array(1), "values": [{"method": &"_impactar", "args": []}]}
+tracks/7/keys = {"times": PackedFloat32Array(0.095, 0.22, 0.35), "transitions": PackedFloat32Array(1, 1, 1), "values": [{"method": &"_sonar_esfuerzo", "args": []}, {"method": &"_sonar_cabezazo", "args": []}, {"method": &"_impactar", "args": []}]}
 
 
 tracks/8/type = "value"
@@ -110,12 +110,12 @@ tracks/8/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.
 tracks/9/type = "value"
 tracks/9/path = NodePath("Figura/Tronco/Busto:rotation")
 tracks/9/interp = 1
-tracks/9/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0, 0.075, 0.13, -0.16, -1.36, -1.33, -0.68, 0]}
+tracks/9/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0.0, 0.102, 0.263, 0.343, 0.309, 0.07, -0.507, -1.36, -1.32, -0.895, -0.385, 0.0]}
 
 tracks/10/type = "value"
 tracks/10/path = NodePath("Figura/Tronco/Busto:scale")
 tracks/10/interp = 1
-tracks/10/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1, 1.04), Vector2(1, 1.08), Vector2(1, 0.97), Vector2(1, 0.52), Vector2(1, 0.54), Vector2(1, 0.8), Vector2(1, 1)]}
+tracks/10/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1.008, 0.988), Vector2(1.025, 0.955), Vector2(1.044, 0.94), Vector2(1.03, 0.954), Vector2(0.983, 1.014), Vector2(0.995, 0.969), Vector2(1, 0.52), Vector2(1, 0.555), Vector2(1, 0.708), Vector2(1, 0.903), Vector2(1, 1)]}
 tracks/11/type = "value"
 tracks/11/path = NodePath("Impacto:position")
 tracks/11/interp = 1
@@ -217,14 +217,14 @@ tracks/4/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.
 tracks/5/type = "value"
 tracks/5/path = NodePath("Figura/Tronco/Busto/Cuello:rotation")
 tracks/5/interp = 1
-tracks/5/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0, 0.1, 0.18, 0, -0.6, -0.58, -0.26, 0]}
+tracks/5/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0.0, 0.048, 0.137, 0.244, 0.204, 0.09, -0.25, -0.6, -0.56, -0.38, -0.14, 0.0]}
 tracks/6/type = "value"
 tracks/6/path = NodePath("Figura/Tronco/Busto/Cuello:scale")
 tracks/6/interp = 1
-tracks/6/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(0.98, 1.04), Vector2(0.96, 1.06), Vector2(1, 1), Vector2(1.2, 0.8), Vector2(1.18, 0.84), Vector2(1.03, 0.98), Vector2(1, 1)]}
+tracks/6/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(0.992, 1.02), Vector2(0.98, 1.035), Vector2(0.97, 1.055), Vector2(0.98, 1.046), Vector2(1, 1.035), Vector2(1.05, 1), Vector2(1.2, 0.8), Vector2(1.17, 0.84), Vector2(1.065, 0.94), Vector2(1.025, 0.982), Vector2(1, 1)]}
 tracks/7/type = "method"
 tracks/7/path = NodePath("..")
-tracks/7/keys = {"times": PackedFloat32Array(0.35), "transitions": PackedFloat32Array(1), "values": [{"method": &"_impactar", "args": []}]}
+tracks/7/keys = {"times": PackedFloat32Array(0.095, 0.22, 0.35), "transitions": PackedFloat32Array(1, 1, 1), "values": [{"method": &"_sonar_esfuerzo", "args": []}, {"method": &"_sonar_cabezazo", "args": []}, {"method": &"_impactar", "args": []}]}
 
 
 tracks/8/type = "value"
@@ -235,12 +235,12 @@ tracks/8/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.
 tracks/9/type = "value"
 tracks/9/path = NodePath("Figura/Tronco/Busto:rotation")
 tracks/9/interp = 1
-tracks/9/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0, 0.075, 0.13, -0.16, -1.36, -1.33, -0.68, 0]}
+tracks/9/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0.0, 0.102, 0.263, 0.343, 0.309, 0.07, -0.507, -1.36, -1.32, -0.895, -0.385, 0.0]}
 
 tracks/10/type = "value"
 tracks/10/path = NodePath("Figura/Tronco/Busto:scale")
 tracks/10/interp = 1
-tracks/10/keys = {"times": PackedFloat32Array(0, 0.12, 0.22, 0.29, 0.35, 0.38, 0.48, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1, 1.04), Vector2(1, 1.08), Vector2(1, 0.97), Vector2(1, 0.52), Vector2(1, 0.54), Vector2(1, 0.8), Vector2(1, 1)]}
+tracks/10/keys = {"times": PackedFloat32Array(0, 0.075, 0.14, 0.187, 0.22, 0.262, 0.303, 0.35, 0.382, 0.455, 0.52, 0.6), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1.008, 0.988), Vector2(1.025, 0.955), Vector2(1.044, 0.94), Vector2(1.03, 0.954), Vector2(0.983, 1.014), Vector2(0.995, 0.969), Vector2(1, 0.52), Vector2(1, 0.555), Vector2(1, 0.708), Vector2(1, 0.903), Vector2(1, 1)]}
 tracks/11/type = "value"
 tracks/11/path = NodePath("Impacto:position")
 tracks/11/interp = 1

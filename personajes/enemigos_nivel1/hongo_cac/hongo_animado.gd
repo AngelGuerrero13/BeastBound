@@ -1,10 +1,18 @@
 extends "res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel_1).gd"
 
+@export var voces_esfuerzo: Array[AudioStream]
+
 @onready var figura: Node2D = $Movimiento
 @onready var pasos: AnimationPlayer = $Movimiento/Animaciones
 @onready var impacto: Node2D = $Movimiento/Impacto
+@onready var voz: AudioStreamPlayer2D = $"Voz del hongo"
+@onready var voz_esfuerzo: AudioStreamPlayer2D = $"Voz de ataque"
+@onready var sonido_ataque: AudioStreamPlayer2D = $"Sonido Ataque"
+@onready var sonido_impacto: AudioStreamPlayer2D = $"Sonido Impacto"
 
 var orientacion := "izquierda"
+var ultima_voz_esfuerzo := -1
+var repitio_voz_esfuerzo := false
 
 ## Tras cada cabezazo se aleja hasta esta distancia y espera a poder atacar otra vez.
 @export var distancia_espera: float = 80.0
@@ -32,6 +40,14 @@ func _physics_process(delta: float) -> void:
 		return
 	orientacion = _direccion(-marcha if _retrocediendo else marcha)
 	pasos.play("caminar_" + orientacion)
+
+func _on_area_deteccion_body_entered(body: Node2D) -> void:
+	var tenia_objetivo := is_instance_valid(jugador_objetivo)
+	super(body)
+	if vida > 0 and not esta_atacando and not tenia_objetivo and jugador_objetivo == body and habilidad_disponible("voz_alerta"):
+		voz.pitch_scale = randf_range(0.94, 1.06)
+		voz.play()
+		aplicar_cooldown("voz_alerta", 2.5)
 
 func _reposar() -> void:
 	pasos.play("caminar_" + orientacion)
@@ -95,9 +111,32 @@ func ejecutar_ataque_normal(objetivo) -> void:
 	velocity = Vector2.ZERO
 	pasos.play("cabezazo_" + orientacion)
 
+func _sonar_esfuerzo() -> void:
+	if vida <= 0 or not esta_atacando or voces_esfuerzo.is_empty():
+		return
+	var cantidad := voces_esfuerzo.size()
+	var elegida := ultima_voz_esfuerzo
+	if elegida < 0:
+		elegida = randi_range(0, cantidad - 1)
+	elif cantidad > 1 and (repitio_voz_esfuerzo or randf() < 0.7):
+		# Favorece otra voz y corta cualquier racha de dos iguales.
+		elegida = (elegida + randi_range(1, cantidad - 1)) % cantidad
+	repitio_voz_esfuerzo = elegida == ultima_voz_esfuerzo
+	ultima_voz_esfuerzo = elegida
+	voz.stop()
+	voz_esfuerzo.stream = voces_esfuerzo[elegida]
+	voz_esfuerzo.pitch_scale = randf_range(0.96, 1.04)
+	voz_esfuerzo.play()
+
+func _sonar_cabezazo() -> void:
+	if vida > 0 and esta_atacando:
+		sonido_ataque.play()
+
 func _impactar() -> void:
 	if vida <= 0 or not esta_atacando:
 		return
+	sonido_impacto.global_position = impacto.global_position
+	sonido_impacto.play()
 	var consulta := PhysicsShapeQueryParameters2D.new()
 	consulta.shape = hitbox_cabezazo.shape
 	consulta.transform = Transform2D(0.0, impacto.global_position).scaled_local(Vector2(1.95, 1.95))
