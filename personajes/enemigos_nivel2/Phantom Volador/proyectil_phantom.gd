@@ -1,4 +1,4 @@
-extends Node2D
+extends Area2D
 @export var velocidad: float = 350.0
 @export var tiempo_vida: float = 4.0
 

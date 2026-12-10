@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dau5jwj6hha7o"
-path="res://.godot/imported/Sprite de Esporas Verde-Lima.png-210488c5445d08b3d02afb4516f9235d.ctex"
+uid="uid://clm2w6v88gora"
+path="res://.godot/imported/Hoja monstruosa_ sprite sheet de animaciones.png-fb914c37305950bbbbfab694a350f462.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://personajes/enemigos_nivel1/jefe_nivel1/Sprite de Esporas Verde-Lima.png"
-dest_files=["res://.godot/imported/Sprite de Esporas Verde-Lima.png-210488c5445d08b3d02afb4516f9235d.ctex"]
+source_file="res://personajes/enemigos_nivel1/jefe_nivel1/Hoja monstruosa_ sprite sheet de animaciones.png"
+dest_files=["res://.godot/imported/Hoja monstruosa_ sprite sheet de animaciones.png-fb914c37305950bbbbfab694a350f462.ctex"]
 
 [params]
 
