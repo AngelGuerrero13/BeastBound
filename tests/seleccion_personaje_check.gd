@@ -33,7 +33,7 @@ func _comprobar() -> void:
 	var vio_intermedio := false
 	var valores_intermedios: Dictionary = {}
 	var textos_carga: Dictionary = {}
-	var mapa_preparado: Node2D
+	var mapa_preparado: CanvasItem
 	var cancelar := InputEventAction.new()
 	cancelar.action = "ui_cancel"
 	cancelar.pressed = true
