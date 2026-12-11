@@ -2,6 +2,8 @@ extends "res://personajes/proyectil_base.gd"
 
 @export var velocidad_bola_fuego: float = 300.0
 @export var velocidad_bola_fuego_cargada: float = 200.0
+## Cuánto se agranda la bola en el ataque cargado (la bola cargada propia usa 1).
+@export var escala_cargada: float = 3.0
 
 var objetivo: Node2D = null
 var es_ataque_cargado: bool = false
@@ -18,7 +20,7 @@ func configurar_bola(nuevo_objetivo: Node2D, cargado: bool, direccion_base: Vect
 
 	var dano_final = 2 if es_ataque_cargado else 1
 	velocidad = velocidad_bola_fuego_cargada if es_ataque_cargado else velocidad_bola_fuego
-	scale = Vector2(3, 3) if es_ataque_cargado else Vector2(1, 1)
+	scale = Vector2.ONE * escala_cargada if es_ataque_cargado else Vector2.ONE
 
 	super.configurar(direccion_base, true, dano_final)
 
