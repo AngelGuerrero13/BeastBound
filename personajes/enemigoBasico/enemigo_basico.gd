@@ -19,12 +19,23 @@ var _hueco := Vector2i.ZERO
 ## Si el jugador sale de su área de detección pero está más cerca que esto, lo sigue persiguiendo.
 @export var distancia_olvido: float = 320.0
 
+@export_group("Elección de objetivo")
+## Cada cuántos segundos vuelve a pensar a qué jugador atacar.
+@export var intervalo_reelegir: float = 0.5
+## Distancia extra (px) que suma un jugador por cada otro enemigo que ya va a por él:
+## así los enemigos se reparten entre los jugadores en vez de ir todos al mismo.
+@export var penalizacion_por_atacante: float = 60.0
+## Solo cambia de objetivo si el nuevo es al menos esto mejor (px): evita que dude.
+@export var margen_cambio: float = 40.0
+
 var jugador_objetivo: Node2D = null
 var diccionario_cooldowns: Dictionary = {}
+var _reloj_objetivo := 0.0
 
 func _ready() -> void:
 	es_jugador = false
 	add_to_group("Enemigos")
+	_reloj_objetivo = randf() * intervalo_reelegir # que no piensen todos en el mismo frame
 	super()
 
 func _physics_process(delta: float) -> void:
@@ -35,8 +46,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 		
-	if not (jugador_objetivo and is_instance_valid(jugador_objetivo)):
+	if not _es_objetivo_valido(jugador_objetivo):
 		jugador_objetivo = _jugador_cercano()
+	else:
+		_reelegir_objetivo(delta)
 
 	if jugador_objetivo and is_instance_valid(jugador_objetivo):
 		var distancia = global_position.distance_to(jugador_objetivo.global_position)
@@ -58,7 +71,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _on_area_deteccion_body_entered(body: Node2D) -> void:
-	if body.is_in_group("Jugador"):
+	# Solo lo toma si no persigue a nadie; si ya tiene objetivo, _reelegir_objetivo decide.
+	if body.is_in_group("Jugador") and not _es_objetivo_valido(jugador_objetivo) and _es_objetivo_valido(body):
 		jugador_objetivo = body
 
 func _on_area_deteccion_body_exited(body: Node2D) -> void:
@@ -208,14 +222,48 @@ func en_alcance_melee() -> bool:
 	return rumbo.length() <= distancia_ataque_melee and absf(rumbo.y) <= 10.0 and absf(rumbo.x) >= 12.0
 
 ## Sin objetivo (por ejemplo, si nació fuera de la vista en una emboscada), busca
-## al jugador vivo más cercano a menos de distancia_olvido.
+## el mejor jugador vivo a menos de distancia_olvido (ver _puntaje_objetivo).
 func _jugador_cercano() -> Node2D:
 	var mejor: Node2D = null
-	var mejor_d := distancia_olvido
+	var mejor_p := INF
 	for j in get_tree().get_nodes_in_group("Jugador"):
-		if j is Node2D and is_instance_valid(j) and j != self and j.get("vida") != null and j.vida > 0:
-			var d := global_position.distance_to(j.global_position)
-			if d <= mejor_d:
-				mejor = j
-				mejor_d = d
+		if not _es_objetivo_valido(j) or global_position.distance_to(j.global_position) > distancia_olvido:
+			continue
+		var p := _puntaje_objetivo(j)
+		if p < mejor_p:
+			mejor = j
+			mejor_p = p
 	return mejor
+
+## Jugador vivo, en la escena y controlado por una persona.
+func _es_objetivo_valido(j) -> bool:
+	# is_instance_valid primero: con un jugador ya borrado (murió) "is" da error.
+	if not is_instance_valid(j):
+		return false
+	return j is Node2D and j != self and not j.is_queued_for_deletion() \
+		and j.is_in_group("Jugador") and j.get("vida") != null and j.vida > 0 \
+		and (j.get("es_jugador") == null or j.es_jugador)
+
+## Cuanto más bajo, mejor objetivo: su distancia más una penalización por cada
+## otro enemigo vivo que ya lo persigue.
+func _puntaje_objetivo(j: Node2D) -> float:
+	var otros := 0
+	for e in get_tree().get_nodes_in_group("Enemigos"):
+		if e != self and is_instance_valid(e) and e.get("vida") != null and e.vida > 0 \
+				and e.get("jugador_objetivo") == j:
+			otros += 1
+	return global_position.distance_to(j.global_position) + otros * penalizacion_por_atacante
+
+## Cada intervalo_reelegir segundos comprueba si otro jugador es claramente mejor
+## objetivo que el actual (más cerca o con menos enemigos encima) y cambia a él.
+func _reelegir_objetivo(delta: float) -> void:
+	_reloj_objetivo -= delta
+	if _reloj_objetivo > 0.0:
+		return
+	_reloj_objetivo = intervalo_reelegir
+	var mejor := _jugador_cercano()
+	if mejor == null or mejor == jugador_objetivo:
+		return
+	if _puntaje_objetivo(mejor) + margen_cambio < _puntaje_objetivo(jugador_objetivo):
+		jugador_objetivo = mejor
+		soltar_hueco()

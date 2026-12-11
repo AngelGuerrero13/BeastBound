@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://ibcmhm1aj016" path="res://personajes/clases_jugador/mago/bola_fuego.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/mago/ataque cargado rana.png" id="2_hoja"]
+
+[sub_resource type="CircleShape2D" id="Forma_Cabeza"]
+radius = 8.0
+
+[sub_resource type="AtlasTexture" id="Cuadro_0"]
+atlas = ExtResource("2_hoja")
+region = Rect2(0, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="Cuadro_1"]
+atlas = ExtResource("2_hoja")
+region = Rect2(64, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="Cuadro_2"]
+atlas = ExtResource("2_hoja")
+region = Rect2(128, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="Cuadro_3"]
+atlas = ExtResource("2_hoja")
+region = Rect2(192, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="Cuadro_4"]
+atlas = ExtResource("2_hoja")
+region = Rect2(256, 0, 64, 32)
+
+[sub_resource type="SpriteFrames" id="Fuego_Cargado"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Cuadro_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cuadro_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cuadro_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cuadro_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cuadro_4")
+}],
+"loop": true,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="Bola Cargada" type="Area2D"]
+editor_description = "Bola del ataque cargado del mago. Usa bola_fuego.gd (sigue al objetivo y hace 2 de daño); el arte ya es grande, así que no se agranda (escala_cargada = 1)."
+collision_layer = 16
+collision_mask = 28
+script = ExtResource("1_script")
+velocidad_bola_fuego = 200.0
+escala_cargada = 1.0
+distancia_maxima = 200.0
+
+[node name="Colision Proyectil" type="CollisionShape2D" parent="."]
+editor_description = "Cubre la cabeza redonda de la bola; la estela no hace daño."
+shape = SubResource("Forma_Cabeza")
+
+[node name="Animacion Fuego" type="AnimatedSprite2D" parent="."]
+editor_description = "Los 5 cuadros de 64x32 de 'ataque cargado rana.png'. Desplazado para que la cabeza quede en el centro del proyectil."
+position = Vector2(-12, 1)
+sprite_frames = SubResource("Fuego_Cargado")
+autoplay = "default"
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]

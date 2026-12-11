@@ -3,12 +3,123 @@
 [ext_resource type="PackedScene" uid="uid://di2623p60lpat" path="res://personajes/enemigoBasico/enemigo_basico.tscn" id="1_x7bua"]
 [ext_resource type="Script" uid="uid://o37l5t0ad73g" path="res://personajes/enemigos_nivel1/hongo_tirador/hongo_tirador.gd" id="2_t1k1l"]
 [ext_resource type="PackedScene" uid="uid://26vo14i720ld" path="res://personajes/enemigos_nivel1/hongo_tirador/hongito(proyectil).tscn" id="3_i4kn1"]
+[ext_resource type="Texture2D" uid="uid://dxjioypk7c0j8" path="res://assets/art/personajes/enemigos/nivel 1/hongo tirador/animacion movimiento hongo tirador.png" id="4_movim"]
+[ext_resource type="Texture2D" uid="uid://c8w1xgr7xi8s2" path="res://assets/art/personajes/enemigos/nivel 1/hongo tirador/animacion ataque hongo tirador.png" id="5_ataque"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_00w70"]
-size = Vector2(14, 14)
+size = Vector2(20, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i4kn1"]
 size = Vector2(10.172879, 1.7487757)
+
+[sub_resource type="Animation" id="Animation_quieto"]
+resource_name = "quieto"
+length = 0.15
+step = 0.15
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_movim")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_caminar"]
+resource_name = "caminar"
+length = 0.6
+loop_mode = 1
+step = 0.15
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_movim")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_disparar"]
+resource_name = "disparar"
+length = 0.5
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("5_ataque")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.24),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_lanzar_espora"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_hongo"]
+_data = {
+&"caminar": SubResource("Animation_caminar"),
+&"disparar": SubResource("Animation_disparar"),
+&"quieto": SubResource("Animation_quieto")
+}
 
 [node name="HongoTirador" unique_id=1382673604 instance=ExtResource("1_x7bua")]
 script = ExtResource("2_t1k1l")
@@ -16,6 +127,13 @@ escena_espora = ExtResource("3_i4kn1")
 distancia_huida = 150.0
 distancia_disparo_max = 350.0
 tiempo_recarga_espora = 2.5
+sprite_mira_izquierda = false
+
+[node name="Imagen Personaje" parent="." index="1" unique_id=647587542]
+position = Vector2(0, -15)
+scale = Vector2(1, 1)
+texture = ExtResource("4_movim")
+hframes = 4
 
 [node name="Colision Sombra" parent="." index="2" unique_id=1812325256]
 scale = Vector2(1, 4)
@@ -25,12 +143,21 @@ collision_layer = 4
 collision_mask = 19
 
 [node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
-position = Vector2(0, 1)
+position = Vector2(0, -13)
 shape = SubResource("RectangleShape2D_00w70")
+
+[node name="Animaciones Personaje" parent="." index="4" unique_id=1895968384]
+libraries/ = SubResource("AnimationLibrary_hongo")
+autoplay = &"quieto"
 
 [node name="CollisionShape2D" parent="AreaDeteccion" parent_id_path=PackedInt32Array(1027424982) index="0" unique_id=885380396]
 position = Vector2(-7.1054274e-15, 3.8146973e-06)
 shape = SubResource("RectangleShape2D_i4kn1")
 
+[node name="Barra Vida Enemigo" parent="." index="7" unique_id=26031977]
+offset_top = -46.0
+offset_bottom = -28.0
+
 [node name="Origen Disparo" type="Marker2D" parent="." index="8" unique_id=1251884908]
-position = Vector2(14, -3)
+position = Vector2(16, -5)
+editor_description = "Boca de la trompeta en el cuadro 3 de \"disparar\": de aquí sale la espora (se refleja al mirar a la izquierda)."

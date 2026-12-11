@@ -5,9 +5,165 @@
 [ext_resource type="PackedScene" uid="uid://diajepkcfeqnr" path="res://personajes/clases_jugador/mago/bola_fuego.tscn" id="3_wiglv"]
 [ext_resource type="Texture2D" uid="uid://bdfau4kl8pnu3" path="res://assets/art/personajes/mago/mago_idle.png" id="4_idle"]
 [ext_resource type="Texture2D" uid="uid://qhui7wogoctr" path="res://assets/art/personajes/mago/ranafoto.png" id="5_1d17s"]
+[ext_resource type="Texture2D" uid="uid://bh5t3pj16fnk4" path="res://assets/art/personajes/mago/animacion ataque rana.png" id="6_ataque"]
+[ext_resource type="Texture2D" uid="uid://b4sil0jby4e62" path="res://assets/art/personajes/mago/animacion ataque cargado rana.png" id="7_cargado"]
+[ext_resource type="PackedScene" path="res://personajes/clases_jugador/mago/bola_cargada.tscn" id="8_bola_cargada"]
+[ext_resource type="PackedScene" path="res://personajes/clases_jugador/mago/aura_sanadora.tscn" id="9_aura"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/mago/animacion ataque definitivo mago.png" id="10_definitiva"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4vuwf"]
 size = Vector2(32, 38)
+
+[sub_resource type="Animation" id="Animation_atacar"]
+resource_name = "atacar"
+step = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("6_ataque")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [7]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Imagen Personaje:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.143, 0.286, 0.429, 0.571, 0.714, 0.857),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.286),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_soltar_bola"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_atacar_cargado"]
+resource_name = "atacar_cargado"
+length = 0.857
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("7_cargado")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [9]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Imagen Personaje:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.143, 0.286, 0.429, 0.571, 0.714),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [3, 4, 5, 6, 7, 8]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.143),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_soltar_bola"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_cargar"]
+resource_name = "cargar"
+length = 0.6
+loop_mode = 1
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("7_cargado")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [9]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Imagen Personaje:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 2, 1, 0]
+}
 
 [sub_resource type="Animation" id="Animation_idle"]
 resource_name = "idle"
@@ -17,18 +173,101 @@ step = 0.1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Imagen Personaje:frame")
+tracks/0/path = NodePath("Imagen Personaje:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_idle")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Imagen Personaje:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 1,
 "values": [0, 1, 2, 3, 4]
 }
 
+[sub_resource type="Animation" id="Animation_definitiva"]
+resource_name = "definitiva"
+length = 0.6
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("10_definitiva")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [4]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Imagen Personaje:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.36),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"ejecutar_curacion"
+}]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_idle"]
 _data = {
+&"atacar": SubResource("Animation_atacar"),
+&"atacar_cargado": SubResource("Animation_atacar_cargado"),
+&"cargar": SubResource("Animation_cargar"),
+&"definitiva": SubResource("Animation_definitiva"),
 &"idle": SubResource("Animation_idle")
 }
 
@@ -37,14 +276,22 @@ collision_layer = 2
 collision_mask = 13
 script = ExtResource("2_wiglv")
 escena_bola_magica = ExtResource("3_wiglv")
+escena_bola_cargada = ExtResource("8_bola_cargada")
+cantidad_curacion = 2
+radio_curacion = 250.0
+recarga_curacion = 15.0
+curarse_a_si_mismo = false
+escena_aura = ExtResource("9_aura")
 vida_maxima = 4
 vida = 4
 velocidad = 100.0
 velocidad_ataque = 4.0
 rango_ataque = 1.0
+sprite_mira_izquierda = false
 desfase_horizontal_sprite = 8.0
 fuerza_salto = 200.0
 retrato = ExtResource("5_1d17s")
+tiempo_recarga_normal = 1.0
 
 [node name="Sombra" parent="." index="0" unique_id=1873168614]
 position = Vector2(0, 25)

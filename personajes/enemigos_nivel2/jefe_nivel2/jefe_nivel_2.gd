@@ -89,9 +89,8 @@ func recibir_dano(cantidad: int) -> void:
 	
 	
 func _on_area_deteccion_body_entered(body: Node2D) -> void:
-	if body.is_in_group("Jugador"):
+	if body.is_in_group("Jugador") and not _es_objetivo_valido(jugador_objetivo) and _es_objetivo_valido(body):
 		jugador_objetivo = body
-		print("Talus detectó al jugador")
 
 
 func _on_area_deteccion_body_exited(body: Node2D) -> void:
@@ -154,7 +153,10 @@ func _physics_process(_delta: float) -> void:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
-		
+
+	if _es_objetivo_valido(jugador_objetivo):
+		_reelegir_objetivo(_delta)
+
 	if jugador_objetivo != null and is_instance_valid(jugador_objetivo):
 		estado = "persiguiendo"
 		var distancia = global_position.distance_to(jugador_objetivo.global_position)

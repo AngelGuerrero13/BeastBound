@@ -7,10 +7,21 @@ extends "res://personajes/enemigoBasico/enemigo_basico.gd"
 @export var tiempo_recarga_espora: float = 2.5
 
 @onready var punto_disparo: Marker2D = $"Origen Disparo"
+## Animaciones de la escena: quieto, caminar y disparar (la espora sale en su cuadro 3).
+@onready var animaciones: AnimationPlayer = $"Animaciones Personaje"
 
 func _ready() -> void:
 	super()
 	diccionario_cooldowns["disparo_espora"] = 0.0
+	animaciones.play("quieto")
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if esta_atacando or vida <= 0:
+		return
+	var anim := "caminar" if get_real_velocity().length_squared() > 1.0 else "quieto"
+	if animaciones.current_animation != anim:
+		animaciones.play(anim)
 
 ## Distancia mínima al borde de la pantalla: no huye más allá ni dispara desde fuera.
 @export var margen_pantalla: float = 20.0
@@ -69,16 +80,25 @@ func iniciar_ataque(ataque: String) -> void:
 		esta_atacando = true
 		aplicar_cooldown("disparo_espora", tiempo_recarga_espora)
 		
+		velocity = Vector2.ZERO
 		voltear_hacia(jugador_objetivo.global_position.x - global_position.x)
-		var dir = obtener_direccion_frente()
-			
-		if escena_espora:
-			var espora = escena_espora.instantiate()
-			get_tree().current_scene.add_child(espora)
-			espora.global_position = global_position + Vector2(abs(punto_disparo.position.x) * dir.x, punto_disparo.position.y)
-			espora.configurar(dir, false, dano)
-
-		await get_tree().create_timer(0.5).timeout
+		# La animación llama a _lanzar_espora() en el cuadro en que sale el disparo.
+		animaciones.play("disparar")
+		await get_tree().create_timer(animaciones.get_animation("disparar").length).timeout
 		esta_atacando = false
 	else:
 		super.iniciar_ataque(ataque)
+
+## Llamada desde la pista de método de la animación "disparar".
+func _lanzar_espora() -> void:
+	if escena_espora == null or vida <= 0:
+		return
+	var dir := obtener_direccion_frente()
+	var espora = escena_espora.instantiate()
+	get_tree().current_scene.add_child(espora)
+	espora.global_position = global_position + Vector2(absf(punto_disparo.position.x) * dir.x, punto_disparo.position.y)
+	espora.configurar(dir, false, dano)
+
+func aturdir(duracion: float) -> void:
+	animaciones.play("quieto")
+	super(duracion)
