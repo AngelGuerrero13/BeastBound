@@ -1,7 +1,10 @@
 extends Area2D
-## Emboscada: enemigos que aparecen en PuntoSpawn (normalmente por detrás del
-## jugador, fuera de pantalla).
-##   Oleada = 0: se activa cuando un jugador cruza AreaActivacion.
+## Emboscada: enemigos que aparecen por el lado de PuntoSpawn (normalmente por
+## detrás del jugador). GestorOleadas los mete siempre dentro de la pantalla y
+## del suelo, aunque PuntoSpawn quede fuera.
+##   Oleada = 0: se activa cuando un jugador cruza AreaActivacion y funciona como
+##               una oleada: bloquea la cámara donde está y, al despejarla, la
+##               suelta y muestra "¡Vamos!". Sus enemigos no cuentan para las oleadas.
 ##   Oleada = N: acorrala: aparece "Retraso" segundos después de que empiece la
 ##               Oleada N y sus enemigos cuentan para despejarla (AreaActivacion
 ##               no se usa).

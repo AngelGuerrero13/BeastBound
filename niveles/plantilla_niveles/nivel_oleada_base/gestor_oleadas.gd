@@ -17,10 +17,19 @@ signal combate_terminado
 @export var oleada_5_enemigos: Array[PackedScene] = []
 
 @export_group("Separación de Spawn")
+## Distancia horizontal entre columnas del grupo.
 @export var separacion_spawn: float = 80.0
+## Distancia vertical entre filas cuando un grupo tiene más enemigos que columnas.
+@export var separacion_filas: float = 28.0
 @export var columnas_spawn: int = 3
 @export var variacion_spawn: float = 15.0
 @export var tiempo_entre_spawns: float = 0.4
+
+@export_group("Aparición en pantalla")
+## Los enemigos aparecen dentro de la pantalla del combate, a esta distancia de sus bordes.
+@export var margen_pantalla: float = 24.0
+## Sus pies quedan dentro del suelo (entre las paredes de "Limites Nivel"), a esta distancia de los bordes.
+@export var margen_suelo: float = 6.0
 
 @export_group("Final de Zona")
 @export_file("*.tscn") var escena_jefe: String = ""
@@ -55,6 +64,8 @@ var cambiando_escena: bool = false
 var combates_activos: int = 0
 var oleada_bloquea_camara: bool = false
 var oleada_en_curso: bool = false
+## X donde está bloqueada la cámara mientras hay combate (NAN si no hay).
+var _centro_combate: float = NAN
 ## Zona Oleada N de cada oleada (número -> ZonaCombate).
 var zonas_oleada: Dictionary = {}
 
@@ -127,7 +138,7 @@ func calcular_posicion_spawn(centro: Vector2, indice: int, total: int) -> Vector
 	
 	var offset = Vector2(
 		(col - (columnas - 1) / 2.0) * separacion_spawn,
-		(fila - (filas - 1) / 2.0) * separacion_spawn
+		(fila - (filas - 1) / 2.0) * separacion_filas
 	)
 	offset += Vector2(
 		randf_range(-variacion_spawn, variacion_spawn),
@@ -138,6 +149,14 @@ func calcular_posicion_spawn(centro: Vector2, indice: int, total: int) -> Vector
 # Spawnea un grupo de escenas en cuadrícula. "al_morir" se llama por cada enemigo muerto.
 func spawnear_grupo(escenas: Array, centro: Vector2, al_morir: Callable) -> void:
 	var total = escenas.size()
+	# Desplaza el grupo entero para que quepa en la pantalla del combate.
+	var columnas: int = max(1, min(columnas_spawn, total))
+	var media_anchura := (columnas - 1) / 2.0 * separacion_spawn + variacion_spawn
+	var rango := _rango_x_pantalla()
+	if rango.y - rango.x >= media_anchura * 2.0:
+		centro.x = clampf(centro.x, rango.x + media_anchura, rango.y - media_anchura)
+	elif is_finite(rango.x):
+		centro.x = (rango.x + rango.y) * 0.5
 	for i in range(total):
 		var posicion = calcular_posicion_spawn(centro, i, total)
 		spawnear_enemigo(escenas[i], posicion, al_morir)
@@ -147,7 +166,44 @@ func spawnear_enemigo(escena: PackedScene, posicion: Vector2, al_morir: Callable
 	var enemigo_instancia = escena.instantiate()
 	add_child(enemigo_instancia)
 	enemigo_instancia.global_position = posicion
+	_meter_en_pantalla(enemigo_instancia)
 	enemigo_instancia.ha_muerto.connect(al_morir)
+
+## Corrige la posición de un enemigo recién creado: dentro de la pantalla del
+## combate y con los pies (su "Colision Sombra") dentro del suelo.
+func _meter_en_pantalla(enemigo: Node2D) -> void:
+	var rango_x := _rango_x_pantalla()
+	enemigo.global_position.x = clampf(enemigo.global_position.x, rango_x.x, rango_x.y)
+	var rango_y := _rango_pies()
+	var sombra := enemigo.get_node_or_null("Colision Sombra") as Node2D
+	var pies := sombra.global_position.y if sombra else enemigo.global_position.y
+	enemigo.global_position.y += clampf(pies, rango_y.x, rango_y.y) - pies
+
+## Zona X visible: la del combate en curso (adonde va la cámara) o, sin combate, la actual.
+func _rango_x_pantalla() -> Vector2:
+	var camara := get_viewport().get_camera_2d()
+	if camara == null:
+		return Vector2(-INF, INF)
+	var ancho := get_viewport().get_visible_rect().size.x / camara.zoom.x
+	var centro := _centro_combate if combates_activos > 0 and not is_nan(_centro_combate) \
+		else camara.get_screen_center_position().x
+	var izquierda := clampf(centro - ancho * 0.5, camara.limit_left, maxf(camara.limit_left, camara.limit_right - ancho))
+	return Vector2(izquierda + margen_pantalla, izquierda + ancho - margen_pantalla)
+
+## Altura (Y) entre la que pueden quedar los pies: el borde interior de las
+## paredes superior e inferior de "Limites Nivel".
+func _rango_pies() -> Vector2:
+	var nivel := get_parent()
+	var arriba := _borde_pared(nivel.get_node_or_null("Limites Nivel/Pared Superior/Colision Superior"), 1.0)
+	var abajo := _borde_pared(nivel.get_node_or_null("Limites Nivel/Pared Inferior/Colision Inferior"), -1.0)
+	if is_nan(arriba) or is_nan(abajo) or arriba >= abajo:
+		return Vector2(-INF, INF)
+	return Vector2(arriba + margen_suelo, abajo - margen_suelo)
+
+func _borde_pared(forma: Node, lado: float) -> float:
+	if not forma is CollisionShape2D or not forma.shape is RectangleShape2D:
+		return NAN
+	return forma.global_position.y + forma.shape.size.y * 0.5 * absf(forma.global_scale.y) * lado
 
 # ---------------- OLEADAS ----------------
 
@@ -230,13 +286,22 @@ func _avanzar_oleada() -> void:
 
 # ---------------- EMBOSCADAS ----------------
 
+## Emboscada por contacto: funciona como un combate. La cámara se bloquea donde
+## está (o se queda en el combate en curso), los enemigos aparecen en pantalla
+## por el lado de su PuntoSpawn y, al despejarla, se suelta y sale "¡Vamos!".
+## No cuentan para avanzar de oleada.
 func _on_emboscada_activada(escenas: Array, posicion: Vector2) -> void:
 	var validas: Array = escenas.filter(func(e): return e != null)
 	if validas.is_empty():
 		return
 	print("¡Emboscada!")
-	# Estos enemigos no cuentan para avanzar de oleada
-	spawnear_grupo(validas, posicion, func(): pass)
+	_iniciar_combate(NAN)
+	var restantes := {"n": validas.size()}
+	var al_morir := func():
+		restantes["n"] -= 1
+		if restantes["n"] <= 0:
+			_terminar_combate()
+	spawnear_grupo(validas, posicion, al_morir)
 
 # ---------------- ZONAS DE COMBATE (bloqueo de cámara) ----------------
 
@@ -277,13 +342,22 @@ func _posicion_spawn_zona(zona: Area2D, indice: int) -> Vector2:
 	var centro := Vector2(zona.centro_x() + lado * (mitad + 24.0), zona.global_position.y)
 	return calcular_posicion_spawn(centro, 0, 1)
 
+## centro_x = NAN: se bloquea donde está la cámara. Si ya hay un combate, el
+## nuevo se suma a él sin mover la cámara.
 func _iniciar_combate(centro_x: float) -> void:
+	if combates_activos > 0 and not is_nan(_centro_combate):
+		centro_x = _centro_combate
+	elif is_nan(centro_x):
+		var camara := get_viewport().get_camera_2d()
+		centro_x = camara.get_screen_center_position().x if camara else 0.0
+	_centro_combate = centro_x
 	combates_activos += 1
 	combate_iniciado.emit(centro_x)
 
 func _terminar_combate() -> void:
 	combates_activos = maxi(combates_activos - 1, 0)
 	if combates_activos == 0:
+		_centro_combate = NAN
 		combate_terminado.emit()
 		mostrar_vamos()
 

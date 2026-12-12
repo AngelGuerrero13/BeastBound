@@ -290,52 +290,58 @@ velocidad = 50.0
 [node name="Area2D" type="Area2D" parent="." index="0" unique_id=1256746236]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" index="0" unique_id=657450715]
-position = Vector2(26, -10)
+position = Vector2(1, -10)
 shape = SubResource("RectangleShape2D_4g8of")
 disabled = true
 
 [node name="Sombra" parent="." index="1" unique_id=1873168614]
-position = Vector2(26, 0.5)
+position = Vector2(1, 0.5)
 
-[node name="AnimacionArbusto" type="AnimatedSprite2D" parent="." index="2" unique_id=1613800946]
+[node name="Aviso Raices" type="Polygon2D" parent="." index="2" unique_id=1745203318]
+editor_description = "Zona del ataque de raíces dibujada en el suelo. Se ve durante la preparación del ataque. arbusto_jefe_final.gd rehace la elipse con Rango Raices y Aplanado Raices; aquí se edita el color."
+position = Vector2(0, 0.5)
+color = Color(0.85, 0.22, 0.1, 0.4)
+polygon = PackedVector2Array(13.75, 0, 13.281, 1.957, 11.908, 3.781, 9.723, 5.347, 6.875, 6.549, 3.559, 7.305, 0, 7.563, -3.559, 7.305, -6.875, 6.549, -9.723, 5.347, -11.908, 3.781, -13.281, 1.957, -13.75, 0, -13.281, -1.957, -11.908, -3.781, -9.723, -5.347, -6.875, -6.549, -3.559, -7.305, -0, -7.563, 3.559, -7.305, 6.875, -6.549, 9.723, -5.347, 11.908, -3.781, 13.281, -1.957)
+
+[node name="AnimacionArbusto" type="AnimatedSprite2D" parent="." index="3" unique_id=1613800946]
 light_mask = 2
 visibility_layer = 13
-position = Vector2(25, -9.999999)
+position = Vector2(0, -10)
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_1lhjd")
 animation = &"ataque espinas"
 flip_h = true
 
-[node name="Imagen Personaje" parent="." index="3" unique_id=647587542]
+[node name="Imagen Personaje" parent="." index="4" unique_id=647587542]
 visible = false
 position = Vector2(-1.4305115e-06, 0.5)
 scale = Vector2(0.33333328, 0.3125)
 
-[node name="Colision Sombra" parent="." index="4" unique_id=1812325256]
-position = Vector2(25, -7.5)
+[node name="Colision Sombra" parent="." index="5" unique_id=1812325256]
+position = Vector2(0, -7.5)
 
-[node name="HitBox" parent="." index="5" unique_id=1019743775]
+[node name="HitBox" parent="." index="6" unique_id=1019743775]
 editor_description = "Capa 3 (Enemigo): la zona que reciben los golpes de los jugadores."
 position = Vector2(1, 1.5)
 collision_layer = 4
 
 [node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
-position = Vector2(25, -11.5)
+position = Vector2(0, -11.5)
 shape = SubResource("RectangleShape2D_golpe_jefe")
 
-[node name="Barra Ataque Cargado" parent="." index="7" unique_id=511213222]
-offset_left = 21.0
+[node name="Barra Ataque Cargado" parent="." index="8" unique_id=511213222]
+offset_left = -4.0
 offset_top = -25.5
-offset_right = 69.0
+offset_right = 44.0
 offset_bottom = -8.5
 
-[node name="Barra Vida Enemigo" parent="." index="8" unique_id=26031977]
-offset_left = 21.0
+[node name="Barra Vida Enemigo" parent="." index="9" unique_id=26031977]
+offset_left = -4.0
 offset_top = -29.5
-offset_right = 69.0
+offset_right = 44.0
 offset_bottom = -11.5
 
-[node name="Interfaz Jefe" type="CanvasLayer" parent="." index="9" unique_id=1702938411]
+[node name="Interfaz Jefe" type="CanvasLayer" parent="." index="10" unique_id=1702938411]
 editor_description = "Barra de vida global del jefe, fija arriba de la pantalla. La actualiza arbusto_jefe_final.gd."
 layer = 5
 script = ExtResource("6_barra")
@@ -352,7 +358,7 @@ texture_under = SubResource("AtlasTexture_barra_fondo")
 texture_over = SubResource("AtlasTexture_barra_marco")
 texture_progress = SubResource("AtlasTexture_barra_relleno")
 
-[node name="SalidaEspinas" type="Marker2D" parent="." index="10" unique_id=622933712]
-position = Vector2(25, -7.5)
+[node name="SalidaEspinas" type="Marker2D" parent="." index="11" unique_id=622933712]
+position = Vector2(0, -7.5)
 
 [connection signal="frame_changed" from="AnimacionArbusto" to="." method="_on_animacion_arbusto_frame_changed"]
