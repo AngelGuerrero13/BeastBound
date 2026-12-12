@@ -20,6 +20,10 @@ var tiempo_estado: float = 0.0
 var tiempo_impacto: float = 0.0
 var impacto_realizado: bool = false
 
+## Se activa al ver a un jugador o al recibir daño. Desde entonces el jefe
+## persigue con la mirada a cualquier jugador de la arena, sin límite de rango.
+var en_combate: bool = false
+
 # ==========================================
 # MOVIMIENTO
 # ==========================================
@@ -45,7 +49,14 @@ var indice_patruya: int = 0
 @export var dano_espinas: int = 1
 @export var dano_esporas: int = 1
 
+## Alcance horizontal de las raíces, en píxeles de pantalla.
 @export var rango_raices: float = 55.0
+## Alto de la zona de raíces respecto a su ancho (1 = círculo). Se aplana
+## porque la zona está dibujada en el suelo, vista en perspectiva.
+@export_range(0.2, 1.0, 0.05) var aplanado_raices: float = 0.55
+## Segundos que la zona de raíces se ve en el suelo antes de que empiece
+## el golpe: es el tiempo que tienen los jugadores para salir o saltar.
+@export var tiempo_aviso_raices: float = 0.6
 @export var rango_esporas: float = 130.0
 
 @export var escena_espina: PackedScene
@@ -55,6 +66,26 @@ var indice_patruya: int = 0
 
 var direccion_ataque: Vector2 = Vector2.LEFT
 
+## Segundos de preparación que le quedan al ataque actual (solo raíces).
+var tiempo_preparacion: float = 0.0
+var tween_aviso: Tween
+
+# ==========================================
+# REACCIÓN AL DAÑO
+# ==========================================
+
+@export_group("Reacción al daño")
+
+## Tinte del arbusto en el instante del golpe.
+@export var color_golpe: Color = Color(1.0, 0.35, 0.35)
+## Segundos que tarda en volver a su color y forma normales.
+@export var duracion_golpe: float = 0.18
+## Cuánto se aplasta al recibir un golpe (0.1 = un 10 %).
+@export_range(0.0, 0.5, 0.01) var aplastamiento_golpe: float = 0.12
+
+var tween_golpe: Tween
+var escala_arbusto: Vector2
+
 # ==========================================
 # NODOS
 # ==========================================
@@ -63,6 +94,7 @@ var direccion_ataque: Vector2 = Vector2.LEFT
 @onready var animacion_arbusto: AnimatedSprite2D = $AnimacionArbusto
 @onready var interfaz_jefe: CanvasLayer = $"Interfaz Jefe"
 @onready var barra_jefe = $"Interfaz Jefe/Barra Vida Jefe"
+@onready var aviso_raices: Polygon2D = $"Aviso Raices"
 
 # ==========================================
 # INICIALIZACIÓN
@@ -71,7 +103,6 @@ var direccion_ataque: Vector2 = Vector2.LEFT
 func _ready() -> void:
 
 	es_jugador = false
-	vida_maxima = 30
 	vida = vida_maxima
 
 	super._ready()
@@ -105,6 +136,10 @@ func _ready() -> void:
 
 	animacion_arbusto.visible = true
 	animacion_arbusto.speed_scale = 1.0
+	escala_arbusto = animacion_arbusto.scale
+
+	dibujar_aviso_raices()
+	aviso_raices.visible = false
 
 	configurar_animaciones()
 
@@ -201,25 +236,14 @@ func _physics_process(delta: float) -> void:
 func buscar_jugador() -> void:
 
 	var jugador_cercano: Node2D = null
-	var distancia_menor: float = rango_deteccion
+	var distancia_menor: float = INF if en_combate else rango_deteccion
 
 	for candidato in get_tree().get_nodes_in_group("Jugador"):
 
-		if not is_instance_valid(candidato):
+		if not _es_objetivo_valido(candidato):
 			continue
 
-		if not candidato is Node2D:
-			continue
-
-		if candidato.is_queued_for_deletion():
-			continue
-
-		if "vida" in candidato and candidato.vida <= 0:
-			continue
-
-		var distancia: float = global_position.distance_to(
-			candidato.global_position
-		)
+		var distancia: float = distancia_a(candidato)
 
 		if distancia <= distancia_menor:
 			distancia_menor = distancia
@@ -228,7 +252,15 @@ func buscar_jugador() -> void:
 	jugador_objetivo = jugador_cercano
 
 	if is_instance_valid(jugador_objetivo):
+		en_combate = true
 		interfaz_jefe.visible = true
+
+
+## Distancia desde la base del arbusto (el origen de la escena) hasta los pies
+## del jugador. Todos los rangos del jefe se miden así.
+func distancia_a(objetivo: Node2D) -> float:
+
+	return global_position.distance_to(_pies_de(objetivo))
 
 
 # Compatibilidad con las señales antiguas.
@@ -323,16 +355,14 @@ func elegir_ataque() -> void:
 	if not is_instance_valid(jugador_objetivo):
 		return
 
-	var distancia: float = global_position.distance_to(
-		jugador_objetivo.global_position
-	)
+	var distancia: float = distancia_a(jugador_objetivo)
 
 	var ataques: Array[String] = []
 
 	if escena_espina != null:
 		ataques.append("espinas")
 
-	if distancia <= rango_raices:
+	if en_zona_raices(jugador_objetivo):
 		ataques.append("raices")
 
 	if distancia <= rango_esporas and escena_esporas != null:
@@ -342,8 +372,10 @@ func elegir_ataque() -> void:
 		animacion_arbusto.play("reposo")
 		return
 
+	# Apuntar desde la boca del arbusto hacia el cuerpo del jugador.
 	direccion_ataque = (
-		jugador_objetivo.global_position - global_position
+		jugador_objetivo.global_position
+		- $SalidaEspinas.global_position
 	).normalized()
 
 	if direccion_ataque == Vector2.ZERO:
@@ -385,10 +417,30 @@ func iniciar_ataque_jefe(ataque: String) -> void:
 
 	tiempo_impacto = tiempo_estado * 0.5
 
+	tiempo_preparacion = 0.0
+
+	if ataque == "raices":
+		preparar_raices()
+
 	print("El Arbusto prepara: ", ataque)
 
 
 func procesar_ataque(delta: float) -> void:
+
+	# Durante el aviso de raíces el arbusto espera quieto en el primer
+	# fotograma; el golpe empieza cuando se acaba.
+	if tiempo_preparacion > 0.0:
+
+		tiempo_preparacion -= delta
+
+		if tiempo_preparacion <= 0.0:
+			animacion_arbusto.offset = Vector2.ZERO
+			animacion_arbusto.play()
+		else:
+			# Temblor de aviso.
+			animacion_arbusto.offset.x = randf_range(-1.0, 1.0)
+
+		return
 
 	tiempo_estado -= delta
 	tiempo_impacto -= delta
@@ -413,6 +465,8 @@ func procesar_ataque(delta: float) -> void:
 func iniciar_recuperacion() -> void:
 
 	estado = Estado.RECUPERANDO
+
+	ocultar_aviso_raices()
 
 	animacion_arbusto.play("reposo")
 
@@ -474,20 +528,13 @@ func ataque_raices() -> void:
 		if not is_instance_valid(jugador):
 			continue
 
-		if not jugador is Node2D:
+		if not _es_objetivo_valido(jugador):
 			continue
 
 		if not jugador.has_method("recibir_dano"):
 			continue
 
-		if "vida" in jugador and jugador.vida <= 0:
-			continue
-
-		var distancia: float = global_position.distance_to(
-			jugador.global_position
-		)
-
-		if distancia <= rango_raices:
+		if en_zona_raices(jugador):
 
 			# Permitir esquivar las raíces saltando.
 			if "altura" in jugador:
@@ -496,7 +543,86 @@ func ataque_raices() -> void:
 
 			jugador.recibir_dano(dano_raices)
 
+	# Destello de la zona en el momento del golpe.
+	if tween_aviso:
+		tween_aviso.kill()
+
+	aviso_raices.modulate.a = 1.0
+
+	tween_aviso = create_tween()
+	tween_aviso.tween_property(aviso_raices, "modulate:a", 0.0, 0.25)
+	tween_aviso.tween_callback(ocultar_aviso_raices)
+
 	print("Ataque de raíces ejecutado.")
+
+
+## Elipse en el suelo, centrada en la base del arbusto. Es la misma zona que
+## usa ataque_raices(), así que lo que se ve es exactamente lo que golpea.
+func en_zona_raices(objetivo: Node2D) -> bool:
+
+	var d: Vector2 = _pies_de(objetivo) - aviso_raices.global_position
+	var rx: float = rango_raices
+	var ry: float = rango_raices * aplanado_raices
+
+	return (d.x * d.x) / (rx * rx) + (d.y * d.y) / (ry * ry) <= 1.0
+
+
+## Rehace la elipse del nodo "Aviso Raices" con el rango actual. El nodo está
+## escalado junto con el jefe, así que se pasa a sus coordenadas locales.
+func dibujar_aviso_raices() -> void:
+
+	var escala: Vector2 = aviso_raices.global_scale.abs()
+	var rx: float = rango_raices / escala.x
+	var ry: float = rango_raices * aplanado_raices / escala.y
+	var puntos := PackedVector2Array()
+
+	for i in range(32):
+		var angulo: float = TAU * i / 32.0
+		puntos.append(Vector2(cos(angulo) * rx, sin(angulo) * ry))
+
+	aviso_raices.polygon = puntos
+
+
+func preparar_raices() -> void:
+
+	tiempo_preparacion = tiempo_aviso_raices
+
+	# Congelado en el primer fotograma hasta que termine el aviso.
+	animacion_arbusto.pause()
+	animacion_arbusto.frame = 0
+
+	if tween_aviso:
+		tween_aviso.kill()
+
+	aviso_raices.visible = true
+	aviso_raices.modulate.a = 0.3
+
+	# La zona late cada vez más rápido mientras se acerca el golpe.
+	tween_aviso = create_tween()
+	var pulsos: Array[float] = [0.35, 0.25, 0.15]
+	var duracion_total: float = 0.0
+
+	for duracion in pulsos:
+		duracion_total += duracion
+
+	var factor: float = tiempo_aviso_raices / maxf(duracion_total, 0.01)
+
+	for duracion in pulsos:
+		tween_aviso.tween_property(
+			aviso_raices, "modulate:a", 0.85, duracion * factor * 0.5
+		)
+		tween_aviso.tween_property(
+			aviso_raices, "modulate:a", 0.35, duracion * factor * 0.5
+		)
+
+
+func ocultar_aviso_raices() -> void:
+
+	if tween_aviso:
+		tween_aviso.kill()
+
+	aviso_raices.visible = false
+	animacion_arbusto.offset = Vector2.ZERO
 
 
 # ==========================================
@@ -529,7 +655,8 @@ func lanzar_esporas() -> void:
 		get_parent().add_child(espora)
 
 		espora.global_position = (
-			global_position + direccion_ataque * 25.0
+			$SalidaEspinas.global_position
+			+ direccion_ataque * 25.0
 		)
 
 	print("Esporas lanzadas: ", cantidad)
@@ -586,6 +713,13 @@ func recibir_dano(cantidad: int) -> void:
 
 	interfaz_jefe.visible = true
 
+	reaccionar_al_golpe()
+
+	# Si le atacan desde lejos, entra en combate igualmente.
+	if not en_combate and vida > 0:
+		en_combate = true
+		buscar_jugador()
+
 	vida_cambiada.emit(vida)
 
 	print("Arbusto recibió ", cantidad, " de daño.")
@@ -595,6 +729,28 @@ func recibir_dano(cantidad: int) -> void:
 		morir()
 	else:
 		revisar_fase()
+
+
+## Destello de color y un pequeño aplastamiento. No interrumpe sus ataques:
+## es un jefe y no se le puede encadenar.
+func reaccionar_al_golpe() -> void:
+
+	if tween_golpe:
+		tween_golpe.kill()
+
+	animacion_arbusto.self_modulate = color_golpe
+	animacion_arbusto.scale = escala_arbusto * Vector2(
+		1.0 + aplastamiento_golpe, 1.0 - aplastamiento_golpe
+	)
+
+	tween_golpe = create_tween().set_parallel()
+	tween_golpe.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween_golpe.tween_property(
+		animacion_arbusto, "self_modulate", Color.WHITE, duracion_golpe
+	)
+	tween_golpe.tween_property(
+		animacion_arbusto, "scale", escala_arbusto, duracion_golpe
+	)
 
 
 # ==========================================
@@ -613,6 +769,7 @@ func morir() -> void:
 	velocity = Vector2.ZERO
 
 	animacion_arbusto.stop()
+	ocultar_aviso_raices()
 
 	collision_layer = 0
 	collision_mask = 0

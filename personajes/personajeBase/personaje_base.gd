@@ -13,7 +13,10 @@ signal ha_muerto()
 @export var vida: int = 6
 @export var velocidad: float = 200.0
 @export var dano: int = 1
-@export var velocidad_ataque: float = 5.0
+## Ataques normales por segundo de los jugadores (2 = uno cada 0,5 s).
+## Los enemigos usan Tiempo Recarga Normal.
+@export var velocidad_ataque: float = 2.0
+## Alcance que usan algunos enemigos para decidir si atacan. Los jugadores no lo usan.
 @export var rango_ataque: float = 2.0
 @export var sprite_mira_izquierda: bool = true
 @export var desfase_horizontal_sprite: float = 0.0
@@ -38,7 +41,9 @@ var en_suelo: bool = true
 @onready var barra_vida_enemigo: TextureProgressBar = $"Barra Vida Enemigo"
 
 # --- VARIABLES DE CONTROL DE ATAQUE ---
+## Segundos entre ataques normales de los enemigos (los jugadores usan Velocidad Ataque).
 @export var tiempo_recarga_normal: float = 0.5
+## Segundos que hay que mantener el botón para el ataque cargado (Mago y Tirador).
 @export var tiempo_requerido: float = 3.0
 
 var puede_atacar_normal: bool = true
@@ -87,9 +92,13 @@ func manejar_ataque_normal() -> void:
 		esta_atacando = true
 		ejecutar_ataque_normal(obtener_enemigo_objetivo())
 
-		await get_tree().create_timer(tiempo_recarga_normal).timeout
+		await get_tree().create_timer(recarga_ataque_normal()).timeout
 		puede_atacar_normal = true
 		esta_atacando = false
+
+## Segundos entre dos ataques normales del jugador, según Velocidad Ataque.
+func recarga_ataque_normal() -> float:
+	return 1.0 / velocidad_ataque if velocidad_ataque > 0.0 else tiempo_recarga_normal
 
 func manejar_ataque_cargado(delta: float) -> void:
 	if esta_aturdido:

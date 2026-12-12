@@ -58,7 +58,7 @@ animations = [{
 [node name="Espina" type="Area2D" unique_id=1628962435]
 position = Vector2(440, 224)
 collision_layer = 0
-collision_mask = 2
+collision_mask = 3
 script = ExtResource("1_6gw4n")
 
 [node name="animaciones espinas" type="AnimatedSprite2D" parent="." unique_id=2855992]

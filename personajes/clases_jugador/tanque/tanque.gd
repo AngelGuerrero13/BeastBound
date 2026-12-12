@@ -59,7 +59,7 @@ func manejar_ataque_normal() -> void:
 		super()
 
 func ejecutar_ataque_normal(_o) -> void:
-	await get_tree().create_timer(tiempo_anticipacion_golpe).timeout
+	await get_tree().create_timer(minf(tiempo_anticipacion_golpe, recarga_ataque_normal() * 0.8)).timeout
 	
 	for area in zona_golpe.get_overlapping_areas():
 		var c = area.get_parent()
