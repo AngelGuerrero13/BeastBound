@@ -51,8 +51,10 @@ func patrullar() -> void:
 		direccion_patrulla *= -1.0
 
 # Prioriza el aguijón cuando está disponible; si no, tenazas.
-func decidir_ataque(distancia: float) -> String:
-	if distancia <= distancia_ataque_melee:
+# Solo ataca con el jugador a su lado, en su misma fila (pies a la misma altura):
+# encima o debajo las hitbox horizontales no le darían.
+func decidir_ataque(_distancia: float) -> String:
+	if en_alcance_melee():
 		if habilidad_disponible("aguijon"):
 			return "aguijon"
 		elif puede_atacar_normal:
@@ -71,11 +73,25 @@ func iniciar_ataque(ataque: String) -> void:
 	await get_tree().create_timer(duracion_ataque).timeout
 	esta_atacando = false
 
-# Tenazas = ejecutar_ataque_normal heredado del hongo (no hace falta reescribirlo).
+## Gira la zona de impacto hacia el jugador para los dos ataques. Las hitbox están
+## dibujadas mirando a la derecha: scale.x = -1 las refleja a la izquierda.
+func _orientar_zona(objetivo) -> void:
+	var dir := obtener_direccion_frente().x
+	if objetivo and is_instance_valid(objetivo):
+		var dx: float = objetivo.global_position.x - global_position.x
+		if absf(dx) > 0.5:
+			dir = signf(dx)
+			voltear_hacia(dir)
+	zona_impacto.scale.x = dir
+	zona_impacto.position.x = _alcance_cabezazo * dir
+
+# Tenazas: el cabezazo heredado del hongo, con la zona orientada.
+func ejecutar_ataque_normal(objetivo) -> void:
+	_orientar_zona(objetivo)
+	super(objetivo)
 
 func ejecutar_ataque_aguijon(objetivo) -> void:
-	if objetivo and is_instance_valid(objetivo):
-		zona_impacto.scale.x = -1 if objetivo.global_position.x < global_position.x else 1
+	_orientar_zona(objetivo)
 
 	await get_tree().create_timer(tiempo_anticipacion_aguijon).timeout
 	if vida <= 0:

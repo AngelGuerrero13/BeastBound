@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 
 # Ataque normal: da energía al acertar
 func ejecutar_ataque_normal(_objetivo) -> void:
-	await get_tree().create_timer(tiempo_anticipacion_golpe).timeout
+	await get_tree().create_timer(minf(tiempo_anticipacion_golpe, recarga_ataque_normal() * 0.8)).timeout
 	if vida <= 0:
 		return
 	if golpear_zona(zona_golpe, dano) > 0:
