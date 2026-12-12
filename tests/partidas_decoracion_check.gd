@@ -11,9 +11,9 @@ func _comprobar() -> void:
 	for indice in range(1, 4):
 		var cartel: Control = escena.get_node("Carteles/Cartel %d" % indice)
 		var tabla: TextureRect = cartel.get_node("Tabla")
-		assert(tabla.position == Vector2(0, 14) and tabla.size == Vector2(480, 92))
+		assert(tabla.position == Vector2(0, 4) and tabla.size == Vector2(480, 92))
 		assert(tabla.texture is AtlasTexture)
-		assert(tabla.texture.atlas.resource_path.ends_with("maderas_musgo/madera_%d.png" % indice))
+		assert(tabla.texture.atlas.resource_path.ends_with("partidas_editables/cartel_bosque_pixel.png"))
 		assert(tabla.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	assert(escena.get_node("Fondo").texture.resource_path.ends_with("fondo_pradera/pradera_base.png"))
 	var hojas: Sprite2D = escena.get_node("Animacion del Fondo/Hojas Animadas")
@@ -29,10 +29,13 @@ func _comprobar() -> void:
 	assert(not ultima_tabla.get_global_rect().intersects(volver.get_global_rect()), "El cartel no debe tocar el boton Volver.")
 	for cartel in escena.get_node("Carteles").get_children():
 		var tabla: TextureRect = cartel.get_node("Tabla")
-		for nombre in ["Nombre Equipo", "Detalle Partida", "Barra Avance", "Nombre Nuevo", "Boton Partida", "Boton Eliminar"]:
+		for nombre in ["Nombre Equipo", "Detalle Partida", "Nombre Nuevo", "Boton Partida", "Boton Eliminar"]:
 			assert(tabla.get_rect().encloses(cartel.get_node(nombre).get_rect()), "El contenido debe quedar dentro de la tabla: " + nombre)
 		assert(cartel.get_node("Boton Partida").pressed.get_connections().size() == 1)
+		assert(cartel.get_node("Boton Eliminar").tooltip_text.is_empty())
+		assert(cartel.get_node("Boton Eliminar").pressed.get_connections().size() == 1)
+		assert(cartel.get_node("Boton Eliminar/Equis").mouse_filter == Control.MOUSE_FILTER_IGNORE)
 		assert(cartel.get_node("Nombre Nuevo").text_submitted.get_connections().size() == 1)
 	escena.queue_free()
-	print("PASS: tres maderas editables, controles y animacion del viento activa.")
+	print("PASS: tres carteles iguales y editables, controles y animacion del viento activa.")
 	quit()

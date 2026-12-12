@@ -2,6 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://cvyenepqe6k74" path="res://assets/art/ui/partidas_rusticas/boton_madera.png" id="boton"]
 [ext_resource type="FontFile" uid="uid://negtr5vjjpng" path="res://assets/art/ui/Sprout Lands - UI Pack - Basic pack/fonts/pixelFont-7-8x14-sproutLands.ttf" id="fuente"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/partidas_editables/boton_jugar_pixel.png" id="boton_jugar"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/partidas_editables/boton_crear_pixel.png" id="boton_crear"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/partidas_editables/boton_eliminar_pixel.png" id="boton_eliminar"]
 
 [sub_resource type="AtlasTexture" id="Placa"]
 atlas = ExtResource("boton")
@@ -87,6 +90,64 @@ border_width_bottom = 2
 border_color = Color(0.97, 0.61, 0.05, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="Campo_Claro"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.94, 0.74, 0.46, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.16, 0.06, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="Jugar_Pixel"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+texture = ExtResource("boton_jugar")
+
+[sub_resource type="StyleBoxTexture" id="Jugar_Pixel_Hover"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+texture = ExtResource("boton_jugar")
+modulate_color = Color(1.18, 1.18, 1.1, 1)
+
+[sub_resource type="StyleBoxTexture" id="Crear_Pixel"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+texture = ExtResource("boton_crear")
+
+[sub_resource type="StyleBoxTexture" id="Crear_Pixel_Hover"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+texture = ExtResource("boton_crear")
+modulate_color = Color(1.13, 1.13, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="X_Pixel"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("boton_eliminar")
+
+[sub_resource type="StyleBoxTexture" id="X_Pixel_Hover"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("boton_eliminar")
+modulate_color = Color(1.18, 1.15, 1.1, 1)
+
 [sub_resource type="StyleBoxFlat" id="Fondo_Barra"]
 content_margin_left = 5.0
 content_margin_right = 5.0
@@ -138,13 +199,33 @@ Eliminar/colors/font_pressed_color = Color(1, 0.96, 0.8, 1)
 Eliminar/styles/hover = SubResource("Eliminar_Hover")
 Eliminar/styles/normal = SubResource("Eliminar_Normal")
 Eliminar/styles/pressed = SubResource("Eliminar_Normal")
+Jugar/base_type = &"Button"
+Jugar/colors/font_color = Color(1, 0.96, 0.8, 1)
+Jugar/colors/font_hover_color = Color(1, 1, 0.92, 1)
+Jugar/colors/font_focus_color = Color(1, 0.96, 0.8, 1)
+Jugar/colors/font_pressed_color = Color(1, 0.96, 0.8, 1)
+Jugar/styles/normal = SubResource("Jugar_Pixel")
+Jugar/styles/hover = SubResource("Jugar_Pixel_Hover")
+Jugar/styles/pressed = SubResource("Jugar_Pixel")
+Crear/base_type = &"Button"
+Crear/styles/normal = SubResource("Crear_Pixel")
+Crear/styles/hover = SubResource("Crear_Pixel_Hover")
+Crear/styles/pressed = SubResource("Crear_Pixel")
+EliminarCartel/base_type = &"Button"
+EliminarCartel/colors/font_color = Color(1, 0.96, 0.8, 1)
+EliminarCartel/colors/font_hover_color = Color(1, 1, 0.92, 1)
+EliminarCartel/colors/font_focus_color = Color(1, 0.96, 0.8, 1)
+EliminarCartel/colors/font_pressed_color = Color(1, 0.96, 0.8, 1)
+EliminarCartel/styles/normal = SubResource("X_Pixel")
+EliminarCartel/styles/hover = SubResource("X_Pixel_Hover")
+EliminarCartel/styles/pressed = SubResource("X_Pixel")
 Label/colors/font_color = Color(1, 0.96, 0.8, 1)
 Label/colors/font_outline_color = Color(0.13, 0.035, 0.015, 1)
 Label/constants/outline_size = 2
-LineEdit/colors/caret_color = Color(1, 0.96, 0.8, 1)
-LineEdit/colors/font_color = Color(1, 0.96, 0.8, 1)
-LineEdit/colors/font_placeholder_color = Color(0.8, 0.7, 0.55, 1)
-LineEdit/styles/focus = SubResource("Campo")
-LineEdit/styles/normal = SubResource("Campo")
+LineEdit/colors/caret_color = Color(0.25, 0.1, 0.03, 1)
+LineEdit/colors/font_color = Color(0.25, 0.1, 0.03, 1)
+LineEdit/colors/font_placeholder_color = Color(0.45, 0.27, 0.15, 1)
+LineEdit/styles/focus = SubResource("Campo_Claro")
+LineEdit/styles/normal = SubResource("Campo_Claro")
 ProgressBar/styles/background = SubResource("Fondo_Barra")
 ProgressBar/styles/fill = SubResource("Avance_Verde")
