@@ -35,17 +35,24 @@ func _ready() -> void:
 	_boton_menu("GuardarPartida").visible = modo_pausa
 	var reiniciar := botones.get_node("Boton Reiniciar Nivel") as BaseButton
 	reiniciar.pressed.connect(_reiniciar_nivel)
+	var escena_actual := get_tree().current_scene
 	var en_nivel := modo_pausa and Progreso.puede_reiniciar_nivel()
+	var en_mapa := modo_pausa and escena_actual != null and escena_actual.scene_file_path == MAPA
 	reiniciar.visible = en_nivel
 	var personajes := _boton_menu("Personajes")
 	var mapa := _boton_menu("Mapa")
-	personajes.get_parent().visible = en_nivel
+	var mostrar_personajes := en_nivel or en_mapa
+	personajes.get_parent().visible = mostrar_personajes
 	mapa.get_parent().visible = en_nivel
 	personajes.pressed.connect(_salir_al_selector.bind(SELECCION_PERSONAJES))
 	mapa.pressed.connect(_salir_al_selector.bind(MAPA))
-	if en_nivel:
-		_boton_menu("Salir").focus_neighbor_right = _boton_menu("Salir").get_path_to(personajes)
-		_boton_menu("Ajustes").focus_neighbor_left = _boton_menu("Ajustes").get_path_to(mapa)
+	if mostrar_personajes:
+		var salir := _boton_menu("Salir")
+		var ajustes := _boton_menu("Ajustes")
+		salir.focus_neighbor_right = salir.get_path_to(personajes)
+		ajustes.focus_neighbor_left = ajustes.get_path_to(mapa if en_nivel else personajes)
+		if en_mapa:
+			personajes.focus_neighbor_right = personajes.get_path_to(ajustes)
 	if modo_pausa:
 		$Fondo.hide()
 		$"Sombra Pantalla".show()
