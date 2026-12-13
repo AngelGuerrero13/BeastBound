@@ -71,7 +71,7 @@ func _comprobar() -> void:
 		assert(nivel.has_node("GestorOleadas/ZonaSalida") and nivel.has_node("GestorOleadas/TimerOleada"))
 	assert(segundo.get_script().resource_path == "res://niveles/nivel 2/nivel_oleada_2.gd" and segundo.numero_nivel == 2)
 	var suelo_1: TileMapLayer = primero.get_node("Fondo/Suelo Pasto")
-	var suelo_2: TileMapLayer = segundo.get_node("Fondo/Suelo Pasto")
+	var suelo_2: TileMapLayer = segundo.get_node("Fondo/Suelo Roca")
 	assert(suelo_1.tile_set.tile_size == suelo_2.tile_set.tile_size)
 	assert(not suelo_2.get_used_cells().is_empty())
 	assert(arena.get_node("GestorJefe").jefe == arena.get_node("GestorJefe/Jefe Arbusto"))
