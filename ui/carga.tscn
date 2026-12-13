@@ -1,20 +1,16 @@
 [gd_scene format=3 uid="uid://c8lnyfwjy10u5"]
 
 [ext_resource type="Script" uid="uid://bcqvjqh6hey3q" path="res://ui/carga.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bjjih1dcc128f" path="res://assets/art/fondos/carga/fondo_carga_aprobado.png" id="2_fondo"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/carga/cabana_animada.png" id="2_fondo"]
 [ext_resource type="FontFile" uid="uid://bjejslilhfrgo" path="res://assets/art/fuentes/alagard.ttf" id="3_fuente"]
 [ext_resource type="Theme" uid="uid://yrjkfcaf3t3y" path="res://ui/tema_partidas.tres" id="4_tema"]
+[ext_resource type="Shader" path="res://assets/art/fondos/carga/bucle_cabana.gdshader" id="5_bucle"]
 
-[sub_resource type="AtlasTexture" id="Fondo_panoramico"]
-resource_name = "Encuadre Orilla"
-atlas = ExtResource("2_fondo")
-region = Rect2(0, 548.625, 1254, 705.375)
+[sub_resource type="ShaderMaterial" id="Material_bucle_cabana"]
+resource_name = "Bucle Cabana"
+shader = ExtResource("5_bucle")
 
 [sub_resource type="StyleBoxFlat" id="Placa_carga"]
-content_margin_left = 8.0
-content_margin_top = 5.0
-content_margin_right = 8.0
-content_margin_bottom = 5.0
 bg_color = Color(0.09, 0.14, 0.12, 0.86)
 border_width_left = 1
 border_width_top = 1
@@ -39,6 +35,7 @@ theme = ExtResource("4_tema")
 script = ExtResource("1_script")
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=544013488]
+material = SubResource("Material_bucle_cabana")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,18 +43,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("Fondo_panoramico")
+texture = ExtResource("2_fondo")
 expand_mode = 1
 
-[node name="Panel Carga" type="PanelContainer" parent="." unique_id=768821789]
+[node name="Panel Carga" type="Panel" parent="." unique_id=768821789]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -112.0
-offset_top = -58.0
+offset_left = -94.0
+offset_top = -62.0
 offset_right = -12.0
 offset_bottom = -12.0
 grow_horizontal = 0
@@ -65,27 +62,74 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Placa_carga")
 
-[node name="Estado" type="VBoxContainer" parent="Panel Carga" unique_id=1964458490]
-layout_mode = 2
+[node name="Estado" type="Control" parent="Panel Carga" unique_id=1964458490]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 5.0
+offset_right = -6.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
-[node name="Texto Estado" type="Label" parent="Panel Carga/Estado" unique_id=687065203]
+[node name="Linea Carga" type="HBoxContainer" parent="Panel Carga/Estado"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Cargando" type="Label" parent="Panel Carga/Estado/Linea Carga"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
 theme_override_fonts/font = ExtResource("3_fuente")
 theme_override_font_sizes/font_size = 12
-text = "Cargando..."
-horizontal_alignment = 2
-autowrap_mode = 2
+text = "Cargando"
+
+[node name="Puntos" type="Label" parent="Panel Carga/Estado/Linea Carga"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
+theme_override_fonts/font = ExtResource("3_fuente")
+theme_override_font_sizes/font_size = 12
+text = "..."
+visible_characters = 1
+visible_characters_behavior = 1
+
+[node name="Texto Estado" type="Label" parent="Panel Carga/Estado" unique_id=687065203]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
+theme_override_fonts/font = ExtResource("3_fuente")
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
 
 [node name="Porcentaje" type="Label" parent="Panel Carga/Estado" unique_id=1097349178]
-layout_mode = 2
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -27.5
+offset_top = 14.0
+offset_right = 27.5
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
 theme_override_fonts/font = ExtResource("3_fuente")
 theme_override_font_sizes/font_size = 20
 text = "0 %"
 horizontal_alignment = 2
+vertical_alignment = 2
 
 [node name="Boton Volver" type="Button" parent="." unique_id=81972062]
 visible = false

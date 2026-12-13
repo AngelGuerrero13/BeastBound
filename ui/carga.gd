@@ -5,6 +5,8 @@ extends Control
 
 @onready var porcentaje: Label = $"Panel Carga/Estado/Porcentaje"
 @onready var texto_estado: Label = $"Panel Carga/Estado/Texto Estado"
+@onready var linea_carga: Control = $"Panel Carga/Estado/Linea Carga"
+@onready var puntos: Label = $"Panel Carga/Estado/Linea Carga/Puntos"
 @onready var boton_volver: Button = $"Boton Volver"
 
 var progreso := 0
@@ -31,7 +33,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	tiempo_carga += delta
-	texto_estado.text = "Cargando" + ".".repeat(1 + int(tiempo_carga / 0.4) % 3)
+	puntos.visible_characters = 1 + int(tiempo_carga / 0.4) % 3
 	var objetivo := 100.0
 	if escena_preparada == null:
 		var avance: Array = []
@@ -102,7 +104,9 @@ func _esperar_dibujo() -> void:
 
 func _mostrar_error() -> void:
 	set_process(false)
+	linea_carga.hide()
 	texto_estado.text = "No se pudo cargar la escena."
+	texto_estado.show()
 	porcentaje.hide()
 	boton_volver.show()
 	boton_volver.grab_focus()
