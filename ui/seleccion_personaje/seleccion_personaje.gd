@@ -35,8 +35,6 @@ func comprobar_inicio_juego():
 func iniciar_juego():
 	if inicio_pendiente:
 		return
-	Ajustes.jugadores_seleccionados = jugadores_listos.duplicate()
-	Progreso.reiniciar()
 	inicio_pendiente = true
 	mensaje_inicio.text = "Cargando mapa..."
 	mensaje_inicio.show()
@@ -45,6 +43,11 @@ func iniciar_juego():
 		panel.set_process_input(false)
 	var resultado := get_tree().change_scene_to_packed(CARGA)
 	if resultado == OK:
+		# Conserva las estadísticas de los personajes que siguen en el equipo.
+		for prefijo in Ajustes.jugadores_seleccionados:
+			if jugadores_listos.get(prefijo) != Ajustes.jugadores_seleccionados[prefijo]:
+				Progreso.jugadores.erase(prefijo)
+		Ajustes.jugadores_seleccionados = jugadores_listos.duplicate()
 		Ajustes.reanudar()
 	else:
 		inicio_pendiente = false

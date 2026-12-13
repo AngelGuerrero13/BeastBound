@@ -28,6 +28,7 @@ signal ha_muerto()
 var altura: float = 0.0
 var velocidad_vertical: float = 0.0
 var en_suelo: bool = true
+var _saltos_sin_voz := 1
 
 # --- NODOS HIJOS ---
 @onready var sprite: Sprite2D = $"Imagen Personaje"
@@ -197,6 +198,15 @@ func saltar() -> void:
 		velocidad_vertical = fuerza_salto
 		en_suelo = false
 		print(name, " ha saltado.")
+
+## Alterna un salto con voz con uno o dos silenciosos por personaje.
+func reproducir_voz_de_salto(voz: AudioStreamPlayer2D) -> void:
+	if _saltos_sin_voz > 0:
+		_saltos_sin_voz -= 1
+		return
+	voz.play()
+	_saltos_sin_voz = randi_range(1, 2)
+
 
 # SISTEMA DE COMBATE Y SALUD
 

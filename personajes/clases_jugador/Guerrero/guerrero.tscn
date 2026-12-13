@@ -4,6 +4,24 @@
 [ext_resource type="Script" uid="uid://cncvl5ayyp4w6" path="res://personajes/clases_jugador/Guerrero/Guerrero.gd" id="2_guerrero"]
 [ext_resource type="Texture2D" uid="uid://dqwklqpd7t0ju" path="res://assets/art/personajes/guerrero/Nutria.png" id="2_hgg11"]
 
+[ext_resource type="SpriteFrames" path="res://personajes/clases_jugador/Guerrero/Nutria8.tres" id="anim_nutria"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_paso_1.wav" id="audio_paso_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_paso_2.wav" id="audio_paso_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_salto.wav" id="audio_salto"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_golpe.wav" id="audio_golpe"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_cargado.wav" id="audio_cargado"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_definitiva.wav" id="audio_definitiva"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_dano.wav" id="audio_dano"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_caida.wav" id="audio_caida"]
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_paso"]
+playback_mode = 0
+random_pitch_semitones = 0.55
+random_volume_offset_db = 0.8
+streams_count = 2
+stream_0/stream = ExtResource("audio_paso_1")
+stream_1/stream = ExtResource("audio_paso_2")
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_48g4r"]
 size = Vector2(39, 40)
 
@@ -34,8 +52,12 @@ fuerza_salto = 200.0
 retrato = ExtResource("2_hgg11")
 tiempo_recarga_normal = 0.25
 
-[node name="Imagen Personaje" parent="." index="1" unique_id=647587542]
-texture = ExtResource("2_hgg11")
+[node name="Nutria" type="AnimatedSprite2D" parent="Imagen Personaje"]
+editor_description = "Marcha lateral de doce fotogramas con las botas del reposo. Se espeja al cambiar de lado."
+texture_filter = 1
+sprite_frames = ExtResource("anim_nutria")
+animation = &"reposo"
+autoplay = "reposo"
 
 [node name="HitBox" parent="." index="3" unique_id=1019743775]
 collision_mask = 13
@@ -68,3 +90,59 @@ collision_mask = 13
 [node name="ColisionGolpe" type="CollisionShape2D" parent="ZonaDefinitiva" index="0" unique_id=1861810081]
 position = Vector2(-1.5, 25.5)
 shape = SubResource("RectangleShape2D_py2p6")
+
+[node name="Pasos Nutria" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, 8)
+stream = SubResource("Variantes_paso")
+volume_db = -21.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Salto Nutria" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, 8)
+stream = ExtResource("audio_salto")
+volume_db = -12.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Golpe Nutria" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, 8)
+stream = ExtResource("audio_golpe")
+volume_db = -11.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Cargado Nutria" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, 8)
+stream = ExtResource("audio_cargado")
+volume_db = -9.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Definitiva Nutria" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, 8)
+stream = ExtResource("audio_definitiva")
+volume_db = -7.5
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Dano Nutria" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, 8)
+stream = ExtResource("audio_dano")
+volume_db = -9.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Caida Nutria" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(0, 8)
+stream = ExtResource("audio_caida")
+volume_db = -9.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"

@@ -19,6 +19,11 @@ var golpeados: Array = []
 @onready var frente: Node2D = $Frente
 @onready var zona_golpe: Area2D = $Frente/ZonaGolpe
 @onready var escudo: Area2D = $Frente/EscudoReinhardt
+@onready var voz_salto: AudioStreamPlayer2D = $"Sonidos/Salto"
+@onready var voz_golpe: AudioStreamPlayer2D = $"Sonidos/Golpe"
+@onready var voz_embestida: AudioStreamPlayer2D = $"Sonidos/Embestida"
+@onready var voz_escudo: AudioStreamPlayer2D = $"Sonidos/Escudo"
+@onready var voz_dano: AudioStreamPlayer2D = $"Sonidos/Dano"
 
 func _ready() -> void:
 	super()
@@ -62,6 +67,9 @@ func manejar_ataque_normal() -> void:
 
 func ejecutar_ataque_normal(_o) -> void:
 	await get_tree().create_timer(minf(tiempo_anticipacion_golpe, recarga_ataque_normal() * 0.8)).timeout
+	if is_queued_for_deletion():
+		return
+	voz_golpe.play()
 	
 	for area in zona_golpe.get_overlapping_areas():
 		var c = area.get_parent()
@@ -95,6 +103,7 @@ func ejecutar_ataque_cargado(_o) -> void:
 	dano_embestida = max(1, int(ceil(dano * 2 * porcentaje)))
 	golpeados.clear()
 	esta_embistiendo = true
+	voz_embestida.play()
 	await get_tree().create_timer(duracion_embestida_maxima * porcentaje).timeout
 	esta_embistiendo = false
 	direccion_embestida = Vector2.ZERO
@@ -105,6 +114,7 @@ func activar_escudo() -> void:
 	_tiempo_barrera = 0.0
 	escudo_disponible = false
 	poner_escudo(true)
+	voz_escudo.play()
 	await get_tree().create_timer(duracion_escudo).timeout
 	escudo_activo = false
 	poner_escudo(false)
@@ -115,10 +125,21 @@ func poner_escudo(activo: bool) -> void:
 	escudo.visible = activo
 	escudo.get_node("CollisionShape2D").set_deferred("disabled", not activo)
 
+func saltar() -> void:
+	var desde_suelo := en_suelo
+	super()
+	if desde_suelo:
+		reproducir_voz_de_salto(voz_salto)
+
 func recibir_dano(cantidad: int) -> void:
-	if not escudo_activo:
+	if escudo_activo or is_queued_for_deletion():
+		return
+	var vida_anterior := vida
+	super(cantidad)
+	if vida > 0 and vida < vida_anterior:
 		_tiempo_dano = 0.375
-		super(cantidad)
+		if not voz_dano.playing:
+			voz_dano.play()
 
 func _on_escudo_area_entered(area: Area2D) -> void:
 	if escudo_activo and "disparado_por_jugador" in area and area.disparado_por_jugador != es_jugador:
@@ -129,7 +150,8 @@ func es_enemigo(c: Node) -> bool:
 
 const ANIM_TANQUE: SpriteFrames = preload("res://personajes/clases_jugador/tanque/Mapache.tres")
 const ANIM_BARRERA: SpriteFrames = preload("res://personajes/clases_jugador/tanque/Barrera.tres")
-const PASOS := [&"paso_E", &"paso_SE", &"paso_S", &"paso_SO", &"paso_O", &"paso_NO", &"paso_N", &"paso_NE"]
+const ESCENA_CAIDA := preload("res://personajes/clases_jugador/tanque/caida_mapache.tscn")
+const PASOS := [&"paso_E", &"paso_SE", &"paso_S", &"paso_SO", &"paso_O"]
 var _pose: StringName
 var _reloj := 0.0
 var _tiempo_barrera := 0.0
@@ -166,8 +188,11 @@ func _actualizar_animacion(delta: float) -> void:
 		pose = &"salto"
 		tiempo = clampf((1.0 - velocidad_vertical / fuerza_salto) * 0.5, 0.0, 1.0) * ANIM_TANQUE.get_frame_count(pose) / ANIM_TANQUE.get_animation_speed(pose)
 	elif not velocity.is_zero_approx():
-		pose = PASOS[posmod(roundi(velocity.angle() / (PI / 4.0)), 8)]
-		# Las ocho vistas ya incluyen su orientación. Mantener flip_h para la lógica de Frente.
+		if velocity.y < 0.0:
+			pose = &"paso_E" if obtener_direccion_frente().x > 0.0 else &"paso_O"
+		else:
+			pose = PASOS[roundi(absf(velocity.angle()) / (PI / 4.0))]
+		# Las texturas de carrera ya están orientadas.
 		espejo = false
 	if pose != _pose:
 		_pose = pose
@@ -193,13 +218,22 @@ func _preparar_animaciones() -> void:
 	_actualizar_animacion(0.0)
 
 func morir() -> void:
-	# La caída se reproduce aparte para conservar la eliminación inmediata del Tanque.
-	var caida := AnimatedSprite2D.new()
-	caida.sprite_frames = ANIM_TANQUE
-	caida.flip_h = sprite.flip_h
-	caida.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	get_parent().add_child(caida)
-	caida.global_transform = sprite.global_transform
-	caida.animation_finished.connect(caida.queue_free)
-	caida.play(&"caida")
+	if is_queued_for_deletion():
+		return
+	# El cuerpo sale del combate de inmediato. La caída termina aunque se pause la derrota.
+	var caida := ESCENA_CAIDA.instantiate() as Node2D
+	var padre := get_parent()
+	var transformacion := sprite.global_transform
+	var orientacion := -1.0 if sprite.flip_h else 1.0
+	var altura_caida := altura
+	padre.add_child(caida)
+	caida.global_transform = transformacion
+	caida.scale.x *= orientacion
+	if altura_caida > 0.0:
+		var duracion := clampf(sqrt(2.0 * altura_caida / maxf(gravedad, 1.0)), 0.04, 0.28)
+		caida.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(
+			caida, "global_position:y", caida.global_position.y + altura_caida, duracion)
+	var animacion := caida.get_node("Animacion Caida") as AnimationPlayer
+	animacion.animation_finished.connect(func(_nombre): caida.queue_free(), CONNECT_ONE_SHOT)
+	animacion.play(&"morir")
 	super()

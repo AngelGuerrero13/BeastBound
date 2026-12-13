@@ -30,10 +30,76 @@ var _bola_pendiente := false
 var _objetivo_pendiente: Node2D = null
 var _cargada_pendiente := false
 var _curacion_pendiente := false
+var _hasta_sonido_movimiento := 0.0
+var _hacia_derecha := true
 
 func _ready() -> void:
 	super()
+	animaciones.animation_started.connect(_orientar_sprite)
 	animaciones.animation_finished.connect(_al_terminar_animacion)
+	_orientar_sprite(&"idle")
+
+
+func voltear_hacia(dir_x: float) -> void:
+	if is_zero_approx(dir_x):
+		return
+	_hacia_derecha = dir_x > 0.0
+	_orientar_sprite(animaciones.assigned_animation)
+
+
+func obtener_direccion_frente() -> Vector2:
+	return Vector2.RIGHT if _hacia_derecha else Vector2.LEFT
+
+
+func _orientar_sprite(animacion: StringName) -> void:
+	# Los cuadros de hechizos dibujan la descarga hacia la derecha.
+	match animacion:
+		&"atacar", &"atacar_cargado", &"cargar", &"definitiva":
+			sprite.flip_h = not _hacia_derecha
+		_:
+			sprite.flip_h = _hacia_derecha == sprite_mira_izquierda
+	actualizar_offset_horizontal()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	var desplazandose := en_suelo and get_real_velocity().length_squared() > 4.0
+	if animaciones.current_animation in [&"idle", &"caminar"]:
+		if desplazandose:
+			animaciones.play(&"caminar", -1, 1.0 / animaciones.speed_scale)
+		else:
+			animaciones.play(&"idle")
+	if not desplazandose:
+		_hasta_sonido_movimiento = 0.0
+		return
+
+	_hasta_sonido_movimiento -= delta
+	if _hasta_sonido_movimiento <= 0.0:
+		$"Desplazamiento Sapo".play()
+		_hasta_sonido_movimiento = 0.56
+
+
+func saltar() -> void:
+	if not en_suelo:
+		return
+	super()
+	reproducir_voz_de_salto($"Salto Sapo")
+
+
+func recibir_dano(cantidad: int) -> void:
+	var vida_anterior := vida
+	super(cantidad)
+	if vida > 0 and vida < vida_anterior:
+		$"Dano Sapo".play()
+
+
+func morir() -> void:
+	var voz: AudioStreamPlayer2D = $"Caida Sapo"
+	voz.reparent(get_parent())
+	voz.finished.connect(voz.queue_free)
+	voz.play()
+	super()
+
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -70,6 +136,7 @@ func ejecutar_curacion() -> int:
 	if curacion_disponible:
 		curacion_disponible = false # llamada directa, sin animación
 	AuraSanadora.poner_en(escena_aura, self)
+	$"Curacion Sapo".play()
 	var curados := 0
 	for jugador in get_tree().get_nodes_in_group("Jugador"):
 		if jugador == self and not curarse_a_si_mismo:
@@ -124,6 +191,8 @@ func _animar_ataque(objetivo: Node2D, es_cargada: bool) -> void:
 	_bola_pendiente = true
 	_objetivo_pendiente = objetivo
 	_cargada_pendiente = es_cargada
+	if es_jugador and prefijo_input == "p1":
+		voltear_hacia(get_global_mouse_position().x - global_position.x)
 	# speed_scale (0.654) es para la idle: el ataque se compensa para durar lo que marca su línea de tiempo (1 s).
 	var anim := "atacar_cargado" if es_cargada else "atacar"
 	var rapidez := 1.0 / animaciones.speed_scale
@@ -158,12 +227,22 @@ func disparar_bola(objetivo: Node2D, es_cargada: bool) -> void:
 		print("Error: La escena de la bola mágica no ha sido asignada en el Inspector del Mago.")
 		return
 	
-	var dir = obtener_direccion_frente()
-	
+	var usar_raton := es_jugador and prefijo_input == "p1"
+	var destino := get_global_mouse_position() if usar_raton else global_position
+	if usar_raton:
+		voltear_hacia(destino.x - global_position.x)
+
+	var direccion := obtener_direccion_frente()
+	var origen := to_global(Vector2(absf(punto_disparo.position.x) * direccion.x, punto_disparo.position.y))
+	if usar_raton:
+		objetivo = null
+		if not origen.is_equal_approx(destino):
+			direccion = origen.direction_to(destino)
+
 	var escena := escena_bola_cargada if es_cargada and escena_bola_cargada else escena_bola_magica
 	var nueva_bola = escena.instantiate()
 	get_tree().current_scene.add_child(nueva_bola)
-	
-	nueva_bola.global_position = global_position + Vector2(abs(punto_disparo.position.x) * dir.x, punto_disparo.position.y)
-	
-	nueva_bola.configurar_bola(objetivo, es_cargada, dir, dano)
+	nueva_bola.global_position = origen
+	nueva_bola.configurar_bola(objetivo, es_cargada, direccion, dano)
+	var voz: AudioStreamPlayer2D = $"Cargado Sapo" if es_cargada else $"Hechizo Sapo"
+	voz.play()

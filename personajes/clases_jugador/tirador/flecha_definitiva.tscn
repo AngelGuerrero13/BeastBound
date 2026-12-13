@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://personajes/clases_jugador/tirador/flecha_definitiva.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/clases_jugador/tirador/veneno_tirador.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_definitiva_flecha.png" id="3"]
+
+[sub_resource type="Gradient" id="Verde_estela"]
+offsets = PackedFloat32Array(0, 0.15, 0.5, 1)
+colors = PackedColorArray(1, 1, 0.72, 1, 0.79, 0.97, 0.28, 0.8, 0.34, 0.69, 0.34, 0.42, 0.23, 0.46, 0.28, 0)
+
+[sub_resource type="Gradient" id="Verde_destello"]
+offsets = PackedFloat32Array(0, 0.41, 1)
+colors = PackedColorArray(1, 1, 0.76, 1, 0.75, 0.95, 0.34, 0.9, 0.39, 0.77, 0.31, 0)
+
+[sub_resource type="CircleShape2D" id="Radio_punta"]
+radius = 7.0
+
+[node name="Flecha Definitiva" type="Area2D"]
+texture_filter = 1
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1")
+velocidad = 435.0
+dano = 2
+distancia_maxima = 480.0
+escena_veneno = ExtResource("2")
+
+[node name="Colision Punta" type="CollisionShape2D" parent="."]
+shape = SubResource("Radio_punta")
+
+[node name="Visual" type="Node2D" parent="."]
+position = Vector2(0, -12)
+z_index = 3
+
+[node name="Cuerpo" type="Sprite2D" parent="Visual"]
+texture = ExtResource("3")
+centered = false
+offset = Vector2(-62, -12)
+
+[node name="Estela" type="CPUParticles2D" parent="Visual"]
+position = Vector2(-22, 0)
+show_behind_parent = true
+amount = 48
+lifetime = 0.36
+emission_shape = 3
+emission_rect_extents = Vector2(12, 3)
+direction = Vector2(-1, 0)
+spread = 21.0
+gravity = Vector2(0, 9)
+initial_velocity_min = 20.0
+initial_velocity_max = 65.0
+scale_amount_min = 1.5
+scale_amount_max = 3.5
+color_ramp = SubResource("Verde_estela")
+
+[node name="Destello" type="CPUParticles2D" parent="Visual"]
+emitting = false
+amount = 15
+lifetime = 0.27
+one_shot = true
+explosiveness = 1.0
+spread = 85.0
+gravity = Vector2(0, 15)
+initial_velocity_min = 28.0
+initial_velocity_max = 85.0
+scale_amount_min = 1.0
+scale_amount_max = 3.0
+color_ramp = SubResource("Verde_destello")

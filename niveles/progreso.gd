@@ -42,7 +42,9 @@ func guardar_jugadores() -> void:
 		return
 	var vivos := {}
 	for jugador in get_tree().get_nodes_in_group("Jugador"):
-		if not is_instance_valid(jugador) or jugador.is_queued_for_deletion() or not jugador.can_process():
+		if jugador.is_queued_for_deletion() or not escena.is_ancestor_of(jugador):
+			continue
+		if jugador.process_mode == Node.PROCESS_MODE_DISABLED:
 			continue
 		if not ("es_jugador" in jugador and jugador.es_jugador) or not "prefijo_input" in jugador:
 			continue

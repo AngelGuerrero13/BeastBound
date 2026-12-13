@@ -3,8 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dc41qho565f7g" path="res://personajes/personajeBase/personaje_base.tscn" id="1_5qkhx"]
 [ext_resource type="Script" uid="uid://3yrkmnh1isiw" path="res://personajes/clases_jugador/tirador/tirador.gd" id="2_5qkhx"]
 [ext_resource type="PackedScene" uid="uid://dq2yvmfoklqc0" path="res://personajes/clases_jugador/tirador/flecha_raton.tscn" id="3_h0gl3"]
-[ext_resource type="Texture2D" uid="uid://ccoxfio774tdn" path="res://assets/art/personajes/tirador/raton.png" id="3_mycs7"]
-[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_tirador_pixeles_brillo.png" id="reposo_raton"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_tirador_pixeles_brillo.png" id="3_mycs7"]
+[ext_resource type="Texture2D" uid="uid://ccoxfio774tdn" path="res://assets/art/personajes/tirador/raton.png" id="retrato_original"]
 
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_carrera.png" id="pasos"]
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_arco_punteria.png" id="arco"]
@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/polvo_raton.png" id="polvo"]
 
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_dano.png" id="dano_raton"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_definitiva.png" id="definitiva"]
+[ext_resource type="PackedScene" path="res://personajes/clases_jugador/tirador/flecha_definitiva.tscn" id="flecha_definitiva"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_salto_1.wav" id="voz_salto_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_salto_2.wav" id="voz_salto_2"]
@@ -19,6 +21,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_tiro_2.wav" id="voz_tiro_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_dano_1.wav" id="voz_dano_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_dano_2.wav" id="voz_dano_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_definitiva_tension.wav" id="tension_definitiva"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_definitiva_disparo.wav" id="suelta_definitiva"]
 
 [sub_resource type="AtlasTexture" id="pasos_0"]
 atlas = ExtResource("pasos")
@@ -180,9 +184,79 @@ atlas = ExtResource("salto")
 region = Rect2(832, 0, 64, 48)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="definitiva_0"]
+atlas = ExtResource("definitiva")
+region = Rect2(0, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_1"]
+atlas = ExtResource("definitiva")
+region = Rect2(64, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_2"]
+atlas = ExtResource("definitiva")
+region = Rect2(128, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_3"]
+atlas = ExtResource("definitiva")
+region = Rect2(192, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_4"]
+atlas = ExtResource("definitiva")
+region = Rect2(256, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_5"]
+atlas = ExtResource("definitiva")
+region = Rect2(320, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_6"]
+atlas = ExtResource("definitiva")
+region = Rect2(384, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_7"]
+atlas = ExtResource("definitiva")
+region = Rect2(448, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_8"]
+atlas = ExtResource("definitiva")
+region = Rect2(512, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_9"]
+atlas = ExtResource("definitiva")
+region = Rect2(576, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_10"]
+atlas = ExtResource("definitiva")
+region = Rect2(640, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_11"]
+atlas = ExtResource("definitiva")
+region = Rect2(704, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_12"]
+atlas = ExtResource("definitiva")
+region = Rect2(768, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="definitiva_13"]
+atlas = ExtResource("definitiva")
+region = Rect2(832, 0, 64, 48)
+filter_clip = true
+
 [sub_resource type="SpriteFrames" id="Animaciones"]
 animations = [{
-"frames": [{"duration": 1, "texture": ExtResource("reposo_raton")}],
+"frames": [{"duration": 1, "texture": ExtResource("3_mycs7")}],
 "loop": true,
 "name": &"reposo",
 "speed": 6.0
@@ -196,6 +270,26 @@ animations = [{
 "loop": false,
 "name": &"atacar",
 "speed": 18.0
+}, {
+"frames": [
+{"duration": 0.55, "texture": SubResource("definitiva_0")},
+{"duration": 0.9, "texture": SubResource("definitiva_1")},
+{"duration": 1.15, "texture": SubResource("definitiva_2")},
+{"duration": 1.0, "texture": SubResource("definitiva_3")},
+{"duration": 1.05, "texture": SubResource("definitiva_4")},
+{"duration": 1.0, "texture": SubResource("definitiva_5")},
+{"duration": 1.2, "texture": SubResource("definitiva_6")},
+{"duration": 1.25, "texture": SubResource("definitiva_7")},
+{"duration": 1.55, "texture": SubResource("definitiva_8")},
+{"duration": 0.65, "texture": SubResource("definitiva_9")},
+{"duration": 0.75, "texture": SubResource("definitiva_10")},
+{"duration": 0.9, "texture": SubResource("definitiva_11")},
+{"duration": 0.75, "texture": SubResource("definitiva_12")},
+{"duration": 0.55, "texture": SubResource("definitiva_13")}
+],
+"loop": false,
+"name": &"definitiva",
+"speed": 20.0
 }, {
 "frames": [{"duration": 1, "texture": SubResource("salto_0")}, {"duration": 1, "texture": SubResource("salto_1")}, {"duration": 1, "texture": SubResource("salto_2")}, {"duration": 1, "texture": SubResource("salto_3")}, {"duration": 1, "texture": SubResource("salto_4")}, {"duration": 1, "texture": SubResource("salto_5")}, {"duration": 1, "texture": SubResource("salto_6")}, {"duration": 1, "texture": SubResource("salto_7")}, {"duration": 1, "texture": SubResource("salto_8")}, {"duration": 1, "texture": SubResource("salto_9")}],
 "loop": false,
@@ -309,16 +403,18 @@ collision_mask = 13
 motion_mode = 1
 script = ExtResource("2_5qkhx")
 escena_flecha = ExtResource("3_h0gl3")
+escena_definitiva = ExtResource("flecha_definitiva")
 angulo_flechas_cargado = 15.0
 multiplicador_dano_cargado = 1.0
 velocidad = 100.0
 velocidad_ataque = 2.0
+tiempo_requerido = 1.0
 fuerza_salto = 200.0
 sprite_mira_izquierda = false
-retrato = ExtResource("3_mycs7")
+retrato = ExtResource("retrato_original")
 
 [node name="Animacion Raton" type="AnimatedSprite2D" parent="Imagen Personaje" parent_id_path=PackedInt32Array(647587542) index="0" unique_id=1693731078]
-editor_description = "Carrera, salto y tiro con arco, espejados para la izquierda. Los cuadros se editan en Sprite Frames."
+editor_description = "Carrera, salto, tiro con arco y definitiva, espejados para la izquierda. Los cuadros se editan en Sprite Frames."
 scale = Vector2(0.9, 0.9)
 offset = Vector2(0, 5.5)
 position = Vector2(0, -15)
@@ -359,8 +455,27 @@ max_distance = 650.0
 attenuation = 0.75
 bus = &"Efectos"
 
+[node name="Tension Definitiva" type="AudioStreamPlayer2D" parent="Imagen Personaje"]
+position = Vector2(0, -12)
+stream = ExtResource("tension_definitiva")
+volume_db = -7.0
+max_distance = 740.0
+attenuation = 0.65
+bus = &"Efectos"
+
+[node name="Suelta Definitiva" type="AudioStreamPlayer2D" parent="Imagen Personaje"]
+position = Vector2(0, -12)
+stream = ExtResource("suelta_definitiva")
+volume_db = -3.0
+max_distance = 860.0
+attenuation = 0.62
+bus = &"Efectos"
+
 [node name="Origen Disparo" type="Marker2D" parent="." index="2" unique_id=335342781]
 position = Vector2(15, -11)
+
+[node name="Origen Definitiva" type="Marker2D" parent="."]
+position = Vector2(22, 0)
 
 [node name="HitBox" parent="." index="4" unique_id=1019743775]
 collision_mask = 13
