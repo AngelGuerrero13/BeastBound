@@ -3,17 +3,21 @@
 [ext_resource type="TileSet" uid="uid://bnjjvaki671q" path="res://assets/art/fondos/granero_tutorial/ideas/plantillas_granero.tres" id="3_l1cfw"]
 [ext_resource type="PackedScene" uid="uid://bcenw2rnuxqwv" path="res://niveles/spawn/puntos_spawn.tscn" id="6_g15cp"]
 [ext_resource type="PackedScene" uid="uid://cf8qr4gwr7dl2" path="res://ui/interfaz_jugador/interfaz_global.tscn" id="7_hud"]
+[ext_resource type="PackedScene" uid="uid://iygtdso4lh2i" path="res://ui/botones_ataque/panel_ataques.tscn" id="8_ataques"]
+[ext_resource type="PackedScene" uid="uid://c25l87wx35bf1" path="res://personajes/muñecoPrueba/muñeco_prueba.tscn" id="8_muneco"]
 [ext_resource type="TileSet" uid="uid://14wbbpwyxpfs" path="res://assets/art/fondos/granero_tutorial/decoracion/plantillas_decoracion.tres" id="9_rc8g0"]
+[ext_resource type="Script" uid="uid://dl0fuswuy1njr" path="res://niveles/plantilla_niveles/nivel_base/camara_nivel.gd" id="camara"]
+[ext_resource type="FontFile" uid="uid://bjejslilhfrgo" path="res://assets/art/fuentes/alagard.ttf" id="fuente_alagard"]
 [ext_resource type="TileSet" uid="uid://8cr53e07jb5l" path="res://assets/art/fondos/granero_tutorial/decoracion/paja_suelta/plantillas_paja.tres" id="paja_suelta"]
 [ext_resource type="Script" uid="uid://cptw56102m5o5" path="res://niveles/tutorial/tutorial.gd" id="script"]
 [ext_resource type="TileSet" uid="uid://ctgh25wrmxlvt" path="res://assets/art/fondos/granero_tutorial/suelo/plantilla_tierra_paja_v2.tres" id="suelo"]
 [ext_resource type="Theme" uid="uid://yrjkfcaf3t3y" path="res://ui/tema_partidas.tres" id="tema"]
 
 [sub_resource type="RectangleShape2D" id="Horizontal"]
-size = Vector2(480, 12)
+size = Vector2(492, 12)
 
 [sub_resource type="RectangleShape2D" id="Lateral"]
-size = Vector2(12, 200)
+size = Vector2(12, 202)
 
 [sub_resource type="RectangleShape2D" id="Apoyo_Objetos"]
 size = Vector2(44, 40)
@@ -154,13 +158,28 @@ editor_description = "Arrastra aqui las escenas de tus muñecos. Los tres marcad
 y_sort_enabled = true
 
 [node name="Punto 1" type="Marker2D" parent="Zona Practica" unique_id=1067607049]
+visible = false
 position = Vector2(230, 100)
 
 [node name="Punto 2" type="Marker2D" parent="Zona Practica" unique_id=1752972028]
+visible = false
 position = Vector2(330, 125)
 
 [node name="Punto 3" type="Marker2D" parent="Zona Practica" unique_id=1968720630]
+visible = false
 position = Vector2(410, 100)
+
+[node name="Muñeco 1" parent="Zona Practica" unique_id=472910333 instance=ExtResource("8_muneco")]
+position = Vector2(185, 112)
+
+[node name="Muñeco 2" parent="Zona Practica" unique_id=947191343 instance=ExtResource("8_muneco")]
+position = Vector2(266, 173)
+
+[node name="Muñeco 3" parent="Zona Practica" unique_id=1509910387 instance=ExtResource("8_muneco")]
+position = Vector2(266, 88)
+
+[node name="Muñeco 4" parent="Zona Practica" unique_id=1720043645 instance=ExtResource("8_muneco")]
+position = Vector2(350, 115)
 
 [node name="Limites Granero" type="Node2D" parent="." unique_id=1071787264]
 
@@ -175,14 +194,14 @@ shape = SubResource("Horizontal")
 collision_mask = 2
 
 [node name="Colision Inferior" type="CollisionShape2D" parent="Limites Granero/Pared Inferior" unique_id=216793045]
-position = Vector2(240, 194)
+position = Vector2(235, 209)
 shape = SubResource("Horizontal")
 
 [node name="Pared Izquierda" type="StaticBody2D" parent="Limites Granero" unique_id=1346383916]
 collision_mask = 2
 
 [node name="Colision Izquierda" type="CollisionShape2D" parent="Limites Granero/Pared Izquierda" unique_id=1327391851]
-position = Vector2(-6, 100)
+position = Vector2(-6, 101)
 shape = SubResource("Lateral")
 
 [node name="Pared Derecha" type="StaticBody2D" parent="Limites Granero" unique_id=667154517]
@@ -193,6 +212,7 @@ position = Vector2(486, 100)
 shape = SubResource("Lateral")
 
 [node name="Camara Tutorial" type="Camera2D" parent="." unique_id=1705150231]
+editor_description = "Sigue el punto medio de los jugadores, como en los niveles (camara_nivel.gd). Los bordes de la pantalla son paredes: nadie sale de la vista."
 position = Vector2(160, 100)
 zoom = Vector2(2, 2)
 limit_left = 0
@@ -201,6 +221,7 @@ limit_right = 480
 limit_bottom = 200
 position_smoothing_enabled = true
 position_smoothing_speed = 12.0
+script = ExtResource("camara")
 
 [node name="Tiempo Practica" type="Timer" parent="." unique_id=1940692561]
 editor_description = "60 segundos de juego activo. La pausa detiene la cuenta."
@@ -216,15 +237,26 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -44.0
+offset_top = -76.0
 offset_right = 390.0
-offset_bottom = -12.0
+offset_bottom = -54.0
 grow_vertical = 0
 theme = ExtResource("tema")
-theme_override_font_sizes/font_size = 12
-text = "PRACTICA TUS HABILIDADES · 01:00"
+theme_override_fonts/font = ExtResource("fuente_alagard")
+theme_override_font_sizes/font_size = 16
+text = "Practica tus habilidades: 01:00"
 vertical_alignment = 1
 autowrap_mode = 2
+
+[node name="Panel Ataques" parent="Interfaz Tutorial" unique_id=35669051 instance=ExtResource("8_ataques")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -50.0
+offset_right = 402.0
+offset_bottom = -12.0
+grow_vertical = 0
 
 [node name="Boton Avanzar" type="Button" parent="Interfaz Tutorial" unique_id=1915922436]
 editor_description = "Visible para editar en Godot. El script lo oculta al entrar y lo muestra despues de 60 segundos."
@@ -233,15 +265,16 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -226.0
+offset_left = -190.0
 offset_top = -52.0
 offset_right = -12.0
 offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 theme = ExtResource("tema")
-theme_override_font_sizes/font_size = 14
-text = "AVANZAR AL NIVEL 1"
+theme_override_fonts/font = ExtResource("fuente_alagard")
+theme_override_font_sizes/font_size = 16
+text = "Avanzar al Nivel 1"
 
 [node name="Objetos Solidos" type="Node2D" parent="." unique_id=1935451431]
 
@@ -336,8 +369,8 @@ collision_mask = 0
 [node name="Colision Base" type="CollisionShape2D" parent="Objetos Solidos/Cubo" unique_id=1656694290]
 shape = SubResource("Apoyo_Objetos")
 
-[connection signal="timeout" from="Tiempo Practica" to="." method="_habilitar_salida"]
-[connection signal="pressed" from="Interfaz Tutorial/Boton Avanzar" to="." method="_avanzar"]
-
 [node name="Interfaz Global" parent="." unique_id=1176805796 instance=ExtResource("7_hud")]
 editor_description = "HUD de los jugadores (retrato y corazones)."
+
+[connection signal="timeout" from="Tiempo Practica" to="." method="_habilitar_salida"]
+[connection signal="pressed" from="Interfaz Tutorial/Boton Avanzar" to="." method="_avanzar"]

@@ -9,16 +9,12 @@ extends "res://personajes/personajeBase/personaje_base.gd"
 @export var cantidad_curacion: int = 2
 ## Solo cura a los jugadores que estén a esta distancia o menos del mago.
 @export var radio_curacion: float = 250.0
-## Segundos hasta poder volver a curar.
-@export var recarga_curacion: float = 15.0
 ## Si está activo, el mago también se cura a sí mismo.
 @export var curarse_a_si_mismo: bool = false
 ## Efecto que aparece a los pies del mago y de cada jugador curado.
 @export var escena_aura: PackedScene
 
 const AuraSanadora = preload("res://personajes/clases_jugador/mago/aura_sanadora.gd")
-
-var curacion_disponible := true
 
 @onready var punto_disparo: Marker2D = $"Origen Disparo"
 ## Animaciones de la escena: idle; atacar (la bola sale en su cuadro 3);
@@ -38,13 +34,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_animar_carga()
-	if es_jugador and curacion_disponible and not (esta_atacando or esta_cargando or esta_aturdido) \
-			and Input.is_action_just_pressed(prefijo_input + "_ataque_definitivo"):
+	if definitiva_solicitada() and not _en_definitiva():
+		gastar_definitiva()
 		lanzar_definitiva()
 
 ## Empieza la animación "definitiva"; la curación llega en su último cuadro.
 func lanzar_definitiva() -> void:
-	curacion_disponible = false
 	esta_atacando = true
 	velocity = Vector2.ZERO
 	_curacion_pendiente = true
@@ -67,8 +62,6 @@ func manejar_ataque_cargado(delta: float) -> void:
 ## La llama la pista de método de "definitiva". Devuelve cuántos jugadores curó.
 func ejecutar_curacion() -> int:
 	_curacion_pendiente = false
-	if curacion_disponible:
-		curacion_disponible = false # llamada directa, sin animación
 	AuraSanadora.poner_en(escena_aura, self)
 	var curados := 0
 	for jugador in get_tree().get_nodes_in_group("Jugador"):
@@ -86,12 +79,7 @@ func ejecutar_curacion() -> int:
 			if jugador != self:
 				AuraSanadora.poner_en(escena_aura, jugador)
 			curados += 1
-	_esperar_recarga_curacion()
 	return curados
-
-func _esperar_recarga_curacion() -> void:
-	await get_tree().create_timer(recarga_curacion).timeout
-	curacion_disponible = true
 
 ## Parpadeo verde sobre el jugador curado.
 func _destello_curacion(jugador: Node2D) -> void:
@@ -167,3 +155,5 @@ func disparar_bola(objetivo: Node2D, es_cargada: bool) -> void:
 	nueva_bola.global_position = global_position + Vector2(abs(punto_disparo.position.x) * dir.x, punto_disparo.position.y)
 	
 	nueva_bola.configurar_bola(objetivo, es_cargada, dir, dano)
+	if not es_cargada:
+		nueva_bola.enemigo_golpeado.connect(acumular_energia.bind(carga_por_golpe), CONNECT_ONE_SHOT)

@@ -21,6 +21,23 @@ signal ha_muerto()
 @export var sprite_mira_izquierda: bool = true
 @export var desfase_horizontal_sprite: float = 0.0
 
+# --- ENERGÍA (jugadores) ---
+## Acertar ataques normales llena a la vez dos reservas: la del ataque cargado y la de
+## la definitiva. La definitiva no vuelve a cargar hasta que pasa su recarga.
+@export_group("Energía")
+@export var energia_maxima: float = 100.0
+## Energía que da cada ataque normal que acierta a un enemigo.
+@export var carga_por_golpe: float = 20.0
+@export var costo_cargado: float = 50.0
+@export var costo_definitiva: float = 100.0
+## Segundos tras usar la definitiva en los que no carga (anillo gris del HUD).
+@export var recarga_definitiva: float = 10.0
+@export_group("")
+
+var energia_actual: float = 0.0 # la del ataque cargado
+var energia_definitiva: float = 0.0
+var espera_definitiva: float = 0.0 # segundos de recarga que faltan
+
 # --- FÍSICAS Y SALTO (Beat 'em up) ---
 @export var fuerza_salto: float = 400.0
 @export var gravedad: float = 980.0
@@ -36,6 +53,8 @@ var en_suelo: bool = true
 
 # UI Jugador
 @export var retrato: Texture2D
+## Anillo de color que se llena alrededor del retrato con la definitiva.
+@export var anillo_definitiva: Texture2D
 
 # UI Enemigo
 @onready var barra_vida_enemigo: TextureProgressBar = $"Barra Vida Enemigo"
@@ -43,7 +62,8 @@ var en_suelo: bool = true
 # --- VARIABLES DE CONTROL DE ATAQUE ---
 ## Segundos entre ataques normales de los enemigos (los jugadores usan Velocidad Ataque).
 @export var tiempo_recarga_normal: float = 0.5
-## Segundos que hay que mantener el botón para el ataque cargado (Mago y Tirador).
+## Segundos que hay que mantener el botón para usar el ataque cargado, si hay energía
+## (el Tanque usa Tiempo Maximo Carga).
 @export var tiempo_requerido: float = 3.0
 
 var puede_atacar_normal: bool = true
@@ -55,19 +75,14 @@ var esta_aturdido: bool = false
 
 func _ready() -> void:
 
+	# La carga se ve en la tabla del HUD, no sobre la cabeza.
 	if barra_carga:
 		barra_carga.visible = false
-		barra_carga.value = 0.0
-		barra_carga.max_value = tiempo_requerido
-		barra_carga.step = 0.01
 
 	if es_jugador:
 		add_to_group("Jugador")
 		if barra_vida_enemigo: barra_vida_enemigo.visible = false
 	else:
-
-		if has_node("Barra Ataque Cargado"):
-			$"Barra Ataque Cargado".visible = false
 
 		if barra_vida_enemigo:
 			barra_vida_enemigo.visible = true
@@ -80,11 +95,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not es_jugador:
 		return
+	espera_definitiva = maxf(0.0, espera_definitiva - delta)
 	manejar_ataque_normal()
 	manejar_ataque_cargado(delta)
 
 func manejar_ataque_normal() -> void:
-	if esta_aturdido:
+	if esta_aturdido or esta_cargando:
 		return
 	
 	if Input.is_action_just_pressed(prefijo_input + "_ataque_normal") and puede_atacar_normal:
@@ -100,32 +116,64 @@ func manejar_ataque_normal() -> void:
 func recarga_ataque_normal() -> float:
 	return 1.0 / velocidad_ataque if velocidad_ataque > 0.0 else tiempo_recarga_normal
 
+## Con energía suficiente, se mantiene el botón hasta completar el tiempo. La energía
+## se gasta al lanzarlo: soltar antes lo cancela sin perderla.
 func manejar_ataque_cargado(delta: float) -> void:
 	if esta_aturdido:
 		tiempo_cargado = 0.0
-		if barra_carga:
-			barra_carga.visible = false
-			barra_carga.value = 0.0
 		return
 	
-	if Input.is_action_pressed(prefijo_input + "_ataque_cargado"):
+	if Input.is_action_pressed(prefijo_input + "_ataque_cargado") and (esta_cargando or puede_empezar_carga()):
 		esta_cargando = true
-		if barra_carga: barra_carga.visible = true
 
 		if not ya_disparo_cargado:
 			tiempo_cargado += delta
-			if barra_carga: barra_carga.value = tiempo_cargado
 
 			if tiempo_cargado >= tiempo_requerido:
+				gastar_energia(costo_cargado)
 				ejecutar_ataque_cargado(obtener_enemigo_objetivo())
 				ya_disparo_cargado = true
 	else:
 		esta_cargando = false
 		tiempo_cargado = 0.0
 		ya_disparo_cargado = false
-		if barra_carga:
-			barra_carga.visible = false
-			barra_carga.value = 0.0
+
+func puede_empezar_carga() -> bool:
+	return energia_actual >= costo_cargado and not esta_atacando and not esta_aturdido
+
+## El jugador acaba de pulsar la definitiva y puede usarla.
+func definitiva_solicitada() -> bool:
+	return es_jugador and espera_definitiva <= 0.0 and energia_definitiva >= costo_definitiva \
+		and not (esta_atacando or esta_cargando or esta_aturdido) \
+		and Input.is_action_just_pressed(prefijo_input + "_ataque_definitivo")
+
+func acumular_energia(cantidad: float) -> void:
+	energia_actual = clampf(energia_actual + cantidad, 0.0, energia_maxima)
+	if espera_definitiva <= 0.0:
+		energia_definitiva = clampf(energia_definitiva + cantidad, 0.0, costo_definitiva)
+
+func gastar_energia(cantidad: float) -> void:
+	energia_actual = maxf(0.0, energia_actual - cantidad)
+
+## Vacía la definitiva y empieza su recarga.
+func gastar_definitiva() -> void:
+	energia_definitiva = 0.0
+	espera_definitiva = recarga_definitiva
+
+# Lo que muestra el HUD, de 0 a 1.
+## Llena = listo. Mientras se mantiene el botón se vacía; al llegar a 0 sale el ataque.
+func progreso_cargado() -> float:
+	if esta_cargando and not ya_disparo_cargado and tiempo_requerido > 0.0:
+		return clampf(1.0 - tiempo_cargado / tiempo_requerido, 0.0, 1.0)
+	return clampf(energia_actual / costo_cargado, 0.0, 1.0) if costo_cargado > 0.0 else 1.0
+
+## 1 = definitiva lista.
+func progreso_definitiva() -> float:
+	return clampf(energia_definitiva / costo_definitiva, 0.0, 1.0) if costo_definitiva > 0.0 else 1.0
+
+## Anillo gris: se llena durante la recarga. 1 = terminada, la definitiva vuelve a cargar.
+func progreso_recarga() -> float:
+	return clampf(1.0 - espera_definitiva / recarga_definitiva, 0.0, 1.0) if recarga_definitiva > 0.0 else 1.0
 
 func _physics_process(delta: float) -> void:
 	manejar_movimiento()

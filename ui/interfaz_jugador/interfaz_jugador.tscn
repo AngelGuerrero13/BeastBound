@@ -1,87 +1,128 @@
 [gd_scene format=3 uid="uid://ddkvw5u4b6boi"]
 
-[ext_resource type="Texture2D" uid="uid://c4m0wyrn73wiq" path="res://assets/art/ui/Sprout Lands - UI Pack - Basic pack/Sprite sheets/Sprite sheet for Basic Pack.png" id="1_hw4ng"]
-[ext_resource type="Script" uid="uid://qrukxf2uhi33" path="res://ui/interfaz_jugador/interfaz_jugador.gd" id="1_ywy8n"]
-[ext_resource type="Texture2D" uid="uid://c4m0wyrn73wiq" path="res://assets/art/ui/Sprout Lands - UI Pack - Basic pack/Sprite sheets/Sprite sheet for Basic Pack.png" id="2_4guwc"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1d17s"]
-atlas = ExtResource("2_4guwc")
-region = Rect2(580.0169, 114.94835, 9.069763, 10.138649)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_6prrr"]
-atlas = ExtResource("2_4guwc")
-region = Rect2(595.9534, 114.047905, 9.582031, 11.670403)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_sjlm8"]
-atlas = ExtResource("2_4guwc")
-region = Rect2(611.9561, 115.00081, 9.077026, 10.035118)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hw4ng"]
-atlas = ExtResource("1_hw4ng")
-region = Rect2(199.31131, 99.760895, 34.521545, 40.11966)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_b58qb"]
-atlas = ExtResource("2_4guwc")
-region = Rect2(503.6479, 131.06854, 36.35022, 41.119095)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_r6eng"]
-content_margin_left = 7.0
-content_margin_top = 2.0
-content_margin_right = 8.0
-content_margin_bottom = 33.0
-texture = SubResource("AtlasTexture_b58qb")
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4guwc"]
-atlas = ExtResource("2_4guwc")
-region = Rect2(579.98663, 115.10048, 9.169373, 10.029037)
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_mago.tres" id="anillo_mago"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_recarga.tres" id="anillo_recarga"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_vacio.tres" id="anillo_vacio"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/barra_llena.tres" id="barra_llena"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/barra_vacia.tres" id="barra_vacia"]
+[ext_resource type="Texture2D" uid="uid://bww1rkdji3nu7" path="res://ui/interfaz_jugador/texturas/corazon_lleno.tres" id="corazon_lleno"]
+[ext_resource type="Texture2D" uid="uid://viaetn2ilekw" path="res://ui/interfaz_jugador/texturas/corazon_mitad.tres" id="corazon_mitad"]
+[ext_resource type="Texture2D" uid="uid://di74h2lrdyw37" path="res://ui/interfaz_jugador/texturas/corazon_vacio.tres" id="corazon_vacio"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_mago.tres" id="retrato_mago"]
+[ext_resource type="Script" uid="uid://qrukxf2uhi33" path="res://ui/interfaz_jugador/interfaz_jugador.gd" id="script"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/tabla.tres" id="tabla"]
 
 [node name="Interfaz Jugador" type="Control" unique_id=550894863]
-custom_minimum_size = Vector2(150, 70)
+editor_description = "HUD de un jugador. Al jugar, el retrato y el color del anillo salen del personaje (propiedades Retrato y Anillo Definitiva)."
+custom_minimum_size = Vector2(140, 48)
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_ywy8n")
-textura_corazon_lleno = SubResource("AtlasTexture_1d17s")
-textura_corazon_mitad = SubResource("AtlasTexture_6prrr")
-textura_corazon_vacio = SubResource("AtlasTexture_sjlm8")
+anchors_preset = 0
+offset_right = 140.0
+offset_bottom = 48.0
+script = ExtResource("script")
+textura_corazon_lleno = ExtResource("corazon_lleno")
+textura_corazon_mitad = ExtResource("corazon_mitad")
+textura_corazon_vacio = ExtResource("corazon_vacio")
 
 [node name="Interfaz" type="Control" parent="." unique_id=1785840728]
 anchors_preset = 0
 
-[node name="Marco Retrato" type="TextureRect" parent="Interfaz" unique_id=2001056937]
+[node name="Marco Vida" type="NinePatchRect" parent="Interfaz" unique_id=257602111]
+editor_description = "Tabla de madera con los corazones y la barra del ataque cargado. Al jugar crece hacia abajo si hay más de una fila de corazones."
 layout_mode = 0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 80.74999
-offset_bottom = 80.74999
-scale = Vector2(0.8, 0.8)
-texture = SubResource("AtlasTexture_hw4ng")
+offset_left = 44.0
+offset_top = 5.0
+offset_right = 140.0
+offset_bottom = 43.0
+texture = ExtResource("tabla")
+patch_margin_left = 24
+patch_margin_top = 20
+patch_margin_right = 20
+patch_margin_bottom = 16
+
+[node name="Corazones Vida" type="HFlowContainer" parent="Interfaz/Marco Vida" unique_id=529568621]
+editor_description = "Un corazón por cada 2 de vida máxima, 5 por fila. Aquí están los 5 previstos por personaje; con más vida, el script añade los demás al jugar."
+layout_mode = 0
+offset_left = 27.0
+offset_top = 10.0
+offset_right = 77.0
+offset_bottom = 20.0
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+alignment = 1
+last_wrap_alignment = 1
+
+[node name="Corazon 1" type="TextureRect" parent="Interfaz/Marco Vida/Corazones Vida" unique_id=2014135302]
+layout_mode = 2
+texture = ExtResource("corazon_lleno")
+
+[node name="Corazon 2" type="TextureRect" parent="Interfaz/Marco Vida/Corazones Vida" unique_id=2014135303]
+layout_mode = 2
+texture = ExtResource("corazon_lleno")
+
+[node name="Corazon 3" type="TextureRect" parent="Interfaz/Marco Vida/Corazones Vida" unique_id=2014135304]
+layout_mode = 2
+texture = ExtResource("corazon_lleno")
+
+[node name="Corazon 4" type="TextureRect" parent="Interfaz/Marco Vida/Corazones Vida" unique_id=2014135305]
+layout_mode = 2
+texture = ExtResource("corazon_lleno")
+
+[node name="Corazon 5" type="TextureRect" parent="Interfaz/Marco Vida/Corazones Vida" unique_id=2014135306]
+layout_mode = 2
+texture = ExtResource("corazon_lleno")
+
+[node name="Barra Cargado" type="TextureProgressBar" parent="Interfaz/Marco Vida" unique_id=731904421]
+editor_description = "Carga del ataque cargado. Cambia Value para previsualizarla."
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -16.0
+offset_right = 76.0
+offset_bottom = -8.0
+grow_vertical = 0
+max_value = 1.0
+step = 0.001
+value = 0.5
+texture_under = ExtResource("barra_vacia")
+texture_progress = ExtResource("barra_llena")
+texture_progress_offset = Vector2(3, 0)
 
 [node name="Retrato Personaje" type="TextureRect" parent="Interfaz" unique_id=725070931]
 layout_mode = 0
-offset_left = 18.0
-offset_top = 20.0
-offset_right = 48.0
-offset_bottom = 48.0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 52.0
+offset_bottom = 49.0
+texture = ExtResource("retrato_mago")
 
-[node name="Marco Vida" type="PanelContainer" parent="Interfaz" unique_id=257602111]
+[node name="Anillo Definitiva" type="TextureProgressBar" parent="Interfaz" unique_id=2001056937]
+editor_description = "Carga de la habilidad definitiva alrededor del retrato. Cambia Value para previsualizarla."
 layout_mode = 0
-offset_left = 70.0
-offset_top = 13.0
-offset_right = 103.74999
-offset_bottom = 66.74999
-scale = Vector2(0.8, 0.8)
-theme_override_styles/panel = SubResource("StyleBoxTexture_r6eng")
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 52.0
+offset_bottom = 49.0
+max_value = 1.0
+step = 0.001
+value = 0.5
+fill_mode = 4
+texture_under = ExtResource("anillo_vacio")
+texture_progress = ExtResource("anillo_mago")
 
-[node name="Corazones Vida" type="HBoxContainer" parent="Interfaz/Marco Vida" unique_id=529568621]
-layout_mode = 2
-
-[node name="Corazon 1" type="TextureRect" parent="Interfaz/Marco Vida/Corazones Vida" unique_id=2014135302]
-custom_minimum_size = Vector2(18, 15)
-layout_mode = 2
-texture = SubResource("AtlasTexture_4guwc")
-expand_mode = 1
-stretch_mode = 5
+[node name="Anillo Recarga" type="TextureProgressBar" parent="Interfaz" unique_id=1264097715]
+visible = false
+editor_description = "Recarga de la definitiva: tras usarla se llena en gris y, hasta completarse, el anillo de color no carga. Activa el ojo y cambia Value para previsualizarla."
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 52.0
+offset_bottom = 49.0
+max_value = 1.0
+step = 0.001
+value = 0.5
+fill_mode = 4
+texture_under = ExtResource("anillo_vacio")
+texture_progress = ExtResource("anillo_recarga")

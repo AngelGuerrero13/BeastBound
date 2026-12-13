@@ -1,5 +1,8 @@
 extends Area2D
 
+## Acertó a un rival. El mago y el tirador la usan para ganar energía.
+signal enemigo_golpeado
+
 @export var velocidad: float = 300.0
 @export var dano: int = 1
 @export var tiempo_vida: float = 3.0
@@ -37,5 +40,6 @@ func _on_area_entered(area: Area2D) -> void:
 	if victima.es_jugador == disparado_por_jugador:
 		return
 
+	enemigo_golpeado.emit()
 	victima.recibir_dano(dano)
 	queue_free()

@@ -20,21 +20,25 @@ func _ready() -> void:
 
 	if temporizador and temporizador.is_stopped():
 		temporizador.start()
-	# Los jugadores se agregan en diferido: centrar la cámara cuando ya existan.
-	_actualizar_objetivo.call_deferred()
+	# Mismo orden que en los niveles: jugadores, luego el nivel y al final la cámara.
+	process_priority = 10
+	camara.process_priority = 20
 
 func _process(_delta: float) -> void:
 	if not camara.is_current():
 		camara.make_current()
+	_actualizar_objetivo()
 	if temporizador and not temporizador.is_stopped():
 		var segundos := ceili(temporizador.time_left)
-		mensaje.text = "PRACTICA TUS HABILIDADES · %02d:%02d" % [floori(segundos / 60.0), segundos % 60]
+		mensaje.text = "Practica tus habilidades: %02d:%02d" % [floori(segundos / 60.0), segundos % 60]
 
+## La cámara sigue el punto medio de todos los jugadores vivos (camara_nivel.gd).
 func _actualizar_objetivo() -> void:
+	var vivos: Array[Node2D] = []
 	for j in get_tree().get_nodes_in_group("Jugador"):
-		if is_ancestor_of(j) and not j.is_queued_for_deletion():
-			camara.global_position = j.global_position
-			return
+		if is_ancestor_of(j) and not j.is_queued_for_deletion() and j.vida > 0:
+			vivos.append(j)
+	camara.seguir(vivos)
 
 func _habilitar_salida() -> void:
 	if temporizador:
@@ -43,7 +47,7 @@ func _habilitar_salida() -> void:
 		boton.disabled = false
 		boton.show()
 	if mensaje:
-		mensaje.text = "PUEDES SEGUIR PRACTICANDO O AVANZAR AL NIVEL 1."
+		mensaje.text = "Puedes seguir practicando o avanzar al Nivel 1."
 
 
 func _avanzar() -> void:
@@ -57,5 +61,5 @@ func _cambiar_nivel() -> void:
 	var resultado := Progreso.cambiar_nivel(siguiente_nivel)
 	if resultado != OK:
 		boton.disabled = false
-		mensaje.text = "NO SE PUDO ABRIR EL NIVEL 1. INTENTA DE NUEVO."
+		mensaje.text = "No se pudo abrir el Nivel 1. Intenta de nuevo."
 		push_error("No se pudo abrir el siguiente nivel: %s" % error_string(resultado))

@@ -3,7 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dc41qho565f7g" path="res://personajes/personajeBase/personaje_base.tscn" id="1_5qkhx"]
 [ext_resource type="Script" uid="uid://3yrkmnh1isiw" path="res://personajes/clases_jugador/tirador/tirador.gd" id="2_5qkhx"]
 [ext_resource type="PackedScene" uid="uid://dq2yvmfoklqc0" path="res://personajes/clases_jugador/tirador/flecha_raton.tscn" id="3_h0gl3"]
-[ext_resource type="Texture2D" uid="uid://ccoxfio774tdn" path="res://assets/art/personajes/tirador/raton.png" id="3_mycs7"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_tirador.tres" id="hud_retrato"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_tirador.tres" id="hud_anillo"]
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_tirador_pixeles_brillo.png" id="reposo_raton"]
 
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_carrera.png" id="pasos"]
@@ -315,7 +316,8 @@ velocidad = 100.0
 velocidad_ataque = 2.0
 fuerza_salto = 200.0
 sprite_mira_izquierda = false
-retrato = ExtResource("3_mycs7")
+retrato = ExtResource("hud_retrato")
+anillo_definitiva = ExtResource("hud_anillo")
 
 [node name="Animacion Raton" type="AnimatedSprite2D" parent="Imagen Personaje" parent_id_path=PackedInt32Array(647587542) index="0" unique_id=1693731078]
 editor_description = "Carrera, salto y tiro con arco, espejados para la izquierda. Los cuadros se editan en Sprite Frames."

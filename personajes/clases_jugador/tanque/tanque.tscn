@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dc41qho565f7g" path="res://personajes/personajeBase/personaje_base.tscn" id="1_ltgak"]
 [ext_resource type="Script" uid="uid://v8j7mso6x6ly" path="res://personajes/clases_jugador/tanque/tanque.gd" id="2_wd2uv"]
 [ext_resource type="Texture2D" uid="uid://cdbax5geswvb6" path="res://assets/art/personajes/Mapache/Mapacheee.png" id="3_kluja"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_tanque.tres" id="hud_retrato"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_tanque.tres" id="hud_anillo"]
 [ext_resource type="Texture2D" uid="uid://ddopshrdhm58v" path="res://icon.svg" id="4_nkr18"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jdbdj"]
@@ -32,7 +34,6 @@ velocidad_embestida = 400.0
 duracion_embestida_maxima = 0.25
 tiempo_maximo_carga = 1.0
 duracion_escudo = 4.0
-recarga_escudo = 10.0
 velocidad_escudo = 80.0
 duracion_aturdimiento = 1.5
 vida_maxima = 10
@@ -41,7 +42,8 @@ velocidad = 100.0
 velocidad_ataque = 2.0
 rango_ataque = 1.0
 fuerza_salto = 200.0
-retrato = ExtResource("3_kluja")
+retrato = ExtResource("hud_retrato")
+anillo_definitiva = ExtResource("hud_anillo")
 
 [node name="Sombra" parent="." index="0" unique_id=1873168614]
 visible = false

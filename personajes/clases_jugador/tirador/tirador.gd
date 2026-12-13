@@ -124,6 +124,11 @@ func ejecutar_ataque_normal(_objetivo) -> void:
 	_preparar_tiro(false)
 
 
+## El arco tarda más que la recarga: sin esto se gastaría la energía sin disparar.
+func puede_empezar_carga() -> bool:
+	return super() and not arco_en_uso
+
+
 func ejecutar_ataque_cargado(_objetivo) -> void:
 	if es_jugador:
 		_preparar_tiro(true)
@@ -146,7 +151,7 @@ func _en_cuadro_del_arco() -> void:
 	voz_disparo.play()
 	var frente := obtener_direccion_frente()
 	if not carga_en_tiro:
-		disparar_flecha(frente, dano)
+		disparar_flecha(frente, dano, true)
 		return
 
 	var dano_flecha := int(dano * multiplicador_dano_cargado)
@@ -163,7 +168,7 @@ func _terminar_tiro() -> void:
 	_actualizar_animacion()
 
 
-func disparar_flecha(dir: Vector2, dano_flecha: int) -> void:
+func disparar_flecha(dir: Vector2, dano_flecha: int, da_energia: bool = false) -> void:
 	if not escena_flecha:
 		print("Error: falta asignar la escena de la flecha en el Inspector del Tirador.")
 		return
@@ -174,3 +179,5 @@ func disparar_flecha(dir: Vector2, dano_flecha: int) -> void:
 	var frente = obtener_direccion_frente()
 	flecha.global_position = punto_disparo.global_position + sprite.position + Vector2(absf(punto_disparo.position.x) * (frente.x - 1.0), 0.0)
 	flecha.configurar_flecha(self, dir, dano_flecha, es_jugador)
+	if da_energia:
+		flecha.enemigo_golpeado.connect(acumular_energia.bind(carga_por_golpe), CONNECT_ONE_SHOT)

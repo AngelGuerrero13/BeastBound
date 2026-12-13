@@ -1,17 +1,9 @@
 extends "res://personajes/personajeBase/personaje_base.gd"
 
-@export_group("Energía")
-@export var energia_maxima: float = 100.0
-@export var carga_por_golpe: float = 20.0
-@export var costo_cargado: float = 50.0
-@export var costo_definitiva: float = 100.0
-
 @export_group("Habilidades")
 @export var tiempo_anticipacion_golpe: float = 0.1
 @export var multiplicador_dano_cargado: float = 2.0
 @export var multiplicador_dano_definitiva: float = 5.0
-
-var energia_actual: float = 0.0
 
 @onready var zona_golpe: Area2D = $ZonaGolpe
 @onready var zona_definitiva: Area2D = $ZonaDefinitiva
@@ -19,9 +11,6 @@ var energia_actual: float = 0.0
 func _ready() -> void:
 	super()
 	_preparar_nutria()
-	if barra_carga:
-		barra_carga.max_value = energia_maxima
-		actualizar_hud_carga()
 
 func _physics_process(delta: float) -> void:
 	super(delta)
@@ -30,13 +19,8 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if not es_jugador:
-		return
-	
-	var accion = prefijo_input + "_ataque_definitivo"
-	if InputMap.has_action(accion) and Input.is_action_just_pressed(accion) \
-			and energia_actual >= costo_definitiva and not esta_atacando:
-		gastar_energia(costo_definitiva)
+	if definitiva_solicitada():
+		gastar_definitiva()
 		ejecutar_habilidad_definitiva()
 
 # Ataque normal: da energía al acertar
@@ -47,13 +31,6 @@ func ejecutar_ataque_normal(_objetivo) -> void:
 		return
 	if golpear_zona(zona_golpe, dano) > 0:
 		acumular_energia(carga_por_golpe)
-
-# Ataque cargado: se gasta energía, no se mantiene el botón
-func manejar_ataque_cargado(_delta: float) -> void:
-	var accion = prefijo_input + "_ataque_cargado"
-	if Input.is_action_just_pressed(accion) and energia_actual >= costo_cargado and not esta_atacando:
-		gastar_energia(costo_cargado)
-		ejecutar_ataque_cargado(null)
 
 func ejecutar_ataque_cargado(_objetivo) -> void:
 	_accion_visual(&"cargado")
@@ -76,19 +53,6 @@ func golpear_zona(zona: Area2D, danio: int) -> int:
 			golpeados += 1
 			
 	return golpeados
-
-func acumular_energia(cantidad: float) -> void:
-	energia_actual = clamp(energia_actual + cantidad, 0.0, energia_maxima)
-	actualizar_hud_carga()
-
-func gastar_energia(cantidad: float) -> void:
-	energia_actual = max(0.0, energia_actual - cantidad)
-	actualizar_hud_carga()
-
-func actualizar_hud_carga() -> void:
-	if barra_carga:
-		barra_carga.value = energia_actual
-		barra_carga.visible = energia_actual > 0.0
 
 const ANIM_NUTRIA: SpriteFrames = preload("res://personajes/clases_jugador/Guerrero/Nutria8.tres")
 const PASOS := [&"paso_E", &"paso_SE", &"paso_S", &"paso_SO", &"paso_O", &"paso_NO", &"paso_N", &"paso_NE"]

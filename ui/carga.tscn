@@ -23,18 +23,13 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 anti_aliasing = false
 
-[node name="Pantalla Carga" type="Control" unique_id=783721737]
-texture_filter = 1
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("4_tema")
+[node name="Pantalla Carga" type="CanvasLayer" unique_id=783721737]
+editor_description = "Capa 90: por encima de las interfaces de los niveles (4 y 5) y por debajo de la pausa (100)."
+layer = 90
 script = ExtResource("1_script")
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=544013488]
+texture_filter = 1
 material = SubResource("Material_bucle_cabana")
 layout_mode = 1
 anchors_preset = 15
@@ -47,6 +42,7 @@ texture = ExtResource("2_fondo")
 expand_mode = 1
 
 [node name="Panel Carga" type="Panel" parent="." unique_id=768821789]
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -60,6 +56,7 @@ offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
+theme = ExtResource("4_tema")
 theme_override_styles/panel = SubResource("Placa_carga")
 
 [node name="Estado" type="Control" parent="Panel Carga" unique_id=1964458490]
@@ -133,6 +130,7 @@ vertical_alignment = 2
 
 [node name="Boton Volver" type="Button" parent="." unique_id=81972062]
 visible = false
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -142,4 +140,5 @@ offset_top = -44.0
 offset_right = 132.0
 offset_bottom = -12.0
 grow_vertical = 0
+theme = ExtResource("4_tema")
 text = "Volver"

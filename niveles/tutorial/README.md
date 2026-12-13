@@ -7,9 +7,10 @@ Abre `res://niveles/tutorial/tutorial.tscn` en Godot. La sala mide 480 × 200 un
 - **Fondo → Decoracion Granero**: cinco capas editables y doce patrones de decoración de 48 × 48 píxeles. Conservan sus posiciones y orden visual. Consulta `DECORACION.md`.
 - **Fondo → Plantillas**: tres paredes y el atlas completo del suelo, reunidos en el tutorial. El grupo se guarda oculto y debajo de la sala; activa su ojo para comparar las muestras. Los archivos PNG y TileSet permanecen organizados como recursos en `assets/art/fondos/granero_tutorial/`.
 - **Mago → Interfaz Jugador**: en este tutorial solo se muestra Retrato Personaje. Corazones Vida, Marco Vida y Marco Retrato están ocultos mediante propiedades guardadas en la escena; los otros niveles conservan su interfaz de vida.
-- **Zona Practica**: coloca aquí tus muñecos. **Punto 1**, **Punto 2** y **Punto 3** son marcadores de posiciones sugeridas; no aparecen al jugar.
+- **Zona Practica**: coloca aquí tus muñecos. **Punto 1**, **Punto 2** y **Punto 3** son marcadores de posiciones sugeridas; no aparecen al jugar. **Muñeco 1** a **Muñeco 4** son espantapájaros (`res://personajes/muñecoPrueba/muñeco_prueba.tscn`): cada uno reacciona a los golpes, no muere y recupera la vida tras 3 segundos sin recibirlos (**Tiempo Recuperacion → Wait Time**). Duplícalo para añadir más.
+- **Interfaz Tutorial → Panel Ataques**: cuadro opaco inferior con los botones de los ataques Normal, Cargado y Definitiva (`res://ui/botones_ataque/panel_ataques.tscn`). Los iconos cambian según el último control usado: teclado, Xbox, PlayStation o Switch. Se editan en `iconos_ataques.tres`.
 - **Limites Granero**: cuatro paredes físicas con sus colisiones editables.
-- **Camara Tutorial**: zoom 2 y límites de la sala.
+- **Camara Tutorial**: zoom 2 y límites de la sala. Sigue el punto medio de los jugadores con `camara_nivel.gd`, la misma cámara de los niveles; los bordes de la pantalla impiden que alguien salga de la vista. Prueba: `tests/tutorial_camara_check.gd`.
 - **Tiempo Practica**: Timer de 60 segundos de juego activo; se detiene al pausar.
 - **Interfaz Tutorial → Boton Avanzar**: botón anclado abajo a la derecha, con el tema de madera de las partidas. Se ve en el editor; al jugar se oculta hasta que termine el minuto. Puedes continuar practicando después del minuto sin que cambie la escena automáticamente.
 

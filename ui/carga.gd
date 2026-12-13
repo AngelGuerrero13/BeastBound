@@ -1,4 +1,7 @@
-extends Control
+extends CanvasLayer
+
+## Es una CanvasLayer por encima de las interfaces de los niveles: la escena se prepara
+## detrás, y ni su HUD tapa la carga ni su cámara la desplaza o amplía.
 
 @export_file("*.tscn") var escena_destino := "res://ui/Mapa/mapa_mundo.tscn"
 @export_range(0.1, 2.0, 0.05) var pausa_final := 0.35

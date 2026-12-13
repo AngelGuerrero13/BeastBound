@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://bww1rkdji3nu7"]
+
+[ext_resource type="Texture2D" uid="uid://cyv3xprgfy68d" path="res://ui/interfaz_jugador/texturas/corazones.png" id="1_hud"]
+
+[resource]
+atlas = ExtResource("1_hud")
+region = Rect2(0, 0, 10, 10)

@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://btnh1yap33edi"]
 
-[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/suelo_roca_fragmentada.png" id="1_roca"]
+[ext_resource type="Texture2D" uid="uid://bbx7mjvwcnmmw" path="res://assets/art/fondos/nivel_2/suelo_roca_fragmentada.png" id="1_roca"]
 
 [sub_resource type="TileMapPattern" id="Patron_Roca"]
 resource_name = "Franja de Roca Fragmentada"
@@ -9,7 +9,6 @@ tile_data = PackedInt32Array(0, 1, 0, 1, 65537, 0, 2, 131073, 0, 3, 196609, 0, 4
 [sub_resource type="TileSetAtlasSource" id="Atlas_Roca"]
 resource_name = "Roca Fragmentada"
 texture = ExtResource("1_roca")
-texture_region_size = Vector2i(16, 16)
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
@@ -266,7 +265,6 @@ texture_region_size = Vector2i(16, 8)
 
 [resource]
 resource_name = "Plantilla Roca Fragmentada"
-tile_size = Vector2i(16, 16)
 sources/0 = SubResource("Atlas_Roca")
 sources/1 = SubResource("Atlas_Borde")
 pattern_0 = SubResource("Patron_Roca")

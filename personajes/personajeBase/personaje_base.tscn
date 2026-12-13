@@ -56,6 +56,7 @@ position = Vector2(0, 0.5)
 [node name="Animaciones Personaje" type="AnimationPlayer" parent="." unique_id=1895968384]
 
 [node name="Barra Ataque Cargado" type="TextureProgressBar" parent="." unique_id=511213222]
+visible = false
 offset_left = -7.0
 offset_top = -13.0
 offset_right = 41.0

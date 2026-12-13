@@ -4,7 +4,8 @@
 [ext_resource type="Script" uid="uid://tw6jqb838bcg" path="res://personajes/clases_jugador/mago/mago.gd" id="2_wiglv"]
 [ext_resource type="PackedScene" uid="uid://diajepkcfeqnr" path="res://personajes/clases_jugador/mago/bola_fuego.tscn" id="3_wiglv"]
 [ext_resource type="Texture2D" uid="uid://bdfau4kl8pnu3" path="res://assets/art/personajes/mago/mago_idle.png" id="4_idle"]
-[ext_resource type="Texture2D" uid="uid://qhui7wogoctr" path="res://assets/art/personajes/mago/ranafoto.png" id="5_1d17s"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_mago.tres" id="hud_retrato"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_mago.tres" id="hud_anillo"]
 [ext_resource type="Texture2D" uid="uid://bh5t3pj16fnk4" path="res://assets/art/personajes/mago/animacion ataque rana.png" id="6_ataque"]
 [ext_resource type="Texture2D" uid="uid://b4sil0jby4e62" path="res://assets/art/personajes/mago/animacion ataque cargado rana.png" id="7_cargado"]
 [ext_resource type="PackedScene" path="res://personajes/clases_jugador/mago/bola_cargada.tscn" id="8_bola_cargada"]
@@ -279,7 +280,6 @@ escena_bola_magica = ExtResource("3_wiglv")
 escena_bola_cargada = ExtResource("8_bola_cargada")
 cantidad_curacion = 2
 radio_curacion = 250.0
-recarga_curacion = 15.0
 curarse_a_si_mismo = false
 escena_aura = ExtResource("9_aura")
 vida_maxima = 16
@@ -291,8 +291,10 @@ rango_ataque = 1.0
 sprite_mira_izquierda = false
 desfase_horizontal_sprite = 8.0
 fuerza_salto = 200.0
-retrato = ExtResource("5_1d17s")
+retrato = ExtResource("hud_retrato")
+anillo_definitiva = ExtResource("hud_anillo")
 tiempo_recarga_normal = 1.0
+recarga_definitiva = 15.0
 
 [node name="Sombra" parent="." index="0" unique_id=1873168614]
 position = Vector2(0, 25)

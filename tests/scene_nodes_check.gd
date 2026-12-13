@@ -38,7 +38,11 @@ func _comprobar() -> void:
 	assert(tutorial.get_node("Fondo/Pared Granero") is TileMapLayer)
 	assert(tutorial.get_node("Fondo/Decoracion Granero").get_child_count() == 5)
 	assert(tutorial.get_node("Fondo/Plantillas").get_child_count() == 7)
-	assert(tutorial.get_node("Zona Practica").get_child_count() == 3)
+	assert(tutorial.get_node("Zona Practica").get_child_count() == 7, "Tres marcadores y cuatro muñecos.")
+	for ataque in ["Normal", "Cargado", "Definitiva"]:
+		var icono: AnimatedSprite2D = tutorial.get_node("Interfaz Tutorial/Panel Ataques/Ataques/%s/Boton/Icono" % ataque)
+		for mando in ["xbox", "ps", "switch"]:
+			assert(icono.sprite_frames.has_animation(mando + " " + ataque.to_lower()))
 	assert(tutorial.get_node("Interfaz Tutorial/Boton Avanzar") is Button)
 	assert(tutorial.get_node("Interfaz Tutorial/Boton Avanzar").theme.get_stylebox("normal", "Button") is StyleBoxTexture)
 	assert(tutorial.get_node("Camara Tutorial").limit_right == 480)
@@ -60,7 +64,7 @@ func _comprobar() -> void:
 			assert(mago.has_node(ruta), "La animacion debe apuntar al nodo renombrado.")
 	# Los corazones están en el HUD heredado del nivel (Interfaz Global).
 	var hud: Control = nivel.get_node("Interfaz Global/Interfaces/Interfaz Jugador")
-	var corazones: HBoxContainer = hud.get_node("Interfaz/Marco Vida/Corazones Vida")
+	var corazones: HFlowContainer = hud.get_node("Interfaz/Marco Vida/Corazones Vida")
 	var corazon_original := corazones.get_child(0)
 	root.add_child(nivel)
 	root.add_child(mago)

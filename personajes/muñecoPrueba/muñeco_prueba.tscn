@@ -1,32 +1,113 @@
 [gd_scene format=3 uid="uid://c25l87wx35bf1"]
 
 [ext_resource type="PackedScene" uid="uid://dc41qho565f7g" path="res://personajes/personajeBase/personaje_base.tscn" id="1_a6no7"]
-[ext_resource type="Texture2D" uid="uid://cwa6jfdewjuhb" path="res://personajes/muñecoPrueba/hongo simple.png" id="2_2g0vp"]
+[ext_resource type="Script" path="res://personajes/muñecoPrueba/muñeco_prueba.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/muñeco de prueba/animacion muñeco de pruebas.png" id="3_imagen"]
+
+[sub_resource type="Animation" id="golpe"]
+resource_name = "golpe"
+length = 0.7
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.36, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [1, 2, 3, 0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.14, 0.36, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-4, -7), Vector2(4, -7), Vector2(0, -7), Vector2(0, -7)]
+}
+
+[sub_resource type="Animation" id="reposo"]
+resource_name = "reposo"
+length = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(0, -7)]
+}
+
+[sub_resource type="AnimationLibrary" id="Biblioteca"]
+_data = {
+&"golpe": SubResource("golpe"),
+&"reposo": SubResource("reposo")
+}
+
+[sub_resource type="RectangleShape2D" id="Cuerpo"]
+size = Vector2(24, 44)
 
 [node name="Muñeco Prueba" unique_id=1382673604 instance=ExtResource("1_a6no7")]
+editor_description = "Espantapajaros de practica: no ataca ni muere. Recupera la vida tras unos segundos sin golpes (Tiempo Recuperacion > Wait Time)."
 collision_layer = 4
 collision_mask = 1
+script = ExtResource("2_script")
 es_jugador = false
 vida_maxima = 50
 vida = 50
-desfase_horizontal_sprite = 12.0
 
 [node name="Sombra" parent="." index="0" unique_id=1873168614]
-position = Vector2(0, 23)
+position = Vector2(0, 25)
 
 [node name="Imagen Personaje" parent="." index="1" unique_id=647587542]
-position = Vector2(12, 0)
-texture = ExtResource("2_2g0vp")
+editor_description = "Hoja de 4 cuadros de 64 x 64: reposo, golpe, mareo y recuperacion. Offset mantiene el poste fijo en el suelo."
+texture = ExtResource("3_imagen")
+offset = Vector2(0, -7)
+hframes = 4
 
 [node name="Colision Sombra" parent="." index="2" unique_id=1812325256]
-position = Vector2(0, 23)
+position = Vector2(0, 25)
+
+[node name="HitBox" parent="." index="3" unique_id=1019743775]
+collision_layer = 4
+
+[node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
+position = Vector2(0, 3)
+shape = SubResource("Cuerpo")
+
+[node name="Animaciones Personaje" parent="." index="4" unique_id=1895968384]
+libraries/ = SubResource("Biblioteca")
+autoplay = &"reposo"
 
 [node name="Barra Ataque Cargado" parent="." index="5" unique_id=511213222]
 visible = false
 
 [node name="Barra Vida Enemigo" parent="." index="6" unique_id=26031977]
-offset_top = -24.0
-offset_bottom = -6.0
+offset_top = -44.0
+offset_bottom = -26.0
 
-[node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
-position = Vector2(0, 10)
+[node name="Tiempo Recuperacion" type="Timer" parent="." index="7"]
+wait_time = 3.0
+one_shot = true

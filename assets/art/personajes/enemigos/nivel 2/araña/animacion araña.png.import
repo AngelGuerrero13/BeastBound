@@ -2,16 +2,12 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2c0ojtuee7v6"
-path="res://.godot/imported/arana_roca.png-01e52c73c49af2204c8546bd24c28190.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://j0gycbdmhgy4"
+valid=false
 
 [deps]
 
-source_file="res://personajes/enemigos_nivel2/arana_roca/arana_roca.png"
-dest_files=["res://.godot/imported/arana_roca.png-01e52c73c49af2204c8546bd24c28190.ctex"]
+source_file="res://assets/art/personajes/enemigos/nivel 2/araña/animacion araña.png"
 
 [params]
 

@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dc41qho565f7g" path="res://personajes/personajeBase/personaje_base.tscn" id="1_d0xoe"]
 [ext_resource type="Script" uid="uid://cncvl5ayyp4w6" path="res://personajes/clases_jugador/Guerrero/Guerrero.gd" id="2_guerrero"]
 [ext_resource type="Texture2D" uid="uid://dqwklqpd7t0ju" path="res://assets/art/personajes/guerrero/Nutria.png" id="2_hgg11"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_guerrero.tres" id="hud_retrato"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_guerrero.tres" id="hud_anillo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_48g4r"]
 size = Vector2(39, 40)
@@ -31,8 +33,10 @@ velocidad_ataque = 4.0
 rango_ataque = 55.0
 sprite_mira_izquierda = false
 fuerza_salto = 200.0
-retrato = ExtResource("2_hgg11")
+retrato = ExtResource("hud_retrato")
+anillo_definitiva = ExtResource("hud_anillo")
 tiempo_recarga_normal = 0.25
+tiempo_requerido = 1.0
 
 [node name="Imagen Personaje" parent="." index="1" unique_id=647587542]
 texture = ExtResource("2_hgg11")

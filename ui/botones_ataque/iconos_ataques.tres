@@ -1,0 +1,443 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://xeb3553stu4b"]
+
+[ext_resource type="Texture2D" uid="uid://drkv6x6jm4hyy" path="res://assets/art/ui/Botones⁄teclas/gdb-playstation-2.png" id="ps"]
+[ext_resource type="Texture2D" uid="uid://ds2oa20ygnq64" path="res://assets/art/ui/Botones⁄teclas/gdb-switch-2.png" id="switch"]
+[ext_resource type="Texture2D" uid="uid://cdrl4d8st1cys" path="res://assets/art/ui/Botones⁄teclas/gdb-keyboard-2.png" id="teclado"]
+[ext_resource type="Texture2D" uid="uid://c2er2bn8krx8t" path="res://assets/art/ui/Botones⁄teclas/gdb-xbox-2.png" id="xbox"]
+
+[sub_resource type="AtlasTexture" id="clic_derecho_0"]
+atlas = ExtResource("teclado")
+region = Rect2(505, 146, 15, 28)
+
+[sub_resource type="AtlasTexture" id="clic_derecho_1"]
+atlas = ExtResource("teclado")
+region = Rect2(505, 178, 15, 28)
+
+[sub_resource type="AtlasTexture" id="clic_izquierdo_0"]
+atlas = ExtResource("teclado")
+region = Rect2(505, 146, 15, 28)
+
+[sub_resource type="AtlasTexture" id="clic_izquierdo_1"]
+atlas = ExtResource("teclado")
+region = Rect2(537, 146, 15, 28)
+
+[sub_resource type="AtlasTexture" id="ctrl_0"]
+atlas = ExtResource("teclado")
+region = Rect2(36, 96, 24, 16)
+
+[sub_resource type="AtlasTexture" id="ctrl_1"]
+atlas = ExtResource("teclado")
+region = Rect2(36, 208, 24, 16)
+
+[sub_resource type="AtlasTexture" id="ctrl_2"]
+atlas = ExtResource("teclado")
+region = Rect2(36, 320, 24, 16)
+
+[sub_resource type="AtlasTexture" id="ctrl_3"]
+atlas = ExtResource("teclado")
+region = Rect2(36, 432, 24, 16)
+
+[sub_resource type="AtlasTexture" id="ps_cargado_0"]
+atlas = ExtResource("ps")
+region = Rect2(48, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_cargado_1"]
+atlas = ExtResource("ps")
+region = Rect2(64, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_cargado_2"]
+atlas = ExtResource("ps")
+region = Rect2(80, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_cargado_3"]
+atlas = ExtResource("ps")
+region = Rect2(96, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_definitiva_0"]
+atlas = ExtResource("ps")
+region = Rect2(48, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_definitiva_1"]
+atlas = ExtResource("ps")
+region = Rect2(64, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_definitiva_2"]
+atlas = ExtResource("ps")
+region = Rect2(80, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_definitiva_3"]
+atlas = ExtResource("ps")
+region = Rect2(96, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_normal_0"]
+atlas = ExtResource("ps")
+region = Rect2(48, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_normal_1"]
+atlas = ExtResource("ps")
+region = Rect2(64, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_normal_2"]
+atlas = ExtResource("ps")
+region = Rect2(80, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="ps_normal_3"]
+atlas = ExtResource("ps")
+region = Rect2(96, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_cargado_0"]
+atlas = ExtResource("switch")
+region = Rect2(48, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_cargado_1"]
+atlas = ExtResource("switch")
+region = Rect2(64, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_cargado_2"]
+atlas = ExtResource("switch")
+region = Rect2(80, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_cargado_3"]
+atlas = ExtResource("switch")
+region = Rect2(96, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_definitiva_0"]
+atlas = ExtResource("switch")
+region = Rect2(48, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_definitiva_1"]
+atlas = ExtResource("switch")
+region = Rect2(64, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_definitiva_2"]
+atlas = ExtResource("switch")
+region = Rect2(80, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_definitiva_3"]
+atlas = ExtResource("switch")
+region = Rect2(96, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_normal_0"]
+atlas = ExtResource("switch")
+region = Rect2(48, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_normal_1"]
+atlas = ExtResource("switch")
+region = Rect2(64, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_normal_2"]
+atlas = ExtResource("switch")
+region = Rect2(80, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="switch_normal_3"]
+atlas = ExtResource("switch")
+region = Rect2(96, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_0"]
+atlas = ExtResource("teclado")
+region = Rect2(36, 576, 24, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_1"]
+atlas = ExtResource("teclado")
+region = Rect2(68, 576, 24, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_2"]
+atlas = ExtResource("teclado")
+region = Rect2(100, 576, 24, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_3"]
+atlas = ExtResource("teclado")
+region = Rect2(132, 576, 24, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_corta_0"]
+atlas = ExtResource("teclado")
+region = Rect2(32, 592, 16, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_corta_1"]
+atlas = ExtResource("teclado")
+region = Rect2(48, 592, 16, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_corta_2"]
+atlas = ExtResource("teclado")
+region = Rect2(64, 592, 16, 16)
+
+[sub_resource type="AtlasTexture" id="tecla_corta_3"]
+atlas = ExtResource("teclado")
+region = Rect2(80, 592, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_cargado_0"]
+atlas = ExtResource("xbox")
+region = Rect2(48, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_cargado_1"]
+atlas = ExtResource("xbox")
+region = Rect2(64, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_cargado_2"]
+atlas = ExtResource("xbox")
+region = Rect2(80, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_cargado_3"]
+atlas = ExtResource("xbox")
+region = Rect2(96, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_definitiva_0"]
+atlas = ExtResource("xbox")
+region = Rect2(48, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_definitiva_1"]
+atlas = ExtResource("xbox")
+region = Rect2(64, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_definitiva_2"]
+atlas = ExtResource("xbox")
+region = Rect2(80, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_definitiva_3"]
+atlas = ExtResource("xbox")
+region = Rect2(96, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_normal_0"]
+atlas = ExtResource("xbox")
+region = Rect2(48, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_normal_1"]
+atlas = ExtResource("xbox")
+region = Rect2(64, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_normal_2"]
+atlas = ExtResource("xbox")
+region = Rect2(80, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="xbox_normal_3"]
+atlas = ExtResource("xbox")
+region = Rect2(96, 32, 16, 16)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("clic_derecho_0")
+}, {
+"duration": 3.0,
+"texture": SubResource("clic_derecho_1")
+}],
+"loop": 1,
+"name": &"clic derecho",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("clic_izquierdo_0")
+}, {
+"duration": 3.0,
+"texture": SubResource("clic_izquierdo_1")
+}],
+"loop": 1,
+"name": &"clic izquierdo",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("ctrl_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("ctrl_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("ctrl_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("ctrl_3")
+}],
+"loop": 1,
+"name": &"ctrl",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("ps_cargado_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_cargado_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_cargado_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_cargado_3")
+}],
+"loop": 1,
+"name": &"ps cargado",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("ps_definitiva_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_definitiva_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_definitiva_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_definitiva_3")
+}],
+"loop": 1,
+"name": &"ps definitiva",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("ps_normal_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_normal_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_normal_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("ps_normal_3")
+}],
+"loop": 1,
+"name": &"ps normal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("switch_cargado_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_cargado_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_cargado_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_cargado_3")
+}],
+"loop": 1,
+"name": &"switch cargado",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("switch_definitiva_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_definitiva_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_definitiva_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_definitiva_3")
+}],
+"loop": 1,
+"name": &"switch definitiva",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("switch_normal_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_normal_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_normal_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("switch_normal_3")
+}],
+"loop": 1,
+"name": &"switch normal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("tecla_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("tecla_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("tecla_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("tecla_3")
+}],
+"loop": 1,
+"name": &"tecla",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("tecla_corta_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("tecla_corta_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("tecla_corta_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("tecla_corta_3")
+}],
+"loop": 1,
+"name": &"tecla corta",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("xbox_cargado_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_cargado_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_cargado_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_cargado_3")
+}],
+"loop": 1,
+"name": &"xbox cargado",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("xbox_definitiva_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_definitiva_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_definitiva_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_definitiva_3")
+}],
+"loop": 1,
+"name": &"xbox definitiva",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("xbox_normal_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_normal_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_normal_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("xbox_normal_3")
+}],
+"loop": 1,
+"name": &"xbox normal",
+"speed": 5.0
+}]

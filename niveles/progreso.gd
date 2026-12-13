@@ -7,7 +7,7 @@ extends Node
 const CARGA := "res://ui/carga.tscn"
 
 ## Estadísticas que se copian de un nivel al siguiente, si el personaje las tiene.
-const PROPIEDADES := ["vida_maxima", "vida", "dano", "velocidad", "energia_actual", "inventario"]
+const PROPIEDADES := ["vida_maxima", "vida", "dano", "velocidad", "energia_actual", "energia_definitiva", "espera_definitiva", "inventario"]
 
 ## Fracción de la vida máxima con la que vuelve un jugador que cayó en el nivel anterior.
 const VIDA_AL_REVIVIR := 0.5

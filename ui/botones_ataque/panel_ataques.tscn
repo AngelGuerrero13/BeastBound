@@ -1,0 +1,158 @@
+[gd_scene format=3 uid="uid://iygtdso4lh2i"]
+
+[ext_resource type="FontFile" uid="uid://bjejslilhfrgo" path="res://assets/art/fuentes/alagard.ttf" id="3_jidfa"]
+[ext_resource type="SpriteFrames" uid="uid://xeb3553stu4b" path="res://ui/botones_ataque/iconos_ataques.tres" id="iconos"]
+[ext_resource type="Script" uid="uid://druqd3jyoy8jy" path="res://ui/botones_ataque/panel_ataques.gd" id="script"]
+[ext_resource type="Theme" uid="uid://yrjkfcaf3t3y" path="res://ui/tema_partidas.tres" id="tema"]
+
+[sub_resource type="StyleBoxFlat" id="Fondo_Opaco"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.45, 0.25, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.97, 0.61, 0.05, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+anti_aliasing = false
+
+[node name="Panel Ataques" type="PanelContainer" unique_id=1582102650]
+editor_description = "Cuadro con los controles de los tres ataques. Los iconos cambian solos entre teclado, Xbox, PlayStation y Switch segun el ultimo control usado. Fondo: Theme Overrides > Styles > Panel. Iconos: iconos_ataques.tres."
+offset_right = 390.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme = ExtResource("tema")
+theme_override_styles/panel = SubResource("Fondo_Opaco")
+script = ExtResource("script")
+
+[node name="Ataques" type="HBoxContainer" parent="." unique_id=1102611887]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Titulo" type="Label" parent="Ataques" unique_id=1814270653]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.7, 0.2, 1)
+theme_override_fonts/font = ExtResource("3_jidfa")
+theme_override_font_sizes/font_size = 16
+text = "Ataques:"
+
+[node name="Normal" type="HBoxContainer" parent="Ataques" unique_id=1356960573]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Texto" type="Label" parent="Ataques/Normal" unique_id=775397394]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_jidfa")
+theme_override_font_sizes/font_size = 16
+text = "Normal:"
+
+[node name="Boton" type="Control" parent="Ataques/Normal" unique_id=724586312]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icono" type="AnimatedSprite2D" parent="Ataques/Normal/Boton" unique_id=1051967729]
+position = Vector2(16, 16)
+sprite_frames = ExtResource("iconos")
+animation = &"clic izquierdo"
+autoplay = "clic izquierdo"
+
+[node name="Texto Tecla" type="Label" parent="Ataques/Normal/Boton" unique_id=1904061752]
+editor_description = "Nombre de la tecla cuando el control no es el predeterminado. Lo escribe el script."
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_jidfa")
+theme_override_font_sizes/font_size = 16
+text = "T"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cargado" type="HBoxContainer" parent="Ataques" unique_id=2139824709]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Texto" type="Label" parent="Ataques/Cargado" unique_id=118278115]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_jidfa")
+theme_override_font_sizes/font_size = 16
+text = "Cargado:"
+
+[node name="Boton" type="Control" parent="Ataques/Cargado" unique_id=816815867]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icono" type="AnimatedSprite2D" parent="Ataques/Cargado/Boton" unique_id=1306000818]
+position = Vector2(16, 16)
+sprite_frames = ExtResource("iconos")
+animation = &"clic derecho"
+autoplay = "clic derecho"
+
+[node name="Texto Tecla" type="Label" parent="Ataques/Cargado/Boton" unique_id=1605010027]
+editor_description = "Nombre de la tecla cuando el control no es el predeterminado. Lo escribe el script."
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_jidfa")
+theme_override_font_sizes/font_size = 16
+text = "T"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Definitiva" type="HBoxContainer" parent="Ataques" unique_id=1487470334]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Texto" type="Label" parent="Ataques/Definitiva" unique_id=1977645675]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_jidfa")
+theme_override_font_sizes/font_size = 16
+text = "Definitiva:"
+
+[node name="Boton" type="Control" parent="Ataques/Definitiva" unique_id=560815808]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icono" type="AnimatedSprite2D" parent="Ataques/Definitiva/Boton" unique_id=731492732]
+position = Vector2(16, 16)
+sprite_frames = ExtResource("iconos")
+animation = &"ctrl"
+autoplay = "ctrl"
+
+[node name="Texto Tecla" type="Label" parent="Ataques/Definitiva/Boton" unique_id=2098814041]
+editor_description = "Nombre de la tecla cuando el control no es el predeterminado. Lo escribe el script."
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_jidfa")
+theme_override_font_sizes/font_size = 16
+text = "T"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -306,6 +306,8 @@ func _on_emboscada_activada(escenas: Array, posicion: Vector2) -> void:
 # ---------------- ZONAS DE COMBATE (bloqueo de cámara) ----------------
 
 func _on_zona_combate_activada(zona: Area2D) -> void:
+	if zona.oleada > total_oleadas:
+		return # zona heredada sin oleada: el nivel ya terminó en una anterior
 	if zona.oleada > 0:
 		if zona.oleada == oleada_actual:
 			iniciar_oleada(zona)

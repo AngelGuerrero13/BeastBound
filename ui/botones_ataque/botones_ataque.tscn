@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://dkeedfnxsoa5h"]
+
+[ext_resource type="FontFile" uid="uid://bjejslilhfrgo" path="res://assets/art/fuentes/alagard.ttf" id="fuente"]
+[ext_resource type="FontFile" uid="uid://negtr5vjjpng" path="res://assets/art/ui/Sprout Lands - UI Pack - Basic pack/fonts/pixelFont-7-8x14-sproutLands.ttf" id="fuente_tecla"]
+[ext_resource type="SpriteFrames" uid="uid://xeb3553stu4b" path="res://ui/botones_ataque/iconos_ataques.tres" id="iconos"]
+[ext_resource type="Script" path="res://ui/botones_ataque/botones_ataque.gd" id="script"]
+
+[node name="Boton Ataque" type="Node2D" unique_id=852444068]
+editor_description = "Indica el control de un ataque: eligelo en Inspector > Ataque. El icono cambia solo entre teclado, Xbox, PlayStation y Switch segun el ultimo control usado. Iconos: iconos_ataques.tres."
+z_index = 20
+script = ExtResource("script")
+
+[node name="Icono" type="AnimatedSprite2D" parent="." unique_id=71922159]
+position = Vector2(27, -5)
+sprite_frames = ExtResource("iconos")
+animation = &"xbox normal"
+autoplay = "clic izquierdo"
+frame_progress = 0.6234407
+
+[node name="Texto Tecla" type="Label" parent="Icono" unique_id=1106218213]
+editor_description = "Nombre de la tecla cuando el control no es el predeterminado. Lo escribe el script."
+visible = false
+offset_left = -12.0
+offset_top = -8.0
+offset_right = 36.0
+offset_bottom = 16.0
+scale = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.05, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("fuente_tecla")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Texto" type="Label" parent="." unique_id=1606654989]
+offset_left = -35.0
+offset_top = -9.0
+offset_right = 105.0
+offset_bottom = 11.0
+scale = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(1, 0.93, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.05, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("fuente")
+theme_override_font_sizes/font_size = 16
+text = "Normal:"
+horizontal_alignment = 1
+vertical_alignment = 1
