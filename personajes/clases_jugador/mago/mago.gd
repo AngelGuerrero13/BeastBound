@@ -126,7 +126,11 @@ func _animar_ataque(objetivo: Node2D, es_cargada: bool) -> void:
 	_cargada_pendiente = es_cargada
 	# speed_scale (0.654) es para la idle: el ataque se compensa para durar lo que marca su línea de tiempo (1 s).
 	var anim := "atacar_cargado" if es_cargada else "atacar"
-	animaciones.play(anim, -1, 1.0 / animaciones.speed_scale)
+	var rapidez := 1.0 / animaciones.speed_scale
+	if not es_cargada:
+		# Con Velocidad Ataque alta, la animación se acelera para caber entre dos ataques.
+		rapidez *= maxf(1.0, animaciones.get_animation(anim).length / recarga_ataque_normal())
+	animaciones.play(anim, -1, rapidez)
 	animaciones.seek(0.0, true)
 
 ## Llamada desde la pista de método de "atacar" y "atacar_cargado".
@@ -162,4 +166,4 @@ func disparar_bola(objetivo: Node2D, es_cargada: bool) -> void:
 	
 	nueva_bola.global_position = global_position + Vector2(abs(punto_disparo.position.x) * dir.x, punto_disparo.position.y)
 	
-	nueva_bola.configurar_bola(objetivo, es_cargada, dir)
+	nueva_bola.configurar_bola(objetivo, es_cargada, dir, dano)

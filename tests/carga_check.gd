@@ -12,12 +12,12 @@ func _comprobar() -> void:
 	var pantalla = load(CARGA).instantiate()
 	var fondo: TextureRect = pantalla.get_node("Fondo")
 	assert(fondo.texture != null, "El fondo debe existir en la escena antes de ejecutar el juego.")
-	var tamano := fondo.texture.get_size()
+	var tamano := fondo.texture.get_size() / Vector2(8, 5)
 	assert(absf(tamano.x / tamano.y - 16.0 / 9.0) < 0.005, "El encuadre debe tener proporción 16:9 para evitar deformar el fondo.")
-	var atlas := fondo.texture as AtlasTexture
-	assert(atlas != null)
-	assert(atlas.atlas.resource_path == "res://assets/art/fondos/carga/fondo_carga_aprobado.png")
-	var panel: PanelContainer = pantalla.get_node("Panel Carga")
+	assert(fondo.texture.resource_path == "res://assets/art/fondos/carga/cabana_animada.png")
+	var animacion := fondo.material as ShaderMaterial
+	assert(animacion != null and animacion.shader != null, "El fondo debe tener un material que reproduzca el bucle.")
+	var panel: Panel = pantalla.get_node("Panel Carga")
 	assert(panel.anchor_left == 1.0 and panel.anchor_top == 1.0 and panel.anchor_right == 1.0 and panel.anchor_bottom == 1.0, "El porcentaje debe estar anclado abajo a la derecha.")
 	assert(panel.offset_right < 0 and panel.offset_bottom < 0)
 	var porcentaje: Label = pantalla.get_node("Panel Carga/Estado/Porcentaje")

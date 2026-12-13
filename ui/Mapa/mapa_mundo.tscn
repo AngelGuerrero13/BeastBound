@@ -8,6 +8,15 @@
 [ext_resource type="Texture2D" uid="uid://d4i7662nva6tp" path="res://assets/art/ui/mapa/botonNivel.png" id="6_boton"]
 [ext_resource type="Texture2D" uid="uid://dn3f40umdpg3c" path="res://assets/art/ui/mapa/botonNivel2.png" id="7_boton"]
 
+[ext_resource type="Shader" path="res://ui/Mapa/ambiente_mapa.gdshader" id="8_ambiente"]
+
+[ext_resource type="Texture2D" path="res://ui/Mapa/flujo_mapa.png" id="9_flujo"]
+
+[sub_resource type="ShaderMaterial" id="Material_Ambiente"]
+resource_name = "Ambiente del mapa"
+shader = ExtResource("8_ambiente")
+shader_parameter/flujo_mapa = ExtResource("9_flujo")
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_Marcador"]
 animations = [{
 "frames": [{
@@ -75,6 +84,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Fondo Mapa" type="TextureRect" parent="Encuadre/Tablero"]
+material = SubResource("Material_Ambiente")
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 15

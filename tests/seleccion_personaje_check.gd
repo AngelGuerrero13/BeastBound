@@ -28,6 +28,13 @@ func _comprobar() -> void:
 	assert(current_scene != null and current_scene.scene_file_path == CARGA, "La selección debe abrir primero la pantalla de carga.")
 	var carga = current_scene
 	assert(carga.progreso == 0 and carga.porcentaje.text == "0 %", "La pantalla debe empezar mostrando 0 %.")
+	# Esperar que el contenedor distribuya sus etiquetas antes de medirlas.
+	await process_frame
+	var panel_carga: Control = carga.get_node("Panel Carga")
+	var rectangulo_carga := panel_carga.get_global_rect()
+	var titulo_carga: Label = panel_carga.get_node("Estado/Linea Carga/Cargando")
+	var posicion_titulo := titulo_carga.global_position
+	var borde_derecho_porcentaje: Vector2 = carga.porcentaje.get_global_rect().end
 	var porcentaje_anterior := -1
 	var vio_cien := false
 	var vio_intermedio := false
@@ -40,12 +47,17 @@ func _comprobar() -> void:
 	root.get_node("Ajustes")._unhandled_input(cancelar)
 	assert(not paused, "Escape no debe pausar la pantalla de carga.")
 	while current_scene == carga and Time.get_ticks_msec() < limite:
+		assert(panel_carga.get_global_rect() == rectangulo_carga, "El recuadro debe mantener su tamaño y posición durante toda la carga.")
+		assert(titulo_carga.text == "Cargando" and titulo_carga.global_position == posicion_titulo)
+		assert(carga.puntos.get_global_rect().position.x >= titulo_carga.get_global_rect().end.x + 3.0, "Los puntos deben ir después de Cargando.")
+		assert(rectangulo_carga.encloses(carga.puntos.get_global_rect()), "Los puntos deben quedar dentro del recuadro.")
+		assert(carga.porcentaje.get_global_rect().end == borde_derecho_porcentaje, "El porcentaje debe mantener su anclaje.")
 		assert(carga.progreso >= porcentaje_anterior and carga.progreso <= 100, "El porcentaje debe avanzar sin retroceder ni pasar de 100.")
 		porcentaje_anterior = carga.progreso
 		if carga.progreso > 0 and carga.progreso < 99:
 			vio_intermedio = true
 			valores_intermedios[carga.progreso] = true
-			textos_carga[carga.texto_estado.text] = true
+			textos_carga[carga.puntos.visible_characters] = true
 		if carga.progreso == 100:
 			vio_cien = true
 			assert(carga.porcentaje.is_visible_in_tree() and carga.porcentaje.text == "100 %")

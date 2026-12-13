@@ -17,8 +17,8 @@ func _ready() -> void:
 
 	monitoring = true
 	collision_layer = 0
-	collision_mask = 2
-	monitoring = true
+	# Capa 1 (Mundo): se rompe contra las paredes. Capa 2 (Personaje): daña.
+	collision_mask = 1 | 2
 	animacion.play("vuelo espinas")
 	animacion.rotation = direccion.angle() + PI
 
@@ -28,8 +28,9 @@ func _ready() -> void:
 	if not area_entered.is_connected(_cuando_entra_area):
 		area_entered.connect(_cuando_entra_area)
 
-	await get_tree().create_timer(tiempo_vida).timeout
-	queue_free()
+	# Conectar en vez de usar await: si la espina impacta antes, se libera
+	# y la conexión desaparece con ella, sin errores.
+	get_tree().create_timer(tiempo_vida).timeout.connect(queue_free)
 
 
 func _physics_process(delta: float) -> void:
@@ -42,15 +43,16 @@ func _physics_process(delta: float) -> void:
 
 func _cuando_colisiona(cuerpo: Node2D) -> void:
 
-	print("CUERPO DETECTADO: ", cuerpo.get_path())
+	# Las paredes del nivel son StaticBody2D en la capa Mundo.
+	if cuerpo is StaticBody2D or cuerpo is TileMapLayer:
+		impacto = true
+		queue_free()
+		return
 
 	aplicar_dano(cuerpo)
 
 
 func _cuando_entra_area(area: Area2D) -> void:
-
-	print("AREA DETECTADA: ", area.get_path())
-	print("PADRE DEL AREA: ", area.get_parent().name)
 
 	aplicar_dano(area)
 

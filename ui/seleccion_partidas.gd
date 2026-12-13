@@ -35,16 +35,16 @@ func _actualizar_cartel(espacio: int) -> void:
 	var boton: Button = cartel.get_node("Boton Partida")
 	var nombre: Label = cartel.get_node("Nombre Equipo")
 	var detalle: Label = cartel.get_node("Detalle Partida")
-	var barra: ProgressBar = cartel.get_node("Barra Avance")
 	var campo: LineEdit = cartel.get_node("Nombre Nuevo")
 	var ocupado := Partidas.existe(espacio)
 	var datos := Partidas.leer(espacio)
 	campo.visible = not ocupado
+	nombre.visible = ocupado
 	detalle.visible = ocupado
-	barra.visible = ocupado and not datos.is_empty()
 	cartel.get_node("Boton Eliminar").visible = ocupado
 	boton.disabled = ocupado and datos.is_empty()
 	boton.text = "JUGAR" if ocupado else "CREAR"
+	boton.theme_type_variation = &"Jugar" if ocupado else &"Crear"
 	boton.tooltip_text = ""
 	if not ocupado:
 		nombre.text = "NUEVA PARTIDA"
@@ -56,8 +56,6 @@ func _actualizar_cartel(espacio: int) -> void:
 	else:
 		nombre.text = datos.nombre.to_upper()
 		detalle.text = "NIVEL %d · AVANCE: %d%%" % [datos.nivel, datos.avance]
-		barra.value = datos.avance
-		boton.tooltip_text = "Último guardado: " + datos.fecha
 
 
 func _nombre_enviado(_texto: String, espacio: int) -> void:

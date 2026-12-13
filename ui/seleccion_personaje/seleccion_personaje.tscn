@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c823qw7gicyog" path="res://ui/panel_jugador/panel_jugador.tscn" id="1_c7l22"]
 [ext_resource type="Script" uid="uid://c3mpoiabh0gch" path="res://ui/seleccion_personaje/seleccion_personaje.gd" id="1_cjtcq"]
-[ext_resource type="Texture2D" uid="uid://dq4pdegwderrq" path="res://assets/art/ui/panel_jugador/fondo seleccion de personajes.jpg" id="2_vwpi7"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/panel_jugador/fondo_reino_seleccion.png" id="2_vwpi7"]
 [ext_resource type="FontFile" uid="uid://bjejslilhfrgo" path="res://assets/art/fuentes/alagard.ttf" id="3_dvq7m"]
 [ext_resource type="Texture2D" uid="uid://drkv6x6jm4hyy" path="res://assets/art/ui/Botones⁄teclas/gdb-playstation-2.png" id="5_n757y"]
 [ext_resource type="Texture2D" uid="uid://ds2oa20ygnq64" path="res://assets/art/ui/Botones⁄teclas/gdb-switch-2.png" id="6_2mp1t"]
@@ -288,13 +288,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_cjtcq")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=852505224]
+[node name="Fondo Reino" type="TextureRect" parent="." unique_id=852505224]
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 358.0
 texture = ExtResource("2_vwpi7")
+expand_mode = 1
 
 [node name="Sombra Pantalla" type="ColorRect" parent="." unique_id=2064760178]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
