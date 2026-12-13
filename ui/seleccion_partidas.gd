@@ -84,6 +84,8 @@ func _seleccionar(espacio: int) -> void:
 		resultado = Partidas.abrir(espacio)
 		if resultado == OK:
 			resultado = Ajustes.cambiar_escena("res://ui/seleccion_personaje/seleccion_personaje.tscn")
+			if resultado == OK:
+				Progreso.reiniciar()
 	if resultado != OK:
 		cargando_partida = false
 		mensaje_carga.hide()

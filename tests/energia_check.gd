@@ -126,8 +126,9 @@ func _probar(jugador: Node2D, muneco: Node2D) -> void:
 			await _espera(jugador.duracion_escudo)
 			_exigir(not jugador.escudo_activo, "El escudo termina.")
 		"tirador":
-			_exigir(jugador.energia_definitiva == 100.0 and jugador.espera_definitiva == 0.0, "El tirador aún no tiene definitiva: no la gasta.")
-			jugador.gastar_definitiva()
+			_exigir(jugador.energia_definitiva == 100.0, "El tirador no gasta la energía hasta soltar la flecha.")
+			await _espera(1.4)
+			_exigir(muneco.vida < muneco.vida_maxima and muneco.has_node("Veneno Tirador"), "La flecha definitiva daña y envenena.")
 	herido.vida = herido.vida_maxima
 
 	# Recarga: se llena el anillo gris y solo carga el ataque cargado.

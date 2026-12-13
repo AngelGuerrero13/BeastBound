@@ -1,6 +1,8 @@
 extends Control
 
 const SELECCION_PARTIDAS := "res://ui/seleccion_partidas.tscn"
+const SELECCION_PERSONAJES := "res://ui/seleccion_personaje/seleccion_personaje.tscn"
+const MAPA := "res://ui/Mapa/mapa_mundo.tscn"
 
 @export var modo_pausa := false
 @export_range(1.0, 30.0, 0.5) var duracion_introduccion := 7.0
@@ -33,7 +35,17 @@ func _ready() -> void:
 	_boton_menu("GuardarPartida").visible = modo_pausa
 	var reiniciar := botones.get_node("Boton Reiniciar Nivel") as BaseButton
 	reiniciar.pressed.connect(_reiniciar_nivel)
-	reiniciar.visible = modo_pausa and Progreso.puede_reiniciar_nivel()
+	var en_nivel := modo_pausa and Progreso.puede_reiniciar_nivel()
+	reiniciar.visible = en_nivel
+	var personajes := _boton_menu("Personajes")
+	var mapa := _boton_menu("Mapa")
+	personajes.get_parent().visible = en_nivel
+	mapa.get_parent().visible = en_nivel
+	personajes.pressed.connect(_salir_al_selector.bind(SELECCION_PERSONAJES))
+	mapa.pressed.connect(_salir_al_selector.bind(MAPA))
+	if en_nivel:
+		_boton_menu("Salir").focus_neighbor_right = _boton_menu("Salir").get_path_to(personajes)
+		_boton_menu("Ajustes").focus_neighbor_left = _boton_menu("Ajustes").get_path_to(mapa)
 	if modo_pausa:
 		$Fondo.hide()
 		$"Sombra Pantalla".show()
@@ -137,6 +149,12 @@ func _jugar() -> void:
 		Ajustes.reanudar()
 	else:
 		_cambiar_escena(SELECCION_PARTIDAS)
+
+
+func _salir_al_selector(ruta: String) -> void:
+	# Las estadísticas de la sesión viajan con el equipo al próximo nivel.
+	Progreso.guardar_jugadores()
+	_cambiar_escena(ruta)
 
 
 func _reiniciar_nivel() -> void:

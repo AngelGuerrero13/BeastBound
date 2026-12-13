@@ -11,6 +11,7 @@
 [ext_resource type="Theme" uid="uid://yrjkfcaf3t3y" path="res://ui/tema_partidas.tres" id="tema_carteles"]
 [ext_resource type="PackedScene" path="res://ui/ajustes_pausa.tscn" id="ajustes_menu"]
 [ext_resource type="PackedScene" path="res://ui/ajustes_menu.tscn" id="libro_ajustes"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/accesos_pausa.png" id="iconos_pausa"]
 
 [sub_resource type="AtlasTexture" id="JugarNormal"]
 atlas = ExtResource("6_botones")
@@ -50,6 +51,26 @@ filter_clip = true
 [sub_resource type="AtlasTexture" id="SalirPresionado"]
 atlas = ExtResource("6_botones")
 region = Rect2(864, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AccesoNormal"]
+atlas = ExtResource("6_botones")
+region = Rect2(704, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AccesoPresionado"]
+atlas = ExtResource("6_botones")
+region = Rect2(736, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="IconoPersonajes"]
+atlas = ExtResource("iconos_pausa")
+region = Rect2(0, 0, 16, 16)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="IconoMapa"]
+atlas = ExtResource("iconos_pausa")
+region = Rect2(16, 0, 16, 16)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Cartel_Guardar"]
@@ -283,6 +304,92 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 14
 text = "SALIR"
+horizontal_alignment = 1
+
+[node name="Grupo Personajes" type="VBoxContainer" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Boton Personajes" type="TextureButton" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu/Grupo Personajes"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_left = NodePath("../../Grupo Salir/Boton Salir")
+focus_neighbor_top = NodePath("../../../Boton Jugar")
+focus_neighbor_right = NodePath("../../Grupo Mapa/Boton Mapa")
+focus_neighbor_bottom = NodePath("../../../Boton Guardar Partida")
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AccesoNormal")
+texture_pressed = SubResource("AccesoPresionado")
+texture_hover = SubResource("AccesoNormal")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("4")
+
+[node name="Icono Personajes" type="TextureRect" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu/Grupo Personajes/Boton Personajes"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 48.0
+offset_bottom = 46.0
+mouse_filter = 2
+texture = SubResource("IconoPersonajes")
+expand_mode = 1
+
+[node name="Etiqueta Boton" type="Label" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu/Grupo Personajes"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.2, 0.13, 0.08, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 14
+text = "PERSONAJES"
+horizontal_alignment = 1
+
+[node name="Grupo Mapa" type="VBoxContainer" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Boton Mapa" type="TextureButton" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu/Grupo Mapa"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_neighbor_left = NodePath("../../Grupo Personajes/Boton Personajes")
+focus_neighbor_top = NodePath("../../../Boton Jugar")
+focus_neighbor_right = NodePath("../../Grupo Ajustes/Boton Ajustes")
+focus_neighbor_bottom = NodePath("../../../Boton Guardar Partida")
+mouse_default_cursor_shape = 2
+texture_normal = SubResource("AccesoNormal")
+texture_pressed = SubResource("AccesoPresionado")
+texture_hover = SubResource("AccesoNormal")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("4")
+
+[node name="Icono Mapa" type="TextureRect" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu/Grupo Mapa/Boton Mapa"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 48.0
+offset_bottom = 46.0
+mouse_filter = 2
+texture = SubResource("IconoMapa")
+expand_mode = 1
+
+[node name="Etiqueta Boton" type="Label" parent="Centro Menu/Margen Interior/Botones Menu/Accesos Menu/Grupo Mapa"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_colors/font_shadow_color = Color(0.2, 0.13, 0.08, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 14
+text = "MAPA"
 horizontal_alignment = 1
 
 [node name="Boton Guardar Partida" type="Button" parent="Centro Menu/Margen Interior/Botones Menu" unique_id=338700399]

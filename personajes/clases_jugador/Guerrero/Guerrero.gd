@@ -7,10 +7,13 @@ extends "res://personajes/personajeBase/personaje_base.gd"
 
 @onready var zona_golpe: Area2D = $ZonaGolpe
 @onready var zona_definitiva: Area2D = $ZonaDefinitiva
+@onready var _nutria: AnimatedSprite2D = $"Imagen Personaje/Nutria"
+@onready var _pasos: AudioStreamPlayer2D = $"Pasos Nutria"
 
 func _ready() -> void:
 	super()
-	_preparar_nutria()
+	_nutria.frame_changed.connect(_sonar_paso)
+	_actualizar_nutria()
 
 func _physics_process(delta: float) -> void:
 	super(delta)
@@ -26,6 +29,7 @@ func _process(delta: float) -> void:
 # Ataque normal: da energía al acertar
 func ejecutar_ataque_normal(_objetivo) -> void:
 	_accion_visual(&"golpe")
+	$"Golpe Nutria".play()
 	await get_tree().create_timer(minf(tiempo_anticipacion_golpe, recarga_ataque_normal() * 0.8)).timeout
 	if vida <= 0:
 		return
@@ -34,11 +38,13 @@ func ejecutar_ataque_normal(_objetivo) -> void:
 
 func ejecutar_ataque_cargado(_objetivo) -> void:
 	_accion_visual(&"cargado")
+	$"Cargado Nutria".play()
 	golpear_zona(zona_golpe, int(dano * multiplicador_dano_cargado))
 
 # Definitiva: daño en área alrededor del guerrero
 func ejecutar_habilidad_definitiva() -> void:
 	_accion_visual(&"definitiva")
+	$"Definitiva Nutria".play()
 	golpear_zona(zona_definitiva, int(dano * multiplicador_dano_definitiva))
 
 func golpear_zona(zona: Area2D, danio: int) -> int:
@@ -54,21 +60,23 @@ func golpear_zona(zona: Area2D, danio: int) -> int:
 			
 	return golpeados
 
-const ANIM_NUTRIA: SpriteFrames = preload("res://personajes/clases_jugador/Guerrero/Nutria8.tres")
-const PASOS := [&"paso_E", &"paso_SE", &"paso_S", &"paso_SO", &"paso_O", &"paso_NO", &"paso_N", &"paso_NE"]
-var _nutria := AnimatedSprite2D.new()
+func saltar() -> void:
+	if not en_suelo:
+		return
+	super()
+	reproducir_voz_de_salto($"Salto Nutria")
 
-func _preparar_nutria() -> void:
-	_nutria.name = "Nutria"
-	_nutria.sprite_frames = ANIM_NUTRIA
-	_nutria.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.texture = null
-	sprite.add_child(_nutria)
-	_nutria.play(&"reposo")
-	_actualizar_nutria()
+
+func _sonar_paso() -> void:
+	if not en_suelo or _nutria.animation != &"caminar":
+		return
+	if _nutria.frame == 0 or _nutria.frame == 6:
+		_pasos.play()
+
 
 func _accion_visual(accion: StringName) -> void:
 	_nutria.stop()
+	_nutria.speed_scale = 1.0
 	_nutria.flip_h = sprite.flip_h
 	_nutria.play(accion)
 
@@ -81,28 +89,38 @@ func _actualizar_nutria() -> void:
 		_nutria.animation = &"salto"
 		_nutria.pause()
 		var progreso := clampf((1.0 - velocidad_vertical / fuerza_salto) * 0.5, 0.0, 1.0)
-		var total := ANIM_NUTRIA.get_frame_count(&"salto")
+		var total := _nutria.sprite_frames.get_frame_count(&"salto")
 		_nutria.frame = mini(int(progreso * total), total - 1)
-	elif velocity.is_zero_approx():
+		return
+
+	var movimiento := get_real_velocity()
+	if movimiento.length_squared() < 4.0:
+		_nutria.speed_scale = 1.0
 		_nutria.play(&"reposo")
-	else:
-		# Los ocho ciclos ya están orientados. El sprite base conserva el frente del golpe.
-		_nutria.flip_h = false
-		_nutria.play(PASOS[posmod(roundi(velocity.angle() / (PI / 4.0)), 8)])
+		return
+
+	# La marcha lateral conserva la última orientación al moverse solo en vertical.
+	_nutria.play(&"caminar")
+	_nutria.speed_scale = clampf(movimiento.length() / maxf(velocidad, 1.0), 0.72, 1.2)
 
 func recibir_dano(cantidad: int) -> void:
+	var vida_anterior := vida
 	super(cantidad)
-	if vida > 0 and cantidad > 0:
+	if vida > 0 and vida < vida_anterior:
 		_accion_visual(&"dano")
+		$"Dano Nutria".play()
 
 func morir() -> void:
 	# Animar la caída sin retrasar la señal de muerte ni la eliminación del personaje.
 	var caida := AnimatedSprite2D.new()
-	caida.sprite_frames = ANIM_NUTRIA
+	caida.sprite_frames = _nutria.sprite_frames
 	caida.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	caida.flip_h = sprite.flip_h
 	get_parent().add_child(caida)
 	caida.global_transform = sprite.global_transform
+	var voz: AudioStreamPlayer2D = $"Caida Nutria"
+	voz.reparent(caida)
+	voz.play()
 	caida.animation_finished.connect(caida.queue_free)
 	caida.play(&"caida")
 	super()

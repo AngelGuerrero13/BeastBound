@@ -85,7 +85,7 @@ func _comprobar() -> void:
 	await process_frame
 	_exigir(is_equal_approx(por_clase.mago.anillo_definitiva.value, 0.3) and is_equal_approx(por_clase.mago.barra_cargado.value, 0.6), "Energía del mago.")
 	_exigir(absf(por_clase.tanque.anillo_definitiva.value - 0.4) < 0.1, "El anillo se vacía durante el escudo.")
-	_exigir(absf(por_clase.tirador.barra_cargado.value - 0.8) < 0.05, "La barra se vacía al mantener el cargado.")
+	_exigir(absf(por_clase.tirador.barra_cargado.value - (1.0 - 0.6 / tirador.tiempo_requerido)) < 0.08, "La barra se vacía al mantener el cargado.")
 	var corazones: HFlowContainer = por_clase.tirador.corazones_ui
 	_exigir(corazones.get_child(1).texture == por_clase.tirador.textura_corazon_mitad, "Medio corazón.")
 	_exigir(corazones.get_child(2).texture == por_clase.tirador.textura_corazon_vacio, "Corazón vacío.")

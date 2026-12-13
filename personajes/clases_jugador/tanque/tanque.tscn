@@ -7,6 +7,17 @@
 [ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_tanque.tres" id="hud_anillo"]
 [ext_resource type="Texture2D" uid="uid://ddopshrdhm58v" path="res://icon.svg" id="4_nkr18"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_salto.wav" id="salto"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_salto_2.wav" id="salto_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_golpe.wav" id="golpe"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_golpe_2.wav" id="golpe_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_embestida.wav" id="embestida"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_embestida_2.wav" id="embestida_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_escudo.wav" id="escudo"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_escudo_2.wav" id="escudo_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_dano.wav" id="dano"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_dano_2.wav" id="dano_2"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jdbdj"]
 radius = 5.0
 height = 20.0
@@ -24,6 +35,56 @@ resource_name = "frame"
 _data = {
 &"frame": SubResource("Animation_toitm")
 }
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_salto"]
+resource_local_to_scene = true
+playback_mode = 0
+random_pitch_semitones = 0.32
+streams_count = 2
+stream_0/stream = ExtResource("salto")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("salto_2")
+stream_1/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_golpe"]
+resource_local_to_scene = true
+playback_mode = 0
+random_pitch_semitones = 0.32
+streams_count = 2
+stream_0/stream = ExtResource("golpe")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("golpe_2")
+stream_1/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_embestida"]
+resource_local_to_scene = true
+playback_mode = 0
+random_pitch_semitones = 0.32
+streams_count = 2
+stream_0/stream = ExtResource("embestida")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("embestida_2")
+stream_1/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_escudo"]
+resource_local_to_scene = true
+playback_mode = 0
+random_pitch_semitones = 0.32
+streams_count = 2
+stream_0/stream = ExtResource("escudo")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("escudo_2")
+stream_1/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_dano"]
+resource_local_to_scene = true
+playback_mode = 0
+random_pitch_semitones = 0.32
+streams_count = 2
+stream_0/stream = ExtResource("dano")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("dano_2")
+stream_1/weight = 1.0
 
 [node name="Tanque" unique_id=1382673604 groups=["Jugador"] instance=ExtResource("1_ltgak")]
 collision_layer = 2
@@ -97,3 +158,40 @@ offset_bottom = -9.0
 
 [node name="Barra Vida Enemigo" parent="." index="7" unique_id=26031977]
 visible = false
+
+[node name="Sonidos" type="Node2D" parent="." index="8"]
+
+[node name="Salto" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = SubResource("Variantes_salto")
+volume_db = -14.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Golpe" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = SubResource("Variantes_golpe")
+volume_db = -10.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Embestida" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = SubResource("Variantes_embestida")
+volume_db = -9.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Escudo" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = SubResource("Variantes_escudo")
+volume_db = -11.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Dano" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = SubResource("Variantes_dano")
+volume_db = -9.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"

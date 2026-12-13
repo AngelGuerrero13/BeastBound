@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://personajes/clases_jugador/tanque/Mapache.tres" id="mapache"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_muerte.wav" id="muerte"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_muerte_2.wav" id="muerte_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_caida.wav" id="caida"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_caida_2.wav" id="caida_2"]
+
+[sub_resource type="Animation" id="Animacion_caida"]
+resource_name = "morir"
+length = 0.92
+tracks/0/type = "value"
+tracks/0/path = NodePath("Figura:position")
+tracks/0/interp = 1
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.05, 0.11, 0.185, 0.26, 0.335, 0.405, 0.465, 0.525, 0.615), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(0, 0), Vector2(1, -0.3), Vector2(3, -1.9), Vector2(5, -2.4), Vector2(7.5, -1.2), Vector2(10, 0.5), Vector2(11.5, 2.6), Vector2(12, 6.5), Vector2(12.6, 5.2), Vector2(12.5, 5.4)]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Figura:rotation_degrees")
+tracks/1/interp = 1
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.05, 0.11, 0.185, 0.26, 0.335, 0.405, 0.465, 0.525, 0.615), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [0, 2, 7, 16, 28, 43, 60, 91, 85, 88]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Figura:scale")
+tracks/2/interp = 1
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.05, 0.11, 0.185, 0.26, 0.335, 0.405, 0.465, 0.525, 0.615), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1, 0.99), Vector2(0.995, 0.985), Vector2(0.995, 1), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1), Vector2(1.035, 0.95), Vector2(1.01, 0.99), Vector2(1, 1)]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Figura:frame")
+tracks/3/interp = 0
+tracks/3/keys = {"times": PackedFloat32Array(0, 0.05, 0.11, 0.185, 0.26, 0.335, 0.405, 0.465, 0.525, 0.615), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "update": 1, "values": [0, 1, 2, 3, 4, 5, 6, 7, 7, 7]}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Figura:modulate")
+tracks/4/interp = 1
+tracks/4/keys = {"times": PackedFloat32Array(0, 0.69, 0.92), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]}
+tracks/5/type = "method"
+tracks/5/path = NodePath("Ultima Voz")
+tracks/5/keys = {"times": PackedFloat32Array(0.02), "transitions": PackedFloat32Array(1), "values": [{"args": [0.0], "method": &"play"}]}
+tracks/6/type = "method"
+tracks/6/path = NodePath("Impacto Suelo")
+tracks/6/keys = {"times": PackedFloat32Array(0.465), "transitions": PackedFloat32Array(1), "values": [{"args": [0.0], "method": &"play"}]}
+
+[sub_resource type="AnimationLibrary" id="Biblioteca_caida"]
+_data = {&"morir": SubResource("Animacion_caida")}
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_muerte"]
+playback_mode = 0
+random_pitch_semitones = 0.32
+streams_count = 2
+stream_0/stream = ExtResource("muerte")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("muerte_2")
+stream_1/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Variantes_caida"]
+playback_mode = 0
+random_pitch_semitones = 0.32
+streams_count = 2
+stream_0/stream = ExtResource("caida")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("caida_2")
+stream_1/weight = 1.0
+
+[node name="Caida Mapache" type="Node2D"]
+process_mode = 3
+texture_filter = 1
+
+[node name="Figura" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("mapache")
+animation = &"dano"
+
+[node name="Animacion Caida" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("Biblioteca_caida")
+
+[node name="Ultima Voz" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("Variantes_muerte")
+volume_db = -9.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Impacto Suelo" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("Variantes_caida")
+volume_db = -8.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
