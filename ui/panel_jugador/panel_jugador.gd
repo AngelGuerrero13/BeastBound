@@ -11,12 +11,18 @@ var indice_personaje_actual = 0
 var prefijo_input = ""
 var device_id = -1
 
-var lista_personajes = [
-	["Mapache","Tanque",preload("res://assets/art/personajes/Mapache/Mapacheee.png")],
-	["Sapo","Mago",preload("res://assets/art/personajes/mago/ranafoto.png")],
-	["Nutria","Guerrero",preload("res://assets/art/personajes/guerrero/Nutria.png")],
-	["Ratón","Tirador",preload("res://assets/art/personajes/tirador/raton.png")]
+const PERSONAJES := [
+	"Mapache\nTanque",
+	"Sapo\nMago",
+	"Nutria\nGuerrero",
+	"Ratón\nTirador",
 ]
+@export var portadas: Array[Texture2D]
+
+const TIEMPO_GIRO := 0.24
+var posicion_ruleta := 0.0
+var destino_ruleta := 0
+var giro: Tween
 
 # Contenedor del botón
 @onready var contenedor_unirse = $ContenedorUnirse
@@ -27,9 +33,12 @@ var lista_personajes = [
 
 # Elementos del personaje
 @onready var vista_personaje = $VistaPersonaje
-@onready var imagen_pj = $VistaPersonaje/Imagen
+@onready var ruleta: Control = $VistaPersonaje/Ruleta
+@onready var imagen_pj: TextureRect = $VistaPersonaje/Ruleta/Portada
+@onready var portada_siguiente: TextureRect = $"VistaPersonaje/Ruleta/Portada siguiente"
 @onready var nombre_pj = $VistaPersonaje/MarcoNombre/Nombre
-@onready var mensaje_listo = $VistaPersonaje/MensajeListo
+@onready var mensaje_listo: Label = $ContenedorListo/MensajeListo
+@onready var icono_listo: Control = $ContenedorListo/IconoBoton
 @onready var flecha_arriba = $VistaPersonaje/FlechaArriba
 @onready var flecha_abajo = $VistaPersonaje/FlechaAbajo
 
@@ -66,16 +75,10 @@ func _input(event):
 	match estado_actual:
 		Estado.SELECCIONANDO:
 			if event.is_action_pressed(prefijo_input + "_arriba"):
-				indice_personaje_actual -= 1
-				if indice_personaje_actual < 0:
-					indice_personaje_actual = lista_personajes.size() - 1
-				actualizar_ui()
+				_girar_ruleta(-1)
 				
 			elif event.is_action_pressed(prefijo_input + "_abajo"):
-				indice_personaje_actual += 1
-				if indice_personaje_actual >= lista_personajes.size():
-					indice_personaje_actual = 0
-				actualizar_ui()
+				_girar_ruleta(1)
 				
 			elif event.is_action_pressed(prefijo_input + "_unirse"):
 				estado_actual = Estado.LISTO
@@ -95,7 +98,39 @@ func _input(event):
 				actualizar_ui()
 
 # --- FUNCIONES DE INTERFAZ Y MANDOS ---
+func _girar_ruleta(direccion: int) -> void:
+	destino_ruleta += direccion
+	indice_personaje_actual = posmod(destino_ruleta, PERSONAJES.size())
+	nombre_pj.text = PERSONAJES[indice_personaje_actual]
+	if giro:
+		giro.kill()
+	giro = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	giro.tween_method(_dibujar_ruleta, posicion_ruleta, float(destino_ruleta), TIEMPO_GIRO)
+
+
+func _dibujar_ruleta(posicion: float) -> void:
+	posicion_ruleta = posicion
+	var anterior := floori(posicion)
+	var alto := ruleta.size.y
+	imagen_pj.position.y = -(posicion - anterior) * alto
+	portada_siguiente.position.y = imagen_pj.position.y + alto
+	_asignar_portada(imagen_pj, posmod(anterior, PERSONAJES.size()))
+	_asignar_portada(portada_siguiente, posmod(anterior + 1, PERSONAJES.size()))
+
+
+func _asignar_portada(nodo: TextureRect, indice: int) -> void:
+	var portada := portadas[indice]
+	if nodo.texture != portada:
+		nodo.texture = portada
+	nodo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if portada.get_width() < 116 else CanvasItem.TEXTURE_FILTER_LINEAR
+
+
 func actualizar_ui():
+	if giro:
+		giro.kill()
+		giro = null
+	destino_ruleta = indice_personaje_actual
+	_dibujar_ruleta(float(destino_ruleta))
 	contenedor_unirse.hide()
 	vista_personaje.hide()
 	contenedor_listo.hide()
@@ -105,20 +140,15 @@ func actualizar_ui():
 		
 	elif estado_actual == Estado.SELECCIONANDO or estado_actual == Estado.LISTO:
 		vista_personaje.show()
-		var datos_pj = lista_personajes[indice_personaje_actual]
-		
-		nombre_pj.text = datos_pj[0] + "\n" + datos_pj[1]
-		if datos_pj[2] != null:
-			imagen_pj.texture = datos_pj[2]
-			
-		if estado_actual == Estado.SELECCIONANDO:
-			contenedor_listo.show()
-			flecha_arriba.show()
-			flecha_abajo.show()
-			
-		elif estado_actual == Estado.LISTO:
-			flecha_arriba.hide()
-			flecha_abajo.hide()
+		nombre_pj.text = PERSONAJES[indice_personaje_actual]
+
+		var eligiendo: bool = estado_actual == Estado.SELECCIONANDO
+		contenedor_listo.show()
+		mensaje_listo.text = "Confirmar" if eligiendo else "Listo"
+		icono_listo.visible = eligiendo
+		flecha_arriba.visible = eligiendo
+		flecha_abajo.visible = eligiendo
+
 
 func _actualizar_icono(id_dispositivo: int):
 	var nombre_mando = Input.get_joy_name(id_dispositivo).to_lower()
