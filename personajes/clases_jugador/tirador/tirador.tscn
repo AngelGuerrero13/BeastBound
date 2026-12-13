@@ -4,109 +4,303 @@
 [ext_resource type="Script" uid="uid://3yrkmnh1isiw" path="res://personajes/clases_jugador/tirador/tirador.gd" id="2_5qkhx"]
 [ext_resource type="PackedScene" uid="uid://dq2yvmfoklqc0" path="res://personajes/clases_jugador/tirador/flecha_raton.tscn" id="3_h0gl3"]
 [ext_resource type="Texture2D" uid="uid://ccoxfio774tdn" path="res://assets/art/personajes/tirador/raton.png" id="3_mycs7"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_tirador_pixeles_brillo.png" id="reposo_raton"]
+
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_carrera.png" id="pasos"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_arco_punteria.png" id="arco"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_salto.png" id="salto"]
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/polvo_raton.png" id="polvo"]
+
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_dano.png" id="dano_raton"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_salto_1.wav" id="voz_salto_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_salto_2.wav" id="voz_salto_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_tiro_1.wav" id="voz_tiro_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_tiro_2.wav" id="voz_tiro_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_dano_1.wav" id="voz_dano_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_dano_2.wav" id="voz_dano_2"]
+
+[sub_resource type="AtlasTexture" id="pasos_0"]
+atlas = ExtResource("pasos")
+region = Rect2(0, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pasos_1"]
+atlas = ExtResource("pasos")
+region = Rect2(64, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pasos_2"]
+atlas = ExtResource("pasos")
+region = Rect2(128, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pasos_3"]
+atlas = ExtResource("pasos")
+region = Rect2(192, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pasos_4"]
+atlas = ExtResource("pasos")
+region = Rect2(256, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pasos_5"]
+atlas = ExtResource("pasos")
+region = Rect2(320, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pasos_6"]
+atlas = ExtResource("pasos")
+region = Rect2(384, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pasos_7"]
+atlas = ExtResource("pasos")
+region = Rect2(448, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_0"]
+atlas = ExtResource("arco")
+region = Rect2(0, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_1"]
+atlas = ExtResource("arco")
+region = Rect2(64, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_2"]
+atlas = ExtResource("arco")
+region = Rect2(128, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_3"]
+atlas = ExtResource("arco")
+region = Rect2(192, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_4"]
+atlas = ExtResource("arco")
+region = Rect2(256, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_5"]
+atlas = ExtResource("arco")
+region = Rect2(320, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_6"]
+atlas = ExtResource("arco")
+region = Rect2(384, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_7"]
+atlas = ExtResource("arco")
+region = Rect2(448, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_8"]
+atlas = ExtResource("arco")
+region = Rect2(512, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="arco_9"]
+atlas = ExtResource("arco")
+region = Rect2(576, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_0"]
+atlas = ExtResource("salto")
+region = Rect2(0, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_1"]
+atlas = ExtResource("salto")
+region = Rect2(64, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_2"]
+atlas = ExtResource("salto")
+region = Rect2(128, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_3"]
+atlas = ExtResource("salto")
+region = Rect2(192, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_4"]
+atlas = ExtResource("salto")
+region = Rect2(256, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_5"]
+atlas = ExtResource("salto")
+region = Rect2(320, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_6"]
+atlas = ExtResource("salto")
+region = Rect2(384, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_7"]
+atlas = ExtResource("salto")
+region = Rect2(448, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_8"]
+atlas = ExtResource("salto")
+region = Rect2(512, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_9"]
+atlas = ExtResource("salto")
+region = Rect2(576, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_10"]
+atlas = ExtResource("salto")
+region = Rect2(640, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_11"]
+atlas = ExtResource("salto")
+region = Rect2(704, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_12"]
+atlas = ExtResource("salto")
+region = Rect2(768, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="salto_13"]
+atlas = ExtResource("salto")
+region = Rect2(832, 0, 64, 48)
+filter_clip = true
 
 [sub_resource type="SpriteFrames" id="Animaciones"]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_mycs7")
-}],
-"loop": 0,
-"name": &"atacar",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_mycs7")
-}],
-"loop": 1,
-"name": &"caminar",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_mycs7")
-}],
-"loop": 1,
-"name": &"caminar_abajo",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_mycs7")
-}],
-"loop": 1,
-"name": &"caminar_arriba",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_mycs7")
-}],
-"loop": 1,
+"frames": [{"duration": 1, "texture": ExtResource("reposo_raton")}],
+"loop": true,
 "name": &"reposo",
 "speed": 6.0
+}, {
+"frames": [{"duration": 1, "texture": SubResource("pasos_0")}, {"duration": 1, "texture": SubResource("pasos_1")}, {"duration": 1, "texture": SubResource("pasos_2")}, {"duration": 1, "texture": SubResource("pasos_3")}, {"duration": 1, "texture": SubResource("pasos_4")}, {"duration": 1, "texture": SubResource("pasos_5")}, {"duration": 1, "texture": SubResource("pasos_6")}, {"duration": 1, "texture": SubResource("pasos_7")}],
+"loop": true,
+"name": &"caminar",
+"speed": 17.0
+}, {
+"frames": [{"duration": 0.8, "texture": SubResource("arco_0")}, {"duration": 0.95, "texture": SubResource("arco_1")}, {"duration": 1.0, "texture": SubResource("arco_2")}, {"duration": 1.0, "texture": SubResource("arco_3")}, {"duration": 0.9, "texture": SubResource("arco_4")}, {"duration": 1.1, "texture": SubResource("arco_5")}, {"duration": 0.55, "texture": SubResource("arco_6")}, {"duration": 0.7, "texture": SubResource("arco_7")}, {"duration": 0.8, "texture": SubResource("arco_8")}, {"duration": 0.8, "texture": SubResource("arco_9")}],
+"loop": false,
+"name": &"atacar",
+"speed": 18.0
+}, {
+"frames": [{"duration": 1, "texture": SubResource("salto_0")}, {"duration": 1, "texture": SubResource("salto_1")}, {"duration": 1, "texture": SubResource("salto_2")}, {"duration": 1, "texture": SubResource("salto_3")}, {"duration": 1, "texture": SubResource("salto_4")}, {"duration": 1, "texture": SubResource("salto_5")}, {"duration": 1, "texture": SubResource("salto_6")}, {"duration": 1, "texture": SubResource("salto_7")}, {"duration": 1, "texture": SubResource("salto_8")}, {"duration": 1, "texture": SubResource("salto_9")}],
+"loop": false,
+"name": &"saltar",
+"speed": 25.0
+}, {
+"frames": [{"duration": 0.8, "texture": SubResource("salto_10")}, {"duration": 1.15, "texture": SubResource("salto_11")}, {"duration": 1.0, "texture": SubResource("salto_12")}, {"duration": 0.8, "texture": SubResource("salto_13")}],
+"loop": false,
+"name": &"aterrizar",
+"speed": 28.0
+}, {
+"frames": [{"duration": 1, "texture": SubResource("salto_10")}, {"duration": 1, "texture": SubResource("salto_13")}],
+"loop": false,
+"name": &"frenar",
+"speed": 14.0
+}]
+
+[sub_resource type="AtlasTexture" id="dano_0"]
+atlas = ExtResource("dano_raton")
+region = Rect2(0, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dano_1"]
+atlas = ExtResource("dano_raton")
+region = Rect2(64, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dano_2"]
+atlas = ExtResource("dano_raton")
+region = Rect2(128, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dano_3"]
+atlas = ExtResource("dano_raton")
+region = Rect2(192, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dano_4"]
+atlas = ExtResource("dano_raton")
+region = Rect2(256, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dano_5"]
+atlas = ExtResource("dano_raton")
+region = Rect2(320, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dano_6"]
+atlas = ExtResource("dano_raton")
+region = Rect2(384, 0, 64, 48)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="Reaccion"]
+animations = [{
+"frames": [
+{"duration": 0.7, "texture": SubResource("dano_0")},
+{"duration": 1, "texture": SubResource("dano_1")},
+{"duration": 1.12, "texture": SubResource("dano_2")},
+{"duration": 0.86, "texture": SubResource("dano_3")},
+{"duration": 0.83, "texture": SubResource("dano_4")},
+{"duration": 0.85, "texture": SubResource("dano_5")},
+{"duration": 0.74, "texture": SubResource("dano_6")},
+],
+"loop": false,
+"name": &"recibir_dano",
+"speed": 23.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4vuwf"]
 size = Vector2(29, 37)
 
-[sub_resource type="Animation" id="Visual_atacar"]
-resource_name = "atacar"
-length = 0.2
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Imagen Personaje/Animacion Raton:position")
-tracks/0/interp = 0
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.2),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector2(0, -15), Vector2(0, -16), Vector2(0, -15)]
-}
+[sub_resource type="Gradient" id="Gradiente_polvo"]
+offsets = PackedFloat32Array(0, 0.16, 0.37, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0.45, 1, 1, 1, 0.85, 0.95, 0.9, 0.8, 0.46, 0.8, 0.73, 0.62, 0, 0.8, 0.73, 0.62, 0)
 
-[sub_resource type="Animation" id="Visual_caminar"]
-resource_name = "caminar"
-length = 0.32
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Imagen Personaje/Animacion Raton:position")
-tracks/0/interp = 0
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.08, 0.16, 0.24, 0.32),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector2(0, -15), Vector2(0, -16), Vector2(0, -15), Vector2(0, -16), Vector2(0, -15)]
-}
+[sub_resource type="Curve" id="Talla_polvo"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
 
-[sub_resource type="Animation" id="Visual_reposo"]
-resource_name = "reposo"
-length = 1.2
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Imagen Personaje/Animacion Raton:position")
-tracks/0/interp = 0
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.6, 1.2),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector2(0, -15), Vector2(0, -15.5), Vector2(0, -15)]
-}
+[sub_resource type="AudioStreamRandomizer" id="Voz_salto"]
+random_pitch_semitones = 0.48
+random_volume_offset_db = 0.7
+streams_count = 2
+stream_0/stream = ExtResource("voz_salto_1")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("voz_salto_2")
+stream_1/weight = 1.0
 
-[sub_resource type="AnimationLibrary" id="Visuales"]
-_data = {
-&"atacar": SubResource("Visual_atacar"),
-&"caminar": SubResource("Visual_caminar"),
-&"reposo": SubResource("Visual_reposo")
-}
+[sub_resource type="AudioStreamRandomizer" id="Voz_tiro"]
+random_pitch_semitones = 0.39
+random_volume_offset_db = 0.6
+streams_count = 2
+stream_0/stream = ExtResource("voz_tiro_1")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("voz_tiro_2")
+stream_1/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Voz_dano"]
+random_pitch_semitones = 0.43
+random_volume_offset_db = 0.55
+streams_count = 2
+stream_0/stream = ExtResource("voz_dano_1")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("voz_dano_2")
+stream_1/weight = 1.0
 
 [node name="Raton Tirador" unique_id=84063767 groups=["Jugador"] instance=ExtResource("1_5qkhx")]
 texture_filter = 1
@@ -120,17 +314,53 @@ multiplicador_dano_cargado = 1.0
 velocidad = 100.0
 velocidad_ataque = 2.0
 fuerza_salto = 200.0
+sprite_mira_izquierda = false
 retrato = ExtResource("3_mycs7")
 
 [node name="Animacion Raton" type="AnimatedSprite2D" parent="Imagen Personaje" parent_id_path=PackedInt32Array(647587542) index="0" unique_id=1693731078]
-editor_description = "Usa el mismo ratón de la selección. Puedes sustituir sus cuadros en Sprite Frames; el desplazamiento y el salto pertenecen a la clase base."
+editor_description = "Carrera, salto y tiro con arco, espejados para la izquierda. Los cuadros se editan en Sprite Frames."
+scale = Vector2(0.9, 0.9)
+offset = Vector2(0, 5.5)
 position = Vector2(0, -15)
 sprite_frames = SubResource("Animaciones")
 animation = &"reposo"
 autoplay = "reposo"
 
+[node name="Reaccion Dano" type="AnimatedSprite2D" parent="Imagen Personaje" parent_id_path=PackedInt32Array(647587542) index="1"]
+editor_description = "Reacción visual a un golpe. Activa Visible para previsualizar sus cuadros en el editor."
+visible = false
+position = Vector2(0, -15)
+scale = Vector2(0.9, 0.9)
+offset = Vector2(0, 5.5)
+sprite_frames = SubResource("Reaccion")
+animation = &"recibir_dano"
+
+[node name="Voz Salto" type="AudioStreamPlayer2D" parent="Imagen Personaje"]
+position = Vector2(0, -21)
+stream = SubResource("Voz_salto")
+volume_db = -12.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Voz Disparo" type="AudioStreamPlayer2D" parent="Imagen Personaje"]
+position = Vector2(0, -21)
+stream = SubResource("Voz_tiro")
+volume_db = -11.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Voz Dano" type="AudioStreamPlayer2D" parent="Imagen Personaje"]
+position = Vector2(0, -21)
+stream = SubResource("Voz_dano")
+volume_db = -8.0
+max_distance = 650.0
+attenuation = 0.75
+bus = &"Efectos"
+
 [node name="Origen Disparo" type="Marker2D" parent="." index="2" unique_id=335342781]
-position = Vector2(11, -1)
+position = Vector2(15, -11)
 
 [node name="HitBox" parent="." index="4" unique_id=1019743775]
 collision_mask = 13
@@ -138,9 +368,6 @@ collision_mask = 13
 [node name="Colision Cuerpo" parent="HitBox" index="0" unique_id=862487744]
 position = Vector2(-8.5, -9.5)
 shape = SubResource("RectangleShape2D_4vuwf")
-
-[node name="Animaciones Personaje" parent="." index="5" unique_id=1895968384]
-libraries/ = SubResource("Visuales")
 
 [node name="Barra Ataque Cargado" parent="." index="6" unique_id=511213222]
 offset_left = -8.0
@@ -153,3 +380,24 @@ offset_left = -10.0
 offset_top = -39.0
 offset_right = 38.0
 offset_bottom = -21.0
+
+[node name="Rastro Polvo" type="CPUParticles2D" parent="." index="8"]
+editor_description = "Polvo de las pisadas. La textura, el tamaño y el desvanecimiento se ajustan aquí."
+position = Vector2(0, 7)
+texture = ExtResource("polvo")
+emitting = false
+amount = 8
+lifetime = 0.17
+fixed_fps = 60
+local_coords = false
+emission_shape = 3
+emission_rect_extents = Vector2(3, 1.5)
+direction = Vector2(-1, -0.2)
+spread = 42.0
+gravity = Vector2(0, -5)
+initial_velocity_min = 14.0
+initial_velocity_max = 31.0
+scale_amount_min = 0.62
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Talla_polvo")
+color_ramp = SubResource("Gradiente_polvo")

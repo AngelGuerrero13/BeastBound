@@ -77,10 +77,18 @@ func _comprobar() -> void:
 			await RenderingServer.frame_post_draw
 			var archivo := OS.get_environment("BEASTBOUND_CAPTURA_DIR").path_join("raton_tutorial.png" if indice == 0 else "raton_nivel1.png")
 			root.get_texture().get_image().save_png(archivo)
-		var flechas_antes: int = nivel.get_child_count()
 		raton.ejecutar_ataque_normal(null)
-		assert(nivel.get_child_count() == flechas_antes + 1)
-		var flecha = nivel.get_child(nivel.get_child_count() - 1)
+		assert(nivel.get_children().all(func(n): return not n.has_method("configurar_flecha") or n.tirador != raton))
+		var flecha: Node
+		for paso in range(60):
+			await physics_frame
+			for nodo in nivel.get_children():
+				if nodo.has_method("configurar_flecha") and nodo.tirador == raton:
+					flecha = nodo
+					break
+			if flecha:
+				break
+		assert(flecha != null, "La flecha debe salir al soltar la cuerda.")
 		assert(flecha.tirador == raton and flecha.dano == raton.dano)
 		assert(flecha.get_node("Imagen Flecha/Punta Flecha") is Polygon2D)
 		flecha.queue_free()
