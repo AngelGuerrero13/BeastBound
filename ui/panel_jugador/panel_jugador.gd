@@ -38,8 +38,9 @@ var giro: Tween
 @onready var imagen_pj: TextureRect = $VistaPersonaje/Ruleta/Portada
 @onready var portada_siguiente: TextureRect = $"VistaPersonaje/Ruleta/Portada siguiente"
 @onready var nombre_pj = $VistaPersonaje/MarcoNombre/Nombre
-@onready var mensaje_listo: Label = $ContenedorListo/MensajeListo
-@onready var icono_listo: Control = $ContenedorListo/IconoBoton
+@onready var efecto_listo: Control = $"Efecto Listo"
+@onready var animacion_confirmacion: AnimationPlayer = $"Animacion Listo"
+@onready var sonido_confirmacion: AudioStreamPlayer = $"Sonido Listo"
 @onready var flecha_arriba = $VistaPersonaje/FlechaArriba
 @onready var flecha_abajo = $VistaPersonaje/FlechaAbajo
 
@@ -84,9 +85,7 @@ func _input(event):
 			elif event.is_action_pressed(prefijo_input + "_unirse"):
 				if not personajes_disponibles.has(indice_personaje_actual):
 					return
-				estado_actual = Estado.LISTO
-				jugador_listo.emit(prefijo_input, true, indice_personaje_actual)
-				actualizar_ui()
+				_confirmar_personaje()
 				
 			elif event.is_action_pressed(prefijo_input + "_volver"):
 				get_viewport().set_input_as_handled()
@@ -98,9 +97,27 @@ func _input(event):
 		Estado.LISTO:
 			if event.is_action_pressed(prefijo_input + "_volver"):
 				get_viewport().set_input_as_handled()
-				estado_actual = Estado.SELECCIONANDO
-				jugador_listo.emit(prefijo_input, false, 0)
-				actualizar_ui()
+				volver_a_elegir()
+
+
+func volver_a_elegir(notificar := true) -> void:
+	if estado_actual != Estado.LISTO:
+		return
+	estado_actual = Estado.SELECCIONANDO
+	if notificar:
+		jugador_listo.emit(prefijo_input, false, 0)
+	actualizar_ui()
+
+
+func _confirmar_personaje() -> void:
+	estado_actual = Estado.LISTO
+	actualizar_ui()
+	efecto_listo.show()
+	animacion_confirmacion.play(&"Confirmar")
+	animacion_confirmacion.advance(0.0)
+	sonido_confirmacion.play()
+	jugador_listo.emit(prefijo_input, true, indice_personaje_actual)
+
 
 # --- FUNCIONES DE INTERFAZ Y MANDOS ---
 func actualizar_disponibles(personajes_reservados: Array) -> void:
@@ -168,6 +185,11 @@ func actualizar_ui():
 	contenedor_unirse.hide()
 	vista_personaje.hide()
 	contenedor_listo.hide()
+	if estado_actual != Estado.LISTO and efecto_listo.visible:
+		animacion_confirmacion.play(&"RESET")
+		animacion_confirmacion.advance(0.0)
+		sonido_confirmacion.stop()
+		efecto_listo.hide()
 	
 	if estado_actual == Estado.ESPERANDO:
 		contenedor_unirse.show()
@@ -177,9 +199,7 @@ func actualizar_ui():
 		nombre_pj.text = PERSONAJES[indice_personaje_actual]
 
 		var eligiendo: bool = estado_actual == Estado.SELECCIONANDO
-		contenedor_listo.show()
-		mensaje_listo.text = "Confirmar" if eligiendo else "Listo"
-		icono_listo.visible = eligiendo
+		contenedor_listo.visible = eligiendo
 		flecha_arriba.visible = eligiendo and personajes_disponibles.size() > 1
 		flecha_abajo.visible = flecha_arriba.visible
 

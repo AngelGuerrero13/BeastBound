@@ -35,7 +35,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if definitiva_solicitada() and not (esta_embistiendo or escudo_activo):
+	if definitiva_solicitada() and not esta_embistiendo:
 		gastar_definitiva()
 		activar_escudo()
 
@@ -126,6 +126,9 @@ func activar_escudo() -> void:
 	escudo_activo = false
 	poner_escudo(false)
 	espera_definitiva = recarga_definitiva # la recarga cuenta desde que se quita el escudo
+
+func definitiva_lista() -> bool:
+	return not escudo_activo and super()
 
 ## HUD: el anillo se vacía mientras dura el escudo; después empieza la recarga.
 func progreso_definitiva() -> float:

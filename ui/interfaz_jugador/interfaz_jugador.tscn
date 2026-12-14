@@ -126,3 +126,39 @@ value = 0.5
 fill_mode = 4
 texture_under = ExtResource("anillo_vacio")
 texture_progress = ExtResource("anillo_recarga")
+
+[node name="Definitiva Lista" type="Control" parent="Interfaz"]
+editor_description = "Destello al completar la definitiva. Activa su ojo para previsualizar el eco y las chispas. El pulso de brillo se aplica al anillo al jugar."
+visible = false
+texture_filter = 1
+offset_right = 56.0
+offset_bottom = 56.0
+mouse_filter = 2
+
+[node name="Eco" type="TextureRect" parent="Interfaz/Definitiva Lista"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 52.0
+offset_bottom = 49.0
+pivot_offset = Vector2(24, 24)
+mouse_filter = 2
+texture = ExtResource("anillo_mago")
+
+[node name="Chispas" type="Node2D" parent="Interfaz/Definitiva Lista"]
+position = Vector2(28, 25)
+
+[node name="Chispa Izquierda" type="Polygon2D" parent="Interfaz/Definitiva Lista/Chispas"]
+position = Vector2(-22, -13)
+color = Color(1, 0.84, 0.47, 1)
+polygon = PackedVector2Array(0, -4, 1, -1, 4, 0, 1, 1, 0, 4, -1, 1, -4, 0, -1, -1)
+
+[node name="Chispa Derecha" type="Polygon2D" parent="Interfaz/Definitiva Lista/Chispas"]
+position = Vector2(21, -18)
+color = Color(1, 0.92, 0.67, 1)
+polygon = PackedVector2Array(0, -3, 1, -1, 3, 0, 1, 1, 0, 3, -1, 1, -3, 0, -1, -1)
+
+[node name="Chispa Inferior" type="Polygon2D" parent="Interfaz/Definitiva Lista/Chispas"]
+position = Vector2(24, 12)
+color = Color(1, 0.77, 0.37, 1)
+polygon = PackedVector2Array(0, -2, 2, 0, 0, 2, -2, 0)

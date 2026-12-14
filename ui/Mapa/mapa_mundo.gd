@@ -64,5 +64,9 @@ func entrar_al_nivel() -> void:
 	if indice_actual >= escenas_niveles.size() or escenas_niveles[indice_actual] == null:
 		return
 	var destino := escenas_niveles[indice_actual].resource_path
+	Fundidos.pasar(_cargar_nivel.bind(destino))
+
+
+func _cargar_nivel(destino: String) -> void:
 	if Progreso.cambiar_nivel(destino) != OK:
 		push_warning("No se pudo abrir " + destino)
