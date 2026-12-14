@@ -4,13 +4,15 @@ extends "res://personajes/enemigoBasico/enemigo_basico.gd"
 signal talus_derrotado
 
 enum Fase {
+	ENTERRADO,
+	DESPERTANDO,
 	PIEDRA,
 	TRANSFORMACION,
 	LAVA,
 	DERROTADO
 }
-var estado: String = "patrullando"
-var fase_actual = Fase.PIEDRA
+var estado: String = "enterrado"
+var fase_actual = Fase.ENTERRADO
 @onready var imagen_personaje: AnimatedSprite2D = $AnimacionTalus
 
 @export var textura_piedra: Texture2D
@@ -43,15 +45,28 @@ func _ready() -> void:
 	velocidad = 30.0
 	
 	super._ready()
-	if imagen_personaje.sprite_frames.has_animation("caminar"):
-		imagen_personaje.play("caminar")
+	if imagen_personaje.sprite_frames.has_animation("enterrado"):
+		imagen_personaje.play("enterrado")
+	else:
+		imagen_personaje.stop()
 
+	if barra_vida_enemigo:
+		barra_vida_enemigo.hide()
 	ultima_posicion_lava = global_position
 	posicion_inicial = global_position
 	destino_patruya = posicion_inicial
 	elegir_destino_patruya()
 
 func recibir_dano_talus(cantidad: float, es_nucleo: bool) -> void:
+	if cantidad <= 0:
+		return
+
+	if fase_actual == Fase.ENTERRADO:
+		despertar_talus()
+		return
+
+	if fase_actual == Fase.DESPERTANDO:
+		return
 	if fase_actual == Fase.TRANSFORMACION:
 		return
 
@@ -145,7 +160,7 @@ func derrotar_talus() -> void:
 	
 
 func _physics_process(_delta: float) -> void:
-	if fase_actual == Fase.TRANSFORMACION or fase_actual == Fase.DERROTADO:
+	if fase_actual == Fase.ENTERRADO or fase_actual == Fase.DESPERTANDO:
 		velocity = Vector2.ZERO
 		return
 
@@ -153,9 +168,13 @@ func _physics_process(_delta: float) -> void:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
+		gestionar_cooldowns(_delta)
 
 	if _es_objetivo_valido(jugador_objetivo):
 		_reelegir_objetivo(_delta)
+	else:
+		jugador_objetivo = _jugador_cercano()
+		soltar_hueco()
 
 	if jugador_objetivo != null and is_instance_valid(jugador_objetivo):
 		estado = "persiguiendo"
@@ -173,6 +192,7 @@ func _physics_process(_delta: float) -> void:
 		patrullar_talus()
 		
 	move_and_slide()
+	actualizar_animacion_talus()
 	if Engine.get_physics_frames() % 60 == 0:
 		print("Talus: ", global_position,
 		 " | Destino: ", destino_patruya,
@@ -254,3 +274,66 @@ func esperar_y_cambiar_destino() -> void:
 		return
 		
 	elegir_destino_patruya()
+func voltear_hacia(dir_x: float) -> void:
+	if dir_x == 0.0:
+		return
+	super.voltear_hacia(dir_x)
+	imagen_personaje.flip_h = sprite.flip_h
+func actualizar_animacion_talus() -> void:
+	if fase_actual != Fase.PIEDRA:
+		return
+	if velocity.is_zero_approx():
+		imagen_personaje.pause()
+	else:
+		imagen_personaje.play("caminar")
+func _jugador_cercano() -> Node2D:
+	var mejor: Node2D = null
+	var mejor_puntaje: float = INF
+
+	for jugador in get_tree().get_nodes_in_group("Jugador"):
+		if not _es_objetivo_valido(jugador):
+			continue
+
+		if _pies().distance_to(_pies_de(jugador)) > 120.0:
+			continue
+
+		var puntaje := _puntaje_objetivo(jugador)
+
+		if puntaje < mejor_puntaje:
+			mejor = jugador
+			mejor_puntaje = puntaje
+
+	return mejor
+func despertar_talus() -> void:
+	if fase_actual != Fase.ENTERRADO:
+		return
+
+	fase_actual = Fase.DESPERTANDO
+	estado = "despertando"
+	esta_atacando = true
+	velocity = Vector2.ZERO
+
+	print("Talus está despertando")
+
+	if imagen_personaje.sprite_frames.has_animation("despertar"):
+		imagen_personaje.play("despertar")
+		await imagen_personaje.animation_finished
+	else:
+		await get_tree().create_timer(2.0).timeout
+
+	fase_actual = Fase.PIEDRA
+	estado = "patrullando"
+	esta_atacando = false
+
+	if barra_vida_enemigo:
+		barra_vida_enemigo.show()
+
+	posicion_inicial = global_position
+	esperando_patruya = false
+	elegir_destino_patruya()
+
+	jugador_objetivo = _jugador_cercano()
+
+	imagen_personaje.play("caminar")
+
+	print("Talus ha despertado")

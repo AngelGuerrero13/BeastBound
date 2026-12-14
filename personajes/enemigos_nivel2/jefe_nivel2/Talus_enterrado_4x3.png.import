@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brh2l2knscv5g"
-path="res://.godot/imported/Hoja de sprites del gólem de lava.png-38e83d9bb6a9de7957729c6d1cbb49a4.ctex"
+uid="uid://tdh0m62fgqr5"
+path="res://.godot/imported/Talus_enterrado_4x3.png-84d9871875e79a072e9cda01bf79d49f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://personajes/enemigos_nivel2/jefe_nivel2/Hoja de sprites del gólem de lava.png"
-dest_files=["res://.godot/imported/Hoja de sprites del gólem de lava.png-38e83d9bb6a9de7957729c6d1cbb49a4.ctex"]
+source_file="res://personajes/enemigos_nivel2/jefe_nivel2/Talus_enterrado_4x3.png"
+dest_files=["res://.godot/imported/Talus_enterrado_4x3.png-84d9871875e79a072e9cda01bf79d49f.ctex"]
 
 [params]
 
