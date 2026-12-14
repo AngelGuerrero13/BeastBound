@@ -15,6 +15,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_definitiva.wav" id="audio_definitiva"]
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_dano.wav" id="audio_dano"]
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/nutria_caida.wav" id="audio_caida"]
+[ext_resource type="Script" path="res://personajes/clases_jugador/escala_reposo.gd" id="escala_reposo"]
 
 [sub_resource type="AudioStreamRandomizer" id="Variantes_paso"]
 playback_mode = 0
@@ -33,9 +34,14 @@ size = Vector2(13, 34)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_py2p6"]
 size = Vector2(155, 71)
 
+[sub_resource type="ConvexPolygonShape2D" id="Huella_Botas"]
+points = PackedVector2Array(-9, -2.75, 9, -2.75, 11, -1.25, 11, 1.25, 9, 2.75, -9, 2.75, -11, 1.25, -11, -1.25)
+
 [node name="Guerrero" unique_id=1382673604 groups=["Jugador"] instance=ExtResource("1_d0xoe")]
+y_sort_enabled = true
 collision_layer = 2
-collision_mask = 13
+collision_mask = 15
+motion_mode = 1
 script = ExtResource("2_guerrero")
 energia_maxima = 100.0
 carga_por_golpe = 20.0
@@ -59,9 +65,16 @@ tiempo_requerido = 1.0
 [node name="Nutria" type="AnimatedSprite2D" parent="Imagen Personaje"]
 editor_description = "Marcha lateral de doce fotogramas con las botas del reposo. Se espeja al cambiar de lado."
 texture_filter = 1
+scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("anim_nutria")
 animation = &"reposo"
 autoplay = "reposo"
+script = ExtResource("escala_reposo")
+
+[node name="Colision Sombra" parent="." index="2" unique_id=1812325256]
+editor_description = "Huella centrada en las botas para el contacto entre personajes."
+position = Vector2(0, 23)
+shape = SubResource("Huella_Botas")
 
 [node name="HitBox" parent="." index="3" unique_id=1019743775]
 collision_mask = 13
@@ -150,3 +163,6 @@ volume_db = -9.0
 max_distance = 650.0
 attenuation = 0.75
 bus = &"Efectos"
+
+[node name="Apoyo Visual" type="Node2D" parent="."]
+editor_description = "El dibujo se ordena por el apoyo de los pies en el suelo."

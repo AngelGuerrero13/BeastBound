@@ -4,6 +4,33 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/personajes/guerrero/nutria_pasos.png" id="pasos_nutria"]
 
+[ext_resource type="Texture2D" path="res://assets/art/personajes/guerrero/nutria_reposo.png" id="reposo_textura"]
+
+[sub_resource type="AtlasTexture" id="Reposo_0"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(0, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_1"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(320, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_2"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(640, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_3"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(960, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_4"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(1280, 0, 320, 192)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_112"]
 atlas = ExtResource("1_tex")
 region = Rect2(0, 1344, 160, 96)
@@ -163,38 +190,6 @@ region = Rect2(960, 864, 160, 96)
 [sub_resource type="AtlasTexture" id="AtlasTexture_79"]
 atlas = ExtResource("1_tex")
 region = Rect2(1120, 864, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0"]
-atlas = ExtResource("1_tex")
-region = Rect2(0, 0, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
-atlas = ExtResource("1_tex")
-region = Rect2(160, 0, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
-atlas = ExtResource("1_tex")
-region = Rect2(320, 0, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
-atlas = ExtResource("1_tex")
-region = Rect2(480, 0, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
-atlas = ExtResource("1_tex")
-region = Rect2(640, 0, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
-atlas = ExtResource("1_tex")
-region = Rect2(800, 0, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
-atlas = ExtResource("1_tex")
-region = Rect2(960, 0, 160, 96)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
-atlas = ExtResource("1_tex")
-region = Rect2(1120, 0, 160, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_96"]
 atlas = ExtResource("1_tex")
@@ -442,32 +437,23 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_0")
+"texture": SubResource("Reposo_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1")
+"texture": SubResource("Reposo_1")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_2")
+"texture": SubResource("Reposo_2")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_3")
+"texture": SubResource("Reposo_3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_5")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_6")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_7")
+"texture": SubResource("Reposo_4")
 }],
 "loop": 1,
 "name": &"reposo",
-"speed": 4.0
+"speed": 6.54
 }, {
 "frames": [{
 "duration": 1.0,

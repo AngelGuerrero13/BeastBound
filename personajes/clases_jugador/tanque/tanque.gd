@@ -29,6 +29,8 @@ func _ready() -> void:
 	tiempo_requerido = tiempo_maximo_carga
 	poner_escudo(false)
 	escudo.area_entered.connect(_on_escudo_area_entered)
+	if apoyo_visual != null:
+		_barrera.reparent(apoyo_visual)
 	_preparar_animaciones()
 
 func _process(delta: float) -> void:
@@ -40,6 +42,9 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	frente.scale.x = obtener_direccion_frente().x
+	if escudo_activo and apoyo_visual != null:
+		_barrera.global_position = escudo.global_position
+		_barrera.scale.x = -frente.scale.x
 	_actualizar_animacion(delta)
 	
 	if esta_embistiendo:
@@ -133,6 +138,7 @@ func progreso_recarga() -> float:
 
 func poner_escudo(activo: bool) -> void:
 	escudo.visible = activo
+	_barrera.visible = activo
 	escudo.get_node("CollisionShape2D").set_deferred("disabled", not activo)
 
 func saltar() -> void:
@@ -206,6 +212,8 @@ func _actualizar_animacion(delta: float) -> void:
 		espejo = false
 	if pose != _pose:
 		_pose = pose
+		# Solo la hoja de respiración tiene resolución doble.
+		_visual.scale = Vector2(0.5, 0.5) if pose == &"reposo" else Vector2.ONE
 		_reloj = 0.0
 	else:
 		_reloj += delta

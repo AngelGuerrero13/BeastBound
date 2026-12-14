@@ -88,7 +88,10 @@ func _on_jugador_listo(prefijo: String, esta_listo: bool, indice: int = 0):
 		jugadores_listos[prefijo] = indice
 	else:
 		jugadores_listos.erase(prefijo)
-		
+
+	var personajes_reservados: Array = jugadores_listos.values()
+	for panel in paneles:
+		panel.actualizar_disponibles(personajes_reservados)
 	comprobar_inicio_juego()
 
 func actualizar_iconos_globales(device_id: int):

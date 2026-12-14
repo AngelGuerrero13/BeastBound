@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://dq2yvmfoklqc0" path="res://personajes/clases_jugador/tirador/flecha_raton.tscn" id="3_h0gl3"]
 [ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_tirador.tres" id="hud_retrato"]
 [ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_tirador.tres" id="hud_anillo"]
-[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_tirador_pixeles_brillo.png" id="3_mycs7"]
 
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_carrera.png" id="pasos"]
 [ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_arco_punteria.png" id="arco"]
@@ -24,6 +23,34 @@
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_voz_dano_2.wav" id="voz_dano_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_definitiva_tension.wav" id="tension_definitiva"]
 [ext_resource type="AudioStream" path="res://assets/audio/Sonidos/raton_definitiva_disparo.wav" id="suelta_definitiva"]
+
+[ext_resource type="Texture2D" path="res://assets/art/personajes/tirador/raton_reposo.png" id="reposo_textura"]
+[ext_resource type="Script" path="res://personajes/clases_jugador/escala_reposo.gd" id="escala_reposo"]
+
+[sub_resource type="AtlasTexture" id="Reposo_0"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(0, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_1"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(96, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_2"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(192, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_3"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(288, 0, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_4"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(384, 0, 96, 96)
+filter_clip = true
 
 [sub_resource type="AtlasTexture" id="pasos_0"]
 atlas = ExtResource("pasos")
@@ -257,10 +284,25 @@ filter_clip = true
 
 [sub_resource type="SpriteFrames" id="Animaciones"]
 animations = [{
-"frames": [{"duration": 1, "texture": ExtResource("3_mycs7")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Reposo_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reposo_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reposo_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reposo_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Reposo_4")
+}],
+"loop": 1,
 "name": &"reposo",
-"speed": 6.0
+"speed": 6.54
 }, {
 "frames": [{"duration": 1, "texture": SubResource("pasos_0")}, {"duration": 1, "texture": SubResource("pasos_1")}, {"duration": 1, "texture": SubResource("pasos_2")}, {"duration": 1, "texture": SubResource("pasos_3")}, {"duration": 1, "texture": SubResource("pasos_4")}, {"duration": 1, "texture": SubResource("pasos_5")}, {"duration": 1, "texture": SubResource("pasos_6")}, {"duration": 1, "texture": SubResource("pasos_7")}],
 "loop": true,
@@ -397,10 +439,15 @@ stream_0/weight = 1.0
 stream_1/stream = ExtResource("voz_dano_2")
 stream_1/weight = 1.0
 
+[sub_resource type="CapsuleShape2D" id="Capsula_Pies"]
+radius = 5.0
+height = 19.0
+
 [node name="Raton Tirador" unique_id=84063767 groups=["Jugador"] instance=ExtResource("1_5qkhx")]
+y_sort_enabled = true
 texture_filter = 1
 collision_layer = 2
-collision_mask = 13
+collision_mask = 15
 motion_mode = 1
 script = ExtResource("2_5qkhx")
 escena_flecha = ExtResource("3_h0gl3")
@@ -417,13 +464,16 @@ anillo_definitiva = ExtResource("hud_anillo")
 recarga_definitiva = 15.0
 
 [node name="Animacion Raton" type="AnimatedSprite2D" parent="Imagen Personaje" parent_id_path=PackedInt32Array(647587542) index="0" unique_id=1693731078]
-editor_description = "Carrera, salto, tiro con arco y definitiva, espejados para la izquierda. Los cuadros se editan en Sprite Frames."
-scale = Vector2(0.9, 0.9)
-offset = Vector2(0, 5.5)
+editor_description = "Respiración en reposo, carrera, salto, tiro con arco y definitiva. Los cuadros se editan en Sprite Frames."
+scale = Vector2(0.45, 0.45)
+offset = Vector2(0, 11)
 position = Vector2(0, -15)
 sprite_frames = SubResource("Animaciones")
 animation = &"reposo"
 autoplay = "reposo"
+script = ExtResource("escala_reposo")
+escala_normal = Vector2(0.9, 0.9)
+desplazamiento_normal = Vector2(0, 5.5)
 
 [node name="Reaccion Dano" type="AnimatedSprite2D" parent="Imagen Personaje" parent_id_path=PackedInt32Array(647587542) index="1"]
 editor_description = "Reacción visual a un golpe. Activa Visible para previsualizar sus cuadros en el editor."
@@ -480,6 +530,11 @@ position = Vector2(15, -11)
 [node name="Origen Definitiva" type="Marker2D" parent="."]
 position = Vector2(22, 0)
 
+[node name="Colision Sombra" parent="." index="3" unique_id=1812325256]
+position = Vector2(0, 9)
+rotation = 1.5707964
+shape = SubResource("Capsula_Pies")
+
 [node name="HitBox" parent="." index="4" unique_id=1019743775]
 collision_mask = 13
 
@@ -519,3 +574,6 @@ scale_amount_min = 0.62
 scale_amount_max = 1.3
 scale_amount_curve = SubResource("Talla_polvo")
 color_ramp = SubResource("Gradiente_polvo")
+
+[node name="Apoyo Visual" type="Node2D" parent="."]
+editor_description = "El dibujo se ordena por el apoyo de los pies en el suelo."

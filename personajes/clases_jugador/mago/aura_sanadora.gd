@@ -28,7 +28,7 @@ static func _altura_pies(personaje: Node2D) -> float:
 	var colision := personaje.get_node_or_null("Colision Sombra") as Node2D
 	if colision:
 		pies = colision.position.y
-	var imagen := personaje.get_node_or_null("Imagen Personaje")
+	var imagen := personaje.get("sprite") as Sprite2D
 	if imagen:
 		var dibujos: Array = [imagen]
 		dibujos.append_array(imagen.find_children("*", "AnimatedSprite2D", true, false))

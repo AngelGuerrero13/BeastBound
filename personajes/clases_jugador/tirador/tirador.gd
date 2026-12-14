@@ -233,7 +233,7 @@ func disparar_flecha(dir: Vector2, dano_flecha: int, da_energia: bool = false) -
 	get_tree().current_scene.add_child(flecha)
 	
 	var frente = obtener_direccion_frente()
-	flecha.global_position = punto_disparo.global_position + sprite.position + Vector2(absf(punto_disparo.position.x) * (frente.x - 1.0), 0.0)
+	flecha.global_position = punto_disparo.global_position + Vector2(sprite.position.x + absf(punto_disparo.position.x) * (frente.x - 1.0), -altura)
 	flecha.configurar_flecha(self, dir, dano_flecha, es_jugador)
 	if da_energia:
 		flecha.enemigo_golpeado.connect(acumular_energia.bind(carga_por_golpe), CONNECT_ONE_SHOT)
