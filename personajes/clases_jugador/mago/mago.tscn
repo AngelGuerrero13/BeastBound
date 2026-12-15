@@ -333,9 +333,15 @@ _data = {
 &"idle": SubResource("Animation_idle")
 }
 
+[sub_resource type="CapsuleShape2D" id="Capsula_Pies"]
+radius = 5.0
+height = 21.0
+
 [node name="Mago" unique_id=1382673604 groups=["Jugador"] instance=ExtResource("1_bq4yt")]
+y_sort_enabled = true
 collision_layer = 2
-collision_mask = 13
+collision_mask = 15
+motion_mode = 1
 script = ExtResource("2_wiglv")
 escena_bola_magica = ExtResource("3_wiglv")
 escena_bola_cargada = ExtResource("8_bola_cargada")
@@ -367,6 +373,8 @@ hframes = 5
 
 [node name="Colision Sombra" parent="." index="2" unique_id=1812325256]
 position = Vector2(0, 25)
+rotation = 1.5707964
+shape = SubResource("Capsula_Pies")
 
 [node name="HitBox" parent="." index="3" unique_id=1019743775]
 collision_mask = 13
@@ -447,3 +455,6 @@ volume_db = -9.5
 max_distance = 650.0
 attenuation = 0.75
 bus = &"Efectos"
+
+[node name="Apoyo Visual" type="Node2D" parent="."]
+editor_description = "El dibujo se ordena por el apoyo de los pies en el suelo."

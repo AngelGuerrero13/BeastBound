@@ -11,6 +11,12 @@ func _initialize() -> void:
 	call_deferred("_comprobar")
 
 
+func _esperar_fundido() -> void:
+	var fundidos = root.get_node("Fundidos")
+	if fundidos.ocupado:
+		await fundidos.terminado
+
+
 func _comprobar() -> void:
 	var escenas := [
 		"res://PersonajeBase.tscn",
@@ -84,19 +90,21 @@ func _comprobar() -> void:
 	menu.animacion_introduccion.kill()
 	menu._mostrar_menu()
 	menu._ajustes()
-	await process_frame
+	await _esperar_fundido()
 	assert(menu.libro_ajustes.visible)
 	menu.libro_ajustes.get_node("Pagina Audio/Volumen General").value = 37
 	assert(root.get_node("Ajustes").volumenes.general == 37)
 	assert(menu.libro_ajustes.get_node("Pagina Audio/Porcentaje General").text == "37%")
 	menu._cerrar_modal()
+	await _esperar_fundido()
 	assert(not menu.libro_ajustes.visible)
 	menu._creditos()
-	await process_frame
+	await _esperar_fundido()
 	assert(menu.modal.visible and menu.contenido.get_node("Creditos").visible)
 	var ventana: Control = menu.get_node("Ventanas Menu/Centro Ventana/Panel Ventana")
 	assert(menu.get_global_rect().encloses(ventana.get_global_rect()))
 	menu._cerrar_modal()
+	await _esperar_fundido()
 	assert(not menu.modal.visible)
 	print("PASS: %d escenas, tutorial editable, paredes, camara, animaciones, corazones del HUD y ventanas del menu." % escenas.size())
 	quit()

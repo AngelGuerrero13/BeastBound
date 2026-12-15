@@ -11,6 +11,12 @@ func _initialize() -> void:
 	call_deferred("_comprobar")
 
 
+func _esperar_fundido() -> void:
+	var fundidos = root.get_node("Fundidos")
+	if fundidos.ocupado:
+		await fundidos.terminado
+
+
 func _comprobar() -> void:
 	var ajustes = root.get_node("Ajustes")
 	ajustes.introduccion_vista = true
@@ -19,7 +25,7 @@ func _comprobar() -> void:
 	await process_frame
 	var menu = current_scene
 	menu._ajustes()
-	await process_frame
+	await _esperar_fundido()
 	var libro = menu.libro_ajustes
 	assert(libro.visible and not menu.modal.visible)
 	var fondo_comun: TextureRect = libro.get_node("Libro")
@@ -75,6 +81,7 @@ func _comprobar() -> void:
 	assert(libro.accion_pendiente.is_empty())
 	assert(ajustes.teclas["p1_salto"].physical_keycode == KEY_G)
 	assert(libro.guardar_y_cerrar())
+	await _esperar_fundido()
 	assert(not libro.visible)
 	var config := ConfigFile.new()
 	assert(config.load("user://ajustes.cfg") == OK)
@@ -86,18 +93,25 @@ func _comprobar() -> void:
 	assert(ajustes.modo_pantalla == "sin_bordes")
 	assert(ajustes.teclas["p1_salto"].physical_keycode == KEY_G)
 	menu._ajustes()
+	await _esperar_fundido()
 	assert(libro.pagina == 0)
 	libro.get_node("Boton Volver").pressed.emit()
+	await _esperar_fundido()
 	menu._creditos()
+	await _esperar_fundido()
 	assert(menu.modal.visible)
 	menu._cerrar_modal()
+	await _esperar_fundido()
 	ajustes._pausar()
 	assert(paused)
 	var menu_pausa = ajustes.capa_pausa.get_child(0)
 	menu_pausa._ajustes()
+	await _esperar_fundido()
 	assert(menu_pausa.modal.visible and not menu_pausa.libro_ajustes.visible)
 	menu_pausa._cerrar_modal()
+	await _esperar_fundido()
 	menu_pausa._jugar()
+	await _esperar_fundido()
 	assert(not paused)
 	print("PASS: libro, audio, pantalla, controles, guardado y pausa.")
 	quit()

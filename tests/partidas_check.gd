@@ -12,7 +12,14 @@ func _initialize() -> void:
 	call_deferred("_comprobar")
 
 
+func _esperar_fundido() -> void:
+	var fundidos = root.get_node("Fundidos")
+	if fundidos.ocupado:
+		await fundidos.terminado
+
+
 func _esperar_escena() -> void:
+	await _esperar_fundido()
 	await process_frame
 	await process_frame
 
@@ -158,6 +165,7 @@ func _comprobar() -> void:
 		for boton in menu._opciones_menu():
 			assert(menu.get_global_rect().encloses(boton.get_global_rect()), "Un botón de pausa queda fuera de la pantalla.")
 		menu._guardar_partida()
+		await _esperar_fundido()
 		assert(menu.mensaje.text == "PARTIDA %d GUARDADA." % espacio)
 		assert(partidas.leer(espacio).jugadores[0].vida == espacio + 1)
 		assert(partidas.leer(espacio).nombre == "Equipo %d" % espacio)
@@ -228,16 +236,20 @@ func _comprobar() -> void:
 	var primera: Dictionary = partidas.leer(1)
 	var segunda: Dictionary = partidas.leer(2)
 	current_scene.espacios.get_child(0).get_node("Boton Eliminar").pressed.emit()
+	await _esperar_fundido()
 	assert(current_scene.confirmacion.visible)
 	assert(current_scene.get_viewport().gui_get_focus_owner().name == "Boton Cancelar")
 	assert(partidas.leer(1) == primera, "La X debe pedir confirmación antes de borrar.")
 	current_scene._seleccionar(2)
 	assert(current_scene.scene_file_path == "res://ui/seleccion_partidas.tscn")
 	current_scene._unhandled_input(cancelar)
+	await _esperar_fundido()
 	assert(not current_scene.confirmacion.visible and partidas.leer(1) == primera)
 	# También se puede liberar un espacio cuyo archivo esté dañado.
 	current_scene.espacios.get_child(2).get_node("Boton Eliminar").pressed.emit()
+	await _esperar_fundido()
 	current_scene.get_node("Confirmar Borrado/Panel Borrado/Boton Eliminar").pressed.emit()
+	await _esperar_fundido()
 	assert(not partidas.existe(3))
 	assert(current_scene.espacios.get_child(2).get_node("Boton Partida").text == "CREAR")
 	assert(not current_scene.espacios.get_child(2).get_node("Boton Eliminar").visible)
@@ -246,7 +258,9 @@ func _comprobar() -> void:
 	partidas.espacio_activo = 1
 	partidas.estado_pendiente = primera
 	current_scene.espacios.get_child(0).get_node("Boton Eliminar").pressed.emit()
+	await _esperar_fundido()
 	current_scene.get_node("Confirmar Borrado/Panel Borrado/Boton Eliminar").pressed.emit()
+	await _esperar_fundido()
 	assert(not partidas.existe(1))
 	assert(partidas.espacio_activo == 0 and partidas.estado_pendiente.is_empty())
 	assert(partidas.leer(2) == segunda, "Eliminar una partida no debe alterar las demás.")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brh2l2knscv5g"
-path="res://.godot/imported/Hoja de sprites del gólem de lava.png-38e83d9bb6a9de7957729c6d1cbb49a4.ctex"
+uid="uid://cn51eo7ljiead"
+path="res://.godot/imported/Hoja de sprite del gólem volcánico.png-a85a89db0a03fd74cf3d1779f31da98e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://personajes/enemigos_nivel2/jefe_nivel2/Hoja de sprites del gólem de lava.png"
-dest_files=["res://.godot/imported/Hoja de sprites del gólem de lava.png-38e83d9bb6a9de7957729c6d1cbb49a4.ctex"]
+source_file="res://personajes/enemigos_nivel2/jefe_nivel2/Hoja de sprite del gólem volcánico.png"
+dest_files=["res://.godot/imported/Hoja de sprite del gólem volcánico.png-a85a89db0a03fd74cf3d1779f31da98e.ctex"]
 
 [params]
 

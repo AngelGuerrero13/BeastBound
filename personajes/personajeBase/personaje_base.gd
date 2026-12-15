@@ -51,6 +51,7 @@ var _saltos_sin_voz := 1
 @onready var sprite: Sprite2D = $"Imagen Personaje"
 @onready var barra_carga: TextureProgressBar = $"Barra Ataque Cargado"
 @onready var sombra: Sprite2D = get_node_or_null("Sombra")
+@onready var apoyo_visual: Node2D = get_node_or_null("Apoyo Visual")
 
 # UI Jugador
 @export var retrato: Texture2D
@@ -82,6 +83,13 @@ func _ready() -> void:
 
 	if es_jugador:
 		add_to_group("Jugador")
+		if apoyo_visual != null:
+			# El apoyo permanece en el suelo mientras el dibujo sube al saltar.
+			apoyo_visual.position.y = $"Colision Sombra".position.y
+			sprite.reparent(apoyo_visual)
+			if sombra != null:
+				sombra.show_behind_parent = true
+				sombra.reparent(apoyo_visual)
 		if barra_vida_enemigo: barra_vida_enemigo.visible = false
 	else:
 
@@ -142,10 +150,13 @@ func manejar_ataque_cargado(delta: float) -> void:
 func puede_empezar_carga() -> bool:
 	return energia_actual >= costo_cargado and not esta_atacando and not esta_aturdido
 
+## Tiene la energía necesaria y terminó la recarga de la definitiva.
+func definitiva_lista() -> bool:
+	return es_jugador and espera_definitiva <= 0.0 and energia_definitiva >= costo_definitiva
+
 ## El jugador acaba de pulsar la definitiva y puede usarla.
 func definitiva_solicitada() -> bool:
-	return es_jugador and espera_definitiva <= 0.0 and energia_definitiva >= costo_definitiva \
-		and not (esta_atacando or esta_cargando or esta_aturdido) \
+	return definitiva_lista() and not (esta_atacando or esta_cargando or esta_aturdido) \
 		and Input.is_action_just_pressed(prefijo_input + "_ataque_definitivo")
 
 func acumular_energia(cantidad: float) -> void:
@@ -236,6 +247,8 @@ func manejar_gravedad_y_salto(delta: float) -> void:
 
 	if sprite:
 		sprite.position.y = -altura
+		if apoyo_visual != null:
+			sprite.position.y -= apoyo_visual.position.y
 
 	if sombra:
 		var escala_sombra = max(0.5, 1.0 - (altura / 350.0))

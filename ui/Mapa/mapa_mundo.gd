@@ -72,5 +72,9 @@ func entrar_al_nivel() -> void:
 	var destino := _ruta_nivel(indice_actual)
 	if destino.is_empty():
 		return
+	Fundidos.pasar(_cargar_nivel.bind(destino))
+
+
+func _cargar_nivel(destino: String) -> void:
 	if Progreso.cambiar_nivel(destino) != OK:
 		push_warning("No se pudo abrir " + destino)

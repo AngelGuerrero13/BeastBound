@@ -31,9 +31,26 @@ var _hacia_derecha := true
 
 func _ready() -> void:
 	super()
+	if apoyo_visual != null:
+		_usar_apoyo_en_animaciones()
 	animaciones.animation_started.connect(_orientar_sprite)
 	animaciones.animation_finished.connect(_al_terminar_animacion)
 	_orientar_sprite(&"idle")
+
+
+func _usar_apoyo_en_animaciones() -> void:
+	# Conserva las rutas de las animaciones editables en la escena.
+	var biblioteca := animaciones.get_animation_library(&"").duplicate(true) as AnimationLibrary
+	var ruta_sprite := get_path_to(sprite)
+	for nombre in biblioteca.get_animation_list():
+		var animacion := biblioteca.get_animation(nombre)
+		for pista in animacion.get_track_count():
+			var ruta := animacion.track_get_path(pista)
+			if ruta.get_concatenated_names() == &"Imagen Personaje":
+				animacion.track_set_path(pista, NodePath("%s:%s" % [ruta_sprite, ruta.get_concatenated_subnames()]))
+	animaciones.remove_animation_library(&"")
+	animaciones.add_animation_library(&"", biblioteca)
+	animaciones.play(&"idle")
 
 
 func voltear_hacia(dir_x: float) -> void:
@@ -150,7 +167,7 @@ func ejecutar_curacion() -> int:
 
 ## Parpadeo verde sobre el jugador curado.
 func _destello_curacion(jugador: Node2D) -> void:
-	var imagen := jugador.get_node_or_null("Imagen Personaje") as CanvasItem
+	var imagen := jugador.get("sprite") as CanvasItem
 	if imagen == null:
 		return
 	var destello := imagen.create_tween()

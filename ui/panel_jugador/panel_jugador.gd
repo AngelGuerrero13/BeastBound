@@ -20,6 +20,7 @@ const PERSONAJES := [
 @export var portadas: Array[Texture2D]
 
 const TIEMPO_GIRO := 0.24
+var personajes_disponibles: Array[int] = []
 var posicion_ruleta := 0.0
 var destino_ruleta := 0
 var giro: Tween
@@ -37,8 +38,9 @@ var giro: Tween
 @onready var imagen_pj: TextureRect = $VistaPersonaje/Ruleta/Portada
 @onready var portada_siguiente: TextureRect = $"VistaPersonaje/Ruleta/Portada siguiente"
 @onready var nombre_pj = $VistaPersonaje/MarcoNombre/Nombre
-@onready var mensaje_listo: Label = $ContenedorListo/MensajeListo
-@onready var icono_listo: Control = $ContenedorListo/IconoBoton
+@onready var efecto_listo: Control = $"Efecto Listo"
+@onready var animacion_confirmacion: AnimationPlayer = $"Animacion Listo"
+@onready var sonido_confirmacion: AudioStreamPlayer = $"Sonido Listo"
 @onready var flecha_arriba = $VistaPersonaje/FlechaArriba
 @onready var flecha_abajo = $VistaPersonaje/FlechaAbajo
 
@@ -46,7 +48,7 @@ func _ready():
 	animacion_boton.play("teclado")
 	animacion_listo.play("teclado")
 	Input.joy_connection_changed.connect(_al_cambiar_conexion_mando)
-	actualizar_ui()
+	actualizar_disponibles([])
 
 func iniciar_jugador(prefijo: String, device: int):
 	prefijo_input = prefijo
@@ -81,11 +83,12 @@ func _input(event):
 				_girar_ruleta(1)
 				
 			elif event.is_action_pressed(prefijo_input + "_unirse"):
-				estado_actual = Estado.LISTO
-				jugador_listo.emit(prefijo_input, true, indice_personaje_actual)
-				actualizar_ui()
+				if not personajes_disponibles.has(indice_personaje_actual):
+					return
+				_confirmar_personaje()
 				
 			elif event.is_action_pressed(prefijo_input + "_volver"):
+				get_viewport().set_input_as_handled()
 				estado_actual = Estado.ESPERANDO
 				jugador_salio.emit(prefijo_input)
 				prefijo_input = ""
@@ -93,14 +96,56 @@ func _input(event):
 				
 		Estado.LISTO:
 			if event.is_action_pressed(prefijo_input + "_volver"):
-				estado_actual = Estado.SELECCIONANDO
-				jugador_listo.emit(prefijo_input, false, 0)
-				actualizar_ui()
+				get_viewport().set_input_as_handled()
+				volver_a_elegir()
+
+
+func volver_a_elegir(notificar := true) -> void:
+	if estado_actual != Estado.LISTO:
+		return
+	estado_actual = Estado.SELECCIONANDO
+	if notificar:
+		jugador_listo.emit(prefijo_input, false, 0)
+	actualizar_ui()
+
+
+func _confirmar_personaje() -> void:
+	estado_actual = Estado.LISTO
+	actualizar_ui()
+	efecto_listo.show()
+	animacion_confirmacion.play(&"Confirmar")
+	animacion_confirmacion.advance(0.0)
+	sonido_confirmacion.play()
+	jugador_listo.emit(prefijo_input, true, indice_personaje_actual)
+
 
 # --- FUNCIONES DE INTERFAZ Y MANDOS ---
+func actualizar_disponibles(personajes_reservados: Array) -> void:
+	# La tarjeta confirmada se conserva en el panel de quien la eligió.
+	if estado_actual == Estado.LISTO:
+		return
+	var disponibles: Array[int] = []
+	for indice in PERSONAJES.size():
+		if indice not in personajes_reservados:
+			disponibles.append(indice)
+	if disponibles == personajes_disponibles:
+		return
+	personajes_disponibles = disponibles
+	if not personajes_disponibles.is_empty() and indice_personaje_actual not in personajes_disponibles:
+		# Avanza en el orden de la rueda desde la tarjeta que acaba de reservarse.
+		for paso in range(1, PERSONAJES.size()):
+			var candidato := posmod(indice_personaje_actual + paso, PERSONAJES.size())
+			if candidato in personajes_disponibles:
+				indice_personaje_actual = candidato
+				break
+	actualizar_ui()
+
+
 func _girar_ruleta(direccion: int) -> void:
+	if personajes_disponibles.size() <= 1:
+		return
 	destino_ruleta += direccion
-	indice_personaje_actual = posmod(destino_ruleta, PERSONAJES.size())
+	indice_personaje_actual = personajes_disponibles[posmod(destino_ruleta, personajes_disponibles.size())]
 	nombre_pj.text = PERSONAJES[indice_personaje_actual]
 	if giro:
 		giro.kill()
@@ -114,8 +159,14 @@ func _dibujar_ruleta(posicion: float) -> void:
 	var alto := ruleta.size.y
 	imagen_pj.position.y = -(posicion - anterior) * alto
 	portada_siguiente.position.y = imagen_pj.position.y + alto
-	_asignar_portada(imagen_pj, posmod(anterior, PERSONAJES.size()))
-	_asignar_portada(portada_siguiente, posmod(anterior + 1, PERSONAJES.size()))
+	if estado_actual == Estado.LISTO:
+		_asignar_portada(imagen_pj, indice_personaje_actual)
+		portada_siguiente.hide()
+	elif not personajes_disponibles.is_empty():
+		var cantidad := personajes_disponibles.size()
+		_asignar_portada(imagen_pj, personajes_disponibles[posmod(anterior, cantidad)])
+		_asignar_portada(portada_siguiente, personajes_disponibles[posmod(anterior + 1, cantidad)])
+		portada_siguiente.visible = cantidad > 1
 
 
 func _asignar_portada(nodo: TextureRect, indice: int) -> void:
@@ -129,25 +180,28 @@ func actualizar_ui():
 	if giro:
 		giro.kill()
 		giro = null
-	destino_ruleta = indice_personaje_actual
+	destino_ruleta = maxi(0, personajes_disponibles.find(indice_personaje_actual))
 	_dibujar_ruleta(float(destino_ruleta))
 	contenedor_unirse.hide()
 	vista_personaje.hide()
 	contenedor_listo.hide()
+	if estado_actual != Estado.LISTO and efecto_listo.visible:
+		animacion_confirmacion.play(&"RESET")
+		animacion_confirmacion.advance(0.0)
+		sonido_confirmacion.stop()
+		efecto_listo.hide()
 	
 	if estado_actual == Estado.ESPERANDO:
 		contenedor_unirse.show()
 		
-	elif estado_actual == Estado.SELECCIONANDO or estado_actual == Estado.LISTO:
+	elif estado_actual == Estado.LISTO or not personajes_disponibles.is_empty():
 		vista_personaje.show()
 		nombre_pj.text = PERSONAJES[indice_personaje_actual]
 
 		var eligiendo: bool = estado_actual == Estado.SELECCIONANDO
-		contenedor_listo.show()
-		mensaje_listo.text = "Confirmar" if eligiendo else "Listo"
-		icono_listo.visible = eligiendo
-		flecha_arriba.visible = eligiendo
-		flecha_abajo.visible = eligiendo
+		contenedor_listo.visible = eligiendo
+		flecha_arriba.visible = eligiendo and personajes_disponibles.size() > 1
+		flecha_abajo.visible = flecha_arriba.visible
 
 
 func _actualizar_icono(id_dispositivo: int):

@@ -1,0 +1,187 @@
+[gd_scene format=3 uid="uid://da8mwsvxski1c"]
+
+[ext_resource type="Script" uid="uid://0qvpg7rp0poh" path="res://personajes/enemigos_nivel2/jefe_nivel2/proyectil_magma.gd" id="1_wdbpn"]
+[ext_resource type="Texture2D" uid="uid://bq465b5of8ttn" path="res://personajes/enemigos_nivel2/jefe_nivel2/Sprite de roca volcánica en llamas.png" id="2_52oyt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v3lqf"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(69, 482, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i640e"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(369, 482, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g5u6d"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(669, 482, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8i2k"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(969, 482, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lviru"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1269, 482, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gitsl"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1569, 482, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jlm5t"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1869, 482, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a3j7s"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(69, 241, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_605ru"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(369, 241, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qvfm8"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(669, 241, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7y3bl"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(969, 241, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aqq1g"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1269, 241, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rbxvj"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1569, 241, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7rd6q"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1869, 241, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pcyb1"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(69, 0, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ln143"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(369, 0, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5fx8u"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(669, 0, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kd8xi"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(969, 0, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8lor"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1269, 0, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2ewi"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1569, 0, 300, 241)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qexuv"]
+atlas = ExtResource("2_52oyt")
+region = Rect2(1869, 0, 300, 241)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wdbpn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v3lqf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i640e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g5u6d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8i2k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lviru")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gitsl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jlm5t")
+}],
+"loop": 0,
+"name": &"desvanecer_magma",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a3j7s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_605ru")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qvfm8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7y3bl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aqq1g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rbxvj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7rd6q")
+}],
+"loop": 0,
+"name": &"impacto_magma",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pcyb1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ln143")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5fx8u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kd8xi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a8lor")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2ewi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qexuv")
+}],
+"loop": 1,
+"name": &"vuelo_magma",
+"speed": 12.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1lhjd"]
+radius = 18.0
+
+[node name="ProyectilMagma" type="Node2D" unique_id=974618194]
+script = ExtResource("1_wdbpn")
+
+[node name="Magma" type="AnimatedSprite2D" parent="." unique_id=548577715]
+scale = Vector2(0.1, 0.1)
+sprite_frames = SubResource("SpriteFrames_wdbpn")
+animation = &"desvanecer_magma"
+
+[node name="IndicadorCaida" type="Polygon2D" parent="." unique_id=509957023]
+
+[node name="AreaImpacto" type="Area2D" parent="." unique_id=1676790407]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaImpacto" unique_id=859497288]
+shape = SubResource("CircleShape2D_1lhjd")

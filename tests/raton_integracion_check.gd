@@ -49,7 +49,7 @@ func _comprobar() -> void:
 				raton = jugador
 		assert(raton != null, "La selección 3 debe crear el ratón en cada nivel.")
 		assert(raton.scene_file_path == escena.resource_path)
-		assert(raton.is_visible_in_tree() and raton.get_node("Imagen Personaje/Animacion Raton").is_visible_in_tree())
+		assert(raton.is_visible_in_tree() and raton.animacion_raton.is_visible_in_tree())
 		raton.global_position = Vector2(250, 140)
 		await _esperar()
 		var inicio := raton.position

@@ -12,6 +12,7 @@ size = Vector2(1261, 16)
 size = Vector2(16, 140.5)
 
 [node name="NivelBase" type="Node2D" unique_id=76547120]
+y_sort_enabled = true
 script = ExtResource("1_cw823")
 
 [node name="Ambiente" type="Node2D" parent="." unique_id=1051767340]

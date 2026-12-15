@@ -86,9 +86,14 @@ stream_0/weight = 1.0
 stream_1/stream = ExtResource("dano_2")
 stream_1/weight = 1.0
 
+[sub_resource type="ConvexPolygonShape2D" id="Huella_Botas"]
+points = PackedVector2Array(-9, -2.75, 9, -2.75, 11, -1.25, 11, 1.25, 9, 2.75, -9, 2.75, -11, 1.25, -11, -1.25)
+
 [node name="Tanque" unique_id=1382673604 groups=["Jugador"] instance=ExtResource("1_ltgak")]
+y_sort_enabled = true
 collision_layer = 2
-collision_mask = 5
+collision_mask = 7
+motion_mode = 1
 script = ExtResource("2_wd2uv")
 tiempo_anticipacion_golpe = 0.15
 velocidad_embestida = 400.0
@@ -138,7 +143,9 @@ texture = ExtResource("4_nkr18")
 shape = SubResource("RectangleShape2D_g3u5t")
 
 [node name="Colision Sombra" parent="." index="3" unique_id=1812325256]
-position = Vector2(2, 25)
+editor_description = "Huella centrada en las botas para el contacto entre personajes."
+position = Vector2(2, 23)
+shape = SubResource("Huella_Botas")
 
 [node name="HitBox" parent="." index="4" unique_id=1019743775]
 collision_mask = 29
@@ -195,3 +202,6 @@ volume_db = -9.0
 max_distance = 650.0
 attenuation = 0.75
 bus = &"Efectos"
+
+[node name="Apoyo Visual" type="Node2D" parent="."]
+editor_description = "El dibujo se ordena por el apoyo de los pies en el suelo."
