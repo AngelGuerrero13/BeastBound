@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://di2623p60lpat" path="res://personajes/enemigoBasico/enemigo_basico.tscn" id="1_epk3d"]
 [ext_resource type="Script" uid="uid://bna71o75yb22n" path="res://personajes/enemigos_nivel2/jefe_nivel2/jefe_nivel_2.gd" id="2_0exwo"]
 [ext_resource type="Script" uid="uid://d3u0yqjivhhge" path="res://personajes/enemigos_nivel2/jefe_nivel2/hit_box.gd" id="3_6jey6"]
+[ext_resource type="PackedScene" uid="uid://da8mwsvxski1c" path="res://personajes/enemigos_nivel2/jefe_nivel2/proyectil_magma.tscn" id="3_fa5bo"]
 [ext_resource type="Script" uid="uid://lut1soiocjyy" path="res://personajes/enemigos_nivel2/jefe_nivel2/nucleo_talus.gd" id="3_hqimr"]
 [ext_resource type="Texture2D" uid="uid://cb78crjdfm5wr" path="res://personajes/enemigos_nivel2/jefe_nivel2/Hoja de sprites_ ataque del golem de lava.png" id="3_nae25"]
 [ext_resource type="Texture2D" uid="uid://e4am5koxcvty" path="res://personajes/enemigos_nivel2/jefe_nivel2/Despertar del gólem de roca.png" id="3_svrek"]
@@ -632,9 +633,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_e85er")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"ataque_lava",
-"speed": 5.0
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -673,9 +674,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_hnble")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"ataque_piedra",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -845,9 +846,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_b7nd7")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"lanzar_lava",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -1046,9 +1047,26 @@ alto_patruya = 140.0
 velocidad_patruya = 35.0
 probabilidad_vertical = 0.3
 pausa_patruya = 0.5
+escena_magma = ExtResource("3_fa5bo")
+cantidad_magma = 6
+distancia_minima_magma = 35.0
+distancia_maxima_magma = 120.0
+vida_piedra = 100
+dano_piedra = 3
 reduccion_dano_cuerpo = 0.9
+velocidad_piedra = 30.0
+umbral_transformacion = 0.4
+dano_lava = 5
+reduccion_dano_lava = 0.95
 velocidad_fase_2 = 30.0
-distancia_entre_charcos = 20.0
+distancia_deteccion = 120.0
+distancia_abandono = 180.0
+alcance_golpe = 45.0
+alcance_erupcion = 120.0
+cooldown_golpe_piedra = 1.5
+cooldown_golpe_lava = 1.0
+cooldown_erupcion = 5.0
+distancia_entre_charcos = 35.0
 separacion_enemigos = 32.0
 separacion_jugador = 26.0
 fuerza_separacion = 90.0
@@ -1067,8 +1085,7 @@ scale = Vector2(2.357145, 1.5)
 position = Vector2(-1.9999998, -34.000004)
 scale = Vector2(0.2, 0.2)
 sprite_frames = SubResource("SpriteFrames_nae25")
-animation = &"muerte"
-frame_progress = 0.61140996
+animation = &"lanzar_lava"
 
 [node name="Imagen Personaje" parent="." index="2" unique_id=647587542]
 z_index = 1
@@ -1116,3 +1133,6 @@ shape = SubResource("CircleShape2D_851il")
 offset_top = -60.0
 offset_right = 42.0
 offset_bottom = -42.0
+
+[connection signal="animation_finished" from="AnimacionTalus" to="." method="_on_animacion_talus_animation_finished"]
+[connection signal="frame_changed" from="AnimacionTalus" to="." method="_on_animacion_talus_frame_changed"]
