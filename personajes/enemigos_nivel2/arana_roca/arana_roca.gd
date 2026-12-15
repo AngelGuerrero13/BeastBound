@@ -1,10 +1,11 @@
 extends "res://personajes/personajeBase/personaje_base.gd"
 
-const PASOS_Y_ZARPAZO := preload("res://personajes/enemigos_nivel2/arana_roca/arana_animaciones.png")
-@onready var _textura_rodar: Texture2D = $"Imagen Personaje".texture
+const TIEMPO_ENROLLAR := 0.35
+@onready var _textura_pasos: Texture2D = $"Imagen Personaje".texture
 
 enum Estado { PATRULLA, ENROLLANDO, EMBESTIDA, ZARPAZO, RECUPERANDO, MUERTA }
 
+@export var textura_rodar: Texture2D
 @export var radio_vision := 120.0
 @export var recorrido := Vector2(80, 0)
 @export var rapidez_embestida := 210.0
@@ -56,7 +57,8 @@ func _physics_process(delta: float) -> void:
 			if move_and_slide() or visible_paso != paso or global_position.distance_to(destino) < 1.0:
 				de_vuelta = not de_vuelta
 		Estado.ENROLLANDO:
-			if reloj >= 0.35:
+			sprite.frame = mini(3, int(reloj * 4.0 / TIEMPO_ENROLLAR))
+			if reloj >= TIEMPO_ENROLLAR:
 				if not is_instance_valid(objetivo) or not _visible(objetivo):
 					_cambiar(Estado.RECUPERANDO)
 					return
@@ -85,6 +87,7 @@ func _physics_process(delta: float) -> void:
 			# El evento de daño original sigue en la pista de Zarpazo (0,23 s).
 			sprite.frame = 8 + mini(7, int(animaciones.current_animation_position * 4.0 / 0.23))
 		Estado.RECUPERANDO:
+			sprite.frame = maxi(0, 2 - int(reloj * 9.0))
 			_apartarse(delta)
 			if reloj >= 0.55:
 				_cambiar(Estado.PATRULLA)
@@ -135,7 +138,7 @@ func _buscar_jugador() -> Node2D:
 
 func _usar_hoja_animada(activa: bool) -> void:
 	sprite.frame = 0
-	sprite.texture = PASOS_Y_ZARPAZO if activa else _textura_rodar
+	sprite.texture = _textura_pasos if activa else textura_rodar
 	sprite.hframes = 8 if activa else 4
 	sprite.vframes = 2 if activa else 1
 
@@ -154,7 +157,9 @@ func _cambiar(nuevo: Estado) -> void:
 	match nuevo:
 		Estado.PATRULLA:
 			sprite.frame = 0
-		Estado.ENROLLANDO, Estado.RECUPERANDO:
+		Estado.ENROLLANDO:
+			sprite.frame = 0
+		Estado.RECUPERANDO:
 			sprite.frame = 2
 		Estado.EMBESTIDA:
 			sprite.frame = 3
@@ -165,6 +170,7 @@ func _cambiar(nuevo: Estado) -> void:
 			sprite.frame = 8
 			animaciones.play(&"Zarpazo")
 		Estado.MUERTA:
+			giro.rotation = 0.0
 			animaciones.play(&"Muerte")
 
 func _es_jugador_vivo(jugador: Node2D) -> bool:
