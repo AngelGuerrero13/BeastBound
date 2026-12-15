@@ -10,6 +10,7 @@ enum Estado {
 	DETECTANDO,
 	ATACANDO,
 	RECUPERANDO,
+	RECIBIENDO_DANO,
 	MURIENDO
 }
 
@@ -104,7 +105,8 @@ var tween_aviso: Tween
 
 var tween_golpe: Tween
 var escala_arbusto: Vector2
-
+var estado_anterior: Estado
+var tiempo_estado_anterior: float = 0.0
 # ==========================================
 # NODOS
 # ==========================================
@@ -246,7 +248,15 @@ func _physics_process(delta: float) -> void:
 					estado = Estado.DETECTANDO
 				else:
 					estado = Estado.PATRULLANDO
+		Estado.RECIBIENDO_DANO:
 
+			velocity = Vector2.ZERO
+			tiempo_estado -= delta
+
+			if tiempo_estado <= 0.0:
+				estado = estado_anterior
+				tiempo_estado = tiempo_estado_anterior
+				animacion_arbusto.play("reposo")
 	move_and_slide()
 
 	# Evitar quedarse caminando contra una pared.
@@ -403,6 +413,11 @@ func configurar_animaciones() -> void:
 	frames.set_animation_loop("ataque raices", false)
 	frames.set_animation_loop("ataque esporas", false)
 
+	frames.set_animation_loop("recibir daño", false)
+	frames.set_animation_loop("muerte", false)
+
+	frames.set_animation_speed("recibir daño", 18.0)
+	frames.set_animation_speed("muerte", 5.0)
 
 func obtener_duracion_animacion(nombre: String) -> float:
 
@@ -863,23 +878,41 @@ func recibir_dano(cantidad: int) -> void:
 ## es un jefe y no se le puede encadenar.
 func reaccionar_al_golpe() -> void:
 
+	if vida <= 0 or estado == Estado.MURIENDO:
+		return
+
 	if tween_golpe:
 		tween_golpe.kill()
 
 	animacion_arbusto.self_modulate = color_golpe
-	animacion_arbusto.scale = escala_arbusto * Vector2(
-		1.0 + aplastamiento_golpe, 1.0 - aplastamiento_golpe
+
+	tween_golpe = create_tween()
+
+	tween_golpe.tween_property(
+		animacion_arbusto,
+		"self_modulate",
+		Color.WHITE,
+		duracion_golpe
 	)
 
-	tween_golpe = create_tween().set_parallel()
-	tween_golpe.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween_golpe.tween_property(
-		animacion_arbusto, "self_modulate", Color.WHITE, duracion_golpe
-	)
-	tween_golpe.tween_property(
-		animacion_arbusto, "scale", escala_arbusto, duracion_golpe
-	)
+	# No interrumpir ataques.
+	if estado == Estado.ATACANDO:
+		return
 
+	# No reiniciar la animación con golpes consecutivos.
+	if estado == Estado.RECIBIENDO_DANO:
+		return
+
+	estado_anterior = estado
+	tiempo_estado_anterior = tiempo_estado
+
+	estado = Estado.RECIBIENDO_DANO
+	velocity = Vector2.ZERO
+
+	animacion_arbusto.stop()
+	animacion_arbusto.play("recibir daño")
+
+	tiempo_estado = obtener_duracion_animacion("recibir daño")
 
 # ==========================================
 # MUERTE DEL JEFE
@@ -896,8 +929,13 @@ func morir() -> void:
 	esta_atacando = false
 	velocity = Vector2.ZERO
 
-	animacion_arbusto.stop()
 	ocultar_aviso_raices()
+
+	if tween_golpe:
+		tween_golpe.kill()
+
+	animacion_arbusto.self_modulate = Color.WHITE
+	animacion_arbusto.scale = escala_arbusto
 
 	collision_layer = 0
 	collision_mask = 0
@@ -905,7 +943,17 @@ func morir() -> void:
 	$HitBox.set_deferred("monitoring", false)
 	$HitBox.set_deferred("monitorable", false)
 
+	animacion_arbusto.stop()
+	animacion_arbusto.play("muerte")
+
+	await animacion_arbusto.animation_finished
+
+	interfaz_jefe.visible = false
+
 	print("¡El Arbusto Jefe ha sido derrotado!")
+
+	ha_muerto.emit()
+	await get_tree().create_timer(2.0).timeout
 
 	var tween = create_tween()
 
@@ -918,12 +966,7 @@ func morir() -> void:
 
 	await tween.finished
 
-	interfaz_jefe.visible = false
-
-	ha_muerto.emit()
-
 	queue_free()
-
 
 func jefe_activo() -> bool:
 

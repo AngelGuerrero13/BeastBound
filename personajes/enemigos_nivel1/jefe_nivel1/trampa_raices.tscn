@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://c2aqlsdd2l2pd"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1lhjd"]
+
+[node name="TrampaRaices" type="Node2D" unique_id=1235969886]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=687865880]
+
+[node name="Area2D" type="Area2D" parent="." unique_id=847282972]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1822252302]
+shape = SubResource("CircleShape2D_1lhjd")
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=638769885]
