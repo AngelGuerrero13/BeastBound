@@ -1,58 +1,152 @@
 <div align="center">
 
 # BeastBound
-> **Un proyecto desarrollado por Sixglitch**
 
-*Un juego Beat 'em up cooperativo donde un grupo de héroes avanza por niveles lineales enfrentando oleadas de enemigos. El enfoque principal está en la recolección de recompensas aleatorias para fortalecer a los personajes antes de enfrentarse a los jefes de cada escenario.*
+**Un proyecto desarrollado por Sixglitch**
+
+*Beat 'em up cooperativo en 2.5D para 1 a 4 jugadores. Un grupo de guerreros animales cruza territorio enemigo, oleada tras oleada, para rescatar a su rey y liberar a su pueblo.*
 
 </div>
 
 ---
 
-## 📖 Historia
-En un mundo pacífico, una aldea de animales antropomórficos es atacada por humanos, quienes secuestran a sus habitantes para llevarlos a la gran ciudad, domesticarlos y comercializarlos como mascotas. Un grupo de héroes decide infiltrarse en el territorio humano para rescatar a su pueblo y su rey. 
+## Contenido
 
-A lo largo de los escenarios, deben asaltar diversas tiendas de mascotas urbanas enfrentándose a cuidadores, guardias y animales no antropomórficos entrenados. La misión culmina en el rescate de su rey, un espécimen exótico y altamente cotizado. La narrativa cuenta con variaciones en el desenlace final según la cantidad total de aldeanos que el equipo logre salvar en los tramos de escape de los minijuegos.
+- [Historia](#historia)
+- [Estado del proyecto](#estado-del-proyecto)
+- [Cómo ejecutar el juego](#cómo-ejecutar-el-juego)
+- [Jugabilidad](#jugabilidad)
+- [Personajes](#personajes)
+- [Controles](#controles)
+- [Niveles y enemigos](#niveles-y-enemigos)
+- [Partidas guardadas](#partidas-guardadas)
+- [Mecánicas planificadas](#mecánicas-planificadas)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Pruebas automáticas](#pruebas-automáticas)
+- [Créditos](#créditos)
 
-## ⚙️ Mecanismo
-El juego se estructura mediante niveles lineales con desplazamiento lateral y profundidad en 2.5D, simulando pasillos, calles y tiendas de mascotas urbanas. El avance se gestiona por tramos cerrados donde la pantalla se bloquea temporalmente hasta derrotar a las oleadas de enemigos comunes y sub-jefes más resistentes. 
+## Historia
 
-El sistema ajusta dinámicamente la dificultad (densidad de enemigos y presencia de armas) según la cantidad de jugadores activos. Al final de cada nivel, tras derrotar a los captores y alcanzar al grupo de aldeanos enjaulados, se activa un evento especial de rescate: una ruleta selecciona aleatoriamente a un único integrante para ejecutar un minijuego de escape o escolta. Si el jugador completa la prueba, los aldeanos se salvan; si falla, ese grupo se pierde, impactando directamente el final de la historia.
+En un mundo de magia y seres fantásticos, dos reinos comparten una misma isla, separados por un gran abismo y unidos por una ruta comercial marítima:
 
-## 🎮 Jugabilidad
-Combate cooperativo en tiempo real enfocado en la coordinación y la distribución del espacio en pantalla. Los jugadores deben gestionar a los rivales combinando ataques directos, control del eje vertical y uso de armas recogidas del entorno para enfrentar a enemigos básicos y oponentes acorazados. La experiencia premia la sinergia del equipo, obligando a los integrantes a cubrirse mutuamente las espaldas, priorizar objetivos peligrosos y comunicarse constantemente, tanto en peleas intensas como en las pruebas individuales.
+| Reino | Habitantes | Gobernante | Carácter |
+| :--- | :--- | :--- | :--- |
+| **Bestalia** | Animales antropomórficos | Rey Kaelen | Agrícola y ganadero. Construcciones de roca y madera entre tierras fértiles, junto a la pradera y el bosque encantado. Comercia alimentos. |
+| **Prodigia** | Monstruos | Rey Gólgotar, destituido por su hijo Dórogar | Militar e industrial. Se alza sobre roca volcánica, rica en acero y carbón. Comercia herramientas y armas. |
 
-## 📈 Sistemas de Progresión
-El sistema combina personalización por capas al inicio con una progresión táctica durante la partida:
+Ambos pueblos vivieron en paz hasta que Dórogar, primogénito de Gólgotar, dio un golpe de Estado contra su padre. El nuevo rey quiere apoderarse de los recursos de Bestalia y esclavizar a sus habitantes para conquistar después las islas vecinas.
 
-* **Personalización y arquetipo inicial:** Al comenzar, el jugador selecciona el tipo de personaje (animal antropomórfico) que cuenta con una clase unica (Tanque,Guerrero,Luchador,Asesino,Tirador,Mago).
-* **Orbes de poder exclusivos:** Al derrotar sub-jefes, estos sueltan orbes elementales o de soporte (ej. curación). Solo un jugador puede recogerlo, distribuyendo responsabilidades clave. Los efectos se adaptan y canalizan según el tipo de arma que porte el personaje.
-* **Economía y encantamiento de armas:** Objetos y habilidades secundarias pueden venderse por piedras especiales de mejora. Mediante encantamiento progresivo, estas piedras permiten subir de nivel y otorgar efectos adicionales al arma principal a lo largo de la aventura.
+Con engaños, Dórogar invita a Kaelen a Prodigia, lo toma como rehén y ataca Bestalia. Los mejores guerreros del reino no pueden defenderla: estaban lejos, en una expedición para contactar con otros reinos. Al volver encuentran su hogar destruido, a su rey cautivo y a parte de su pueblo raptado. Así comienza su viaje hacia Prodigia para rescatarlos y poner fin a la tiranía de Dórogar.
 
-## ⌨️ Controles
-El esquema de control está diseñado para ser directo pero con capas de habilidad técnica, adaptable tanto a teclado como a mando:
+## Estado del proyecto
 
-| Acción | Input / Botón | Descripción |
-| :--- | :--- | :--- |
-| **Movimiento** | Direccional | Control en 8 direcciones (arriba, abajo, izquierda, derecha y diagonales combinando dos). |
-| **Acción 1** | Ataque Principal / Arma | Ejecuta el combo básico. Al mejorar el arma, permite combos rápidos (pulsaciones) o ataques cargados (mantener presionado). |
-| **Acción 2** | Ataque Especial Cargado | Desata una habilidad potente del arma que se carga al conectar golpes básicos. |
-| **Acción 3 y 4**| Habilidades / Orbes | Ranuras secundarias asignadas para activar los poderes y efectos de los orbes recolectados. |
+El juego está **en desarrollo**. Estado actual de cada parte:
 
-## 👥 Multijugador Cooperativo
-Modalidad local en pantalla compartida, diseñado para jugarse en solitario o en grupos de hasta 2 integrantes (con base técnica escalable para 4 jugadores en futuras actualizaciones). 
+| Parte | Estado |
+| :--- | :--- |
+| Menú, ajustes, tres partidas guardadas, selección de personajes y mapa | Jugable |
+| Cooperativo local de 1 a 4 jugadores | Jugable |
+| Cuatro clases con ataque normal, cargado y definitivo | Jugable |
+| Tutorial | Jugable |
+| Nivel 1: cinco oleadas y jefe | Jugable |
+| Nivel 2 | En desarrollo: escenario y una oleada; su jefe existe como escena, pero aún no está conectado al nivel |
+| Nivel 3 | Próximamente: aparece bloqueado en el mapa |
 
-**Mecánica de Reanimación:** Si un jugador cae en combate, la batalla continúa y se inicia un temporizador de cuenta regresiva (ej. 15 segundos). Los compañeros restantes deben acercarse al cuerpo y utilizar un ítem de reanimación obligatorio, lo cual congela brevemente el entorno para completar el rescate. Si el tiempo expira sin reanimarlo, el jugador muere definitivamente, provocando la derrota del equipo entero.
+## Cómo ejecutar el juego
 
-## 🏆 Condiciones de Victoria y Derrota
-* **Victoria:** Superar todos los escenarios, vencer a los jefes de cada tienda y derrotar al jefe final para liberar al rey. El resultado variará entre un *final perfecto* (todos los aldeanos rescatados) o un *final agridulce* (si algunos grupos se perdieron).
-* **Derrota:** Quedarse sin vida todo el grupo o no lograr reanimar a un compañero caído antes de que finalice la cuenta regresiva. Obliga a reiniciar desde el último punto de control (checkpoint) o repetir el nivel completo.
+Necesitas [Godot](https://godotengine.org/) 4.7.
 
----
+1. Clona el repositorio:
 
-<div align="center">
+   ```bash
+   git clone https://github.com/AngelGuerrero13/BeastBound.git
+   ```
 
-*Equipo Sixglitch: Javiera Maluenda | Jorge Muñoz | Priscilla Álvarez | Constanza Araya | Ángel Guerrero | Renato Martínez*
+2. En Godot, elige **Importar** y selecciona el archivo `project.godot`.
+3. Espera a que termine la importación de recursos y pulsa **F5**.
 
-</div>
+Para probar solo la escena abierta, por ejemplo un nivel, usa **F6**.
 
+## Jugabilidad
+
+El recorrido de una partida es: menú principal, elección de partida, selección de personajes, mapa y nivel.
+
+- **Combate con profundidad:** los personajes se mueven en ocho direcciones y saltan. Importa tanto el ataque como la posición en el escenario.
+- **Oleadas:** al comenzar un combate la cámara se bloquea. Cuando cae el último enemigo, la cámara se libera y un cartel indica que se puede avanzar.
+- **Energía:** cada ataque normal que acierta llena dos reservas, una para el ataque cargado y otra para la definitiva. Tras usar la definitiva hay que esperar entre 10 y 15 segundos, según la clase, antes de volver a llenarla.
+- **Avance en equipo:** para salir del Nivel 1 y de la arena del jefe, todos los jugadores vivos deben llegar a la salida. La vida y la energía se conservan en el siguiente.
+- **Jugadores caídos:** si alguien cae, el resto continúa. Al pasar de nivel, vuelve con la mitad de su vida máxima.
+- **Derrota:** ocurre cuando caen todos los jugadores. Se puede reiniciar el nivel o volver al menú principal.
+
+## Personajes
+
+Cada jugador elige un personaje distinto; no se pueden repetir dentro del equipo.
+
+| Personaje | Clase | Ataque cargado | Definitiva |
+| :--- | :--- | :--- | :--- |
+| **Mapache** | Tanque | Embestida que aturde | Escudo temporal que evita el daño y detiene proyectiles |
+| **Croakus**, el sapo | Mago | Bola mágica potenciada | Cura a los aliados cercanos |
+| **Nutria** | Guerrero | Golpe de daño aumentado | Daño en área a su alrededor |
+| **Ratón** | Tirador | Abanico de flechas | Flecha especial que empuja y envenena |
+
+## Controles
+
+El jugador 1 puede usar teclado y ratón o mando; el jugador 2, teclado o mando; los jugadores 3 y 4, mando.
+
+| Acción | Jugador 1 | Jugador 2 | Mando (disposición Xbox) |
+| :--- | :--- | :--- | :--- |
+| **Moverse** | W A S D | Flechas o I J K L | Stick izquierdo |
+| **Saltar** | Espacio | N | A |
+| **Ataque normal** | Clic izquierdo | T | X o RB |
+| **Ataque cargado** | Mantener clic derecho | Mantener Y | Mantener B o LB |
+| **Definitiva** | Ctrl | Solo con mando | Y |
+| **Unirse / confirmar** | Enter | Espacio | A |
+| **Volver** (selección de personajes) | Retroceso | Tab | B |
+| **Pausa** | Escape | Escape | Start |
+
+El ataque cargado del Tanque se mantiene para cargar y se suelta para embestir.
+
+En **Ajustes** se pueden reasignar las teclas del jugador 1 (excepto la definitiva), cambiar los volúmenes y elegir el modo de pantalla.
+
+## Niveles y enemigos
+
+| Nivel | Escenario | Enemigos | Jefe |
+| :--- | :--- | :--- | :--- |
+| **Tutorial** | Granero | Espantapájaros de práctica | Ninguno |
+| **Nivel 1** | Bosque | Hongos cuerpo a cuerpo, tirador, explosivo y tanque | Arbusto gigante, con ataques de espinas, esporas y raíces |
+| **Nivel 2** | Terreno volcánico de roca y lava | Volador, araña, escorpión | Talus, un gólem con fase de piedra y fase de lava |
+
+El Escorpión y la Araña Roca también están creados para el Nivel 2, pero todavía no aparecen en sus oleadas.
+
+## Partidas guardadas
+
+Hay tres espacios independientes, cada uno con el nombre del equipo, el nivel y el avance. Se guarda desde el menú de pausa con **Guardar partida**; volver al menú principal no guarda automáticamente.
+
+Se conservan el nivel y la posición y vida de cada jugador. Los enemigos y las oleadas se reinician al cargar.
+
+## Estructura del repositorio
+
+| Ruta | Contenido |
+| :--- | :--- |
+| [`assets/`](assets) | Arte, música y efectos de sonido |
+| [`niveles/`](niveles) | Tutorial, niveles, plantillas, puntos de aparición y progreso entre niveles |
+| [`personajes/`](personajes) | Personaje base, clases jugables, enemigos y jefes |
+| [`ui/`](ui) | Menús, mapa, selección de personajes, HUD, ajustes y partidas |
+| [`tests/`](tests) | Pruebas automáticas |
+
+Documentación para el equipo:
+
+- [Dónde editar en Godot](EDITAR_GODOT.md): nodos y escenas de niveles, personajes y menús.
+- [Menús](ui/README.md): pantallas, ajustes y guardado.
+- [Tutorial](niveles/tutorial/README.md): escena y decoración del granero.
+- [Preferencias de trabajo](AGENTS.md): convenciones para escenas, nodos y scripts.
+
+## Pruebas automáticas
+
+Los scripts de [`tests/`](tests) comprueban, entre otras cosas, los niveles, las partidas, la energía, el HUD y la selección de personajes. Se ejecutan con una carpeta de datos aislada para no tocar las partidas reales. Las instrucciones para Windows y Linux están en [tests/README.md](tests/README.md).
+
+## Créditos
+
+**Equipo Sixglitch:** Javiera Maluenda, Jorge Muñoz, Priscilla Álvarez, Constanza Araya, Ángel Guerrero y Renato Martínez.
+
+Parte de la interfaz usa el paquete gratuito [Sprout Lands UI](https://cupnooble.itch.io/sprout-lands-asset-pack) de Cup Nooble, cuya licencia solo permite proyectos no comerciales. Sus condiciones están en [read_me.txt](assets/art/ui/Sprout%20Lands%20-%20UI%20Pack%20-%20Basic%20pack/read_me.txt).
