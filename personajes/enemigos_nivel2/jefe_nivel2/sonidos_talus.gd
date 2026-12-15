@@ -58,8 +58,8 @@ func _al_dar_paso() -> void:
 	if not lava and animacion.animation != &"caminar":
 		return
 	# Los pies se apoyan en fotogramas distintos en las dos hojas de sprites.
-	var contacto := 1 if lava else 3
-	if animacion.frame % 6 == contacto:
+	var contactos := [1, 7] if lava else [0, 5]
+	if animacion.frame in contactos:
 		pasos.pitch_scale = 0.91 if lava else 1.0
 		pasos.play()
 

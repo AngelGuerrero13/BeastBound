@@ -26,7 +26,7 @@ enum Accion {
 
 ## Fotograma de cada ataque en el que hace efecto.
 const FOTOGRAMA_IMPACTO := {
-	"ataque_piedra": 7,
+	"ataque_piedra": 3,
 	"ataque_lava": 6,
 	"lanzar_lava": 6
 }
