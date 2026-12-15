@@ -2,9 +2,6 @@
 
 [ext_resource type="Script" path="res://ui/Mapa/mapa_mundo.gd" id="1_mapa"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/mapa/mapa_reinos.png" id="2_fondo"]
-[ext_resource type="PackedScene" path="res://niveles/tutorial/tutorial.tscn" id="3_entrenamiento"]
-[ext_resource type="PackedScene" path="res://niveles/nivel 1/nivel_oleda_1.tscn" id="4_nivel_1"]
-[ext_resource type="PackedScene" path="res://niveles/nivel 2/nivel_oleada_2.tscn" id="5_nivel_2"]
 [ext_resource type="Texture2D" uid="uid://d4i7662nva6tp" path="res://assets/art/ui/mapa/botonNivel.png" id="6_boton"]
 [ext_resource type="Texture2D" uid="uid://dn3f40umdpg3c" path="res://assets/art/ui/mapa/botonNivel2.png" id="7_boton"]
 
@@ -66,7 +63,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_mapa")
-escenas_niveles = Array[PackedScene]([ExtResource("3_entrenamiento"), ExtResource("4_nivel_1"), ExtResource("5_nivel_2"), null])
+rutas_niveles = Array[String](["res://niveles/tutorial/tutorial.tscn", "res://niveles/nivel 1/nivel_oleda_1.tscn", "res://niveles/nivel 2/nivel_oleada_2.tscn", ""])
 
 [node name="Encuadre" type="AspectRatioContainer" parent="."]
 layout_mode = 1

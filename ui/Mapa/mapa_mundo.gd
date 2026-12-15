@@ -1,6 +1,7 @@
 extends Control
 
-@export var escenas_niveles: Array[PackedScene]
+## Rutas en el mismo orden que los marcadores. Cada escena se carga al confirmar su botón.
+@export_file("*.tscn") var rutas_niveles: Array[String] = []
 
 @onready var marcadores: Node = $"Encuadre/Tablero/Marcadores"
 
@@ -13,7 +14,8 @@ var escala_activa := false
 func _ready() -> void:
 	for indice in marcadores.get_child_count():
 		var boton := marcadores.get_child(indice) as Button
-		boton.disabled = indice >= escenas_niveles.size() or escenas_niveles[indice] == null
+		var ruta := _ruta_nivel(indice)
+		boton.disabled = ruta.is_empty() or not ResourceLoader.exists(ruta, "PackedScene")
 		var icono := boton.get_node("Icono") as AnimatedSprite2D
 		icono.self_modulate = Color(0.62, 0.62, 0.62) if boton.disabled else Color.WHITE
 		boton.focus_entered.connect(_seleccionar.bind(indice))
@@ -60,9 +62,15 @@ func _abrir(indice: int) -> void:
 	entrar_al_nivel()
 
 
+func _ruta_nivel(indice: int) -> String:
+	if indice < 0 or indice >= rutas_niveles.size():
+		return ""
+	return rutas_niveles[indice]
+
+
 func entrar_al_nivel() -> void:
-	if indice_actual >= escenas_niveles.size() or escenas_niveles[indice_actual] == null:
+	var destino := _ruta_nivel(indice_actual)
+	if destino.is_empty():
 		return
-	var destino := escenas_niveles[indice_actual].resource_path
 	if Progreso.cambiar_nivel(destino) != OK:
 		push_warning("No se pudo abrir " + destino)
