@@ -19,18 +19,41 @@ extends "res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel_1).gd"
 
 const NOMBRE_TIMER_VENENO := "VenenoEscorpion"
 
+var _salio_polvo := false
 var _paso_visual := 0.0
 var _reloj_tenazas := -1.0
 
 var punto_origen: Vector2
 var direccion_patrulla: float = 1.0
 
+var _entrando := true
+var _muriendo := false
+
 func _ready() -> void:
 	super()
 	punto_origen = global_position
 	hitbox_aguijon.set_deferred("disabled", true)
 
+	$"Colision Sombra".disabled = true
+	$HitBox.monitorable = false
+	barra_vida_enemigo.modulate.a = 0.0
+	$"Sonido Entrada".play()
+	_entrada(0.0)
+	var llegada := create_tween()
+	llegada.tween_method(_entrada, 0.0, 1.0, 0.82)
+	await llegada.finished
+	_entrando = false
+	$"Colision Sombra".set_deferred("disabled", false)
+	$HitBox.set_deferred("monitorable", true)
+	create_tween().tween_property(barra_vida_enemigo, "modulate:a", 1.0, 0.13)
+
+func recibir_dano(cantidad: int) -> void:
+	if not _entrando and not _muriendo:
+		super(cantidad)
+
 func _physics_process(delta: float) -> void:
+	if _entrando or _muriendo:
+		return
 	# Sin jugador a la vista: patrulla. Si lo ve, ataca o muere, usa la IA de enemigo_basico.
 	if (not jugador_objetivo or not is_instance_valid(jugador_objetivo)) and not esta_atacando and vida > 0:
 		gestionar_cooldowns(delta)
@@ -128,6 +151,8 @@ func ejecutar_ataque_aguijon(objetivo) -> void:
 	hitbox_aguijon.set_deferred("disabled", false)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	if vida <= 0:
+		return
 
 	for area in zona_impacto.get_overlapping_areas():
 		var victima = area.get_parent()
@@ -174,3 +199,56 @@ func aplicar_veneno(victima: Node) -> void:
 	)
 	victima.add_child(timer)
 	timer.start()
+
+func morir() -> void:
+	if _muriendo:
+		return
+	_muriendo = true
+	velocity = Vector2.ZERO
+	soltar_hueco()
+	barra_vida_enemigo.hide()
+	$HitBox.set_deferred("monitorable", false)
+	$HitBox.set_deferred("monitoring", false)
+	$"Colision Sombra".set_deferred("disabled", true)
+	$Voz.silenciar()
+	$"Sonido Derrota".play()
+
+	hitbox_aguijon.set_deferred("disabled", true)
+	hitbox_cabezazo.set_deferred("disabled", true)
+	zona_impacto.set_deferred("monitoring", false)
+	var lado := obtener_direccion_frente().x
+	var caida := create_tween()
+	sprite.modulate = Color(2.5, 1.7, 1.25)
+	# Levanta las pinzas, pierde el apoyo y cae de espaldas.
+	sprite.frame = 10
+	caida.tween_property(sprite, "position", Vector2(-5 * lado, -12), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	caida.parallel().tween_property(sprite, "rotation", -0.55 * lado, 0.16)
+	caida.parallel().tween_property(sprite, "modulate", Color.WHITE, 0.11)
+	caida.tween_property(sprite, "position", Vector2(-9 * lado, 6), 0.23).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	caida.parallel().tween_property(sprite, "rotation", -PI * lado, 0.23)
+	caida.parallel().tween_property(sprite, "scale:y", 0.74, 0.23)
+	$Estallido.position.x = -9 * lado
+	$Esquirlas.position.x = -9 * lado
+	caida.tween_callback($Estallido.iniciar)
+	caida.tween_callback($Esquirlas.restart)
+	caida.tween_property(sprite, "position:y", -2.0, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	caida.parallel().tween_property(sprite, "modulate", Color(2.1, 1.25, 0.75), 0.07)
+	caida.tween_property(sprite, "position:y", 6.0, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	caida.parallel().tween_property(sprite, "scale:y", 0.44, 0.09)
+	caida.tween_property(sprite, "modulate", Color(0.33, 0.12, 0.18, 0), 0.30)
+	caida.parallel().tween_property(sombra, "modulate:a", 0.0, 0.30)
+	await caida.finished
+	super()
+
+
+func _entrada(t: float) -> void:
+	# El corte sigue la línea del suelo mientras el cuerpo asciende.
+	$Grieta.visible = t < 1.0
+	$Grieta.scale = Vector2.ONE * smoothstep(0.0, 0.28, t) * (1.0 - smoothstep(0.69, 1.0, t))
+	if t >= 0.26 and not _salio_polvo:
+		_salio_polvo = true
+		$Esquirlas.restart()
+	var avance := smoothstep(0.21, 0.78, t)
+	sprite.position.y = lerpf(45.0, 1.0, avance) - 3.0 * sin(PI * smoothstep(0.55, 1.0, t))
+	sprite.material.set_shader_parameter("suelo", 23.0 - sprite.position.y if t < 1.0 else 50.0)
+	sprite.frame = int(t * 16.0) % 8

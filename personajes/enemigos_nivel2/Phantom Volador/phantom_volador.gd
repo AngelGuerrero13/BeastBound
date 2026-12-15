@@ -28,7 +28,12 @@ var _tiempo_vuelo := 0.0
 var _sprite_base_y := 0.0
 var _origen_disparo_x := 10.0
 var _barra_base_y := 0.0
-var _cayendo := false
+
+
+var _altura_inicio: float
+var _lado_entrada: float
+var _entrando := true
+var _muriendo := false
 
 func _ready() -> void:
 	super()
@@ -41,7 +46,31 @@ func _ready() -> void:
 	_tiempo_vuelo = randf() * TAU # cada Phantom se balancea a su ritmo
 	_aplicar_altura()
 
+	$"Colision Sombra".disabled = true
+	$HitBox.monitorable = false
+	barra_vida_enemigo.modulate.a = 0.0
+	$"Sonido Entrada".play()
+	var vista := get_viewport_rect().size
+	var pantalla := get_global_transform_with_canvas().origin
+	_lado_entrada = 1.0 if pantalla.x >= vista.x * 0.5 else -1.0
+	voltear_hacia(-_lado_entrada)
+	_altura_inicio = maxf(altura_flote + 50.0, pantalla.y / get_canvas_transform().get_scale().y + 42.0)
+	_entrada(0.0)
+	var llegada := create_tween()
+	llegada.tween_method(_entrada, 0.0, 1.0, 0.82)
+	await llegada.finished
+	_entrando = false
+	$"Colision Sombra".set_deferred("disabled", false)
+	$HitBox.set_deferred("monitorable", true)
+	create_tween().tween_property(barra_vida_enemigo, "modulate:a", 1.0, 0.13)
+
+func recibir_dano(cantidad: int) -> void:
+	if not _entrando and not _muriendo:
+		super(cantidad)
+
 func _physics_process(delta: float) -> void:
+	if _entrando or _muriendo:
+		return
 	_tiempo_vuelo += delta
 	if vida > 0:
 		altura = altura_flote + sin(_tiempo_vuelo * TAU * frecuencia_balanceo) * amplitud_balanceo
@@ -131,19 +160,51 @@ func ejecutar_ataque_normal(objetivo) -> void:
 	_reloj_disparo = 0.0
 	proyectil.configurar(destino - origen, false, dano)
 
-## Al morir deja de recibir golpes, cae al suelo y luego desaparece.
 func morir() -> void:
-	if _cayendo:
+	if _muriendo:
 		return
-	_cayendo = true
+	_muriendo = true
 	velocity = Vector2.ZERO
-	if caja_golpe:
-		caja_golpe.set_deferred("monitorable", false)
-		caja_golpe.set_deferred("monitoring", false)
-	if barra_vida_enemigo:
-		barra_vida_enemigo.visible = false
+	soltar_hueco()
+	barra_vida_enemigo.hide()
+	$HitBox.set_deferred("monitorable", false)
+	$HitBox.set_deferred("monitoring", false)
+	$"Colision Sombra".set_deferred("disabled", true)
+	$Voz.silenciar()
+	$"Sonido Derrota".play()
+
+	var lado := obtener_direccion_frente().x
 	var caida := create_tween()
-	caida.tween_property(self, "altura", 0.0, duracion_caida).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	caida.tween_callback(_aplicar_altura)
+	sprite.modulate = Color(2.5, 1.7, 1.25)
+	# Último aleteo, barrena y choque contra el suelo.
+	sprite.frame = 2
+	var vuelo := duracion_caida * 0.24
+	caida.tween_property(sprite, "position:y", sprite.position.y - 5.0, vuelo)
+	caida.parallel().tween_property(sprite, "modulate", Color.WHITE, vuelo)
+	caida.tween_callback(func(): sprite.frame = 6)
+	caida.tween_property(sprite, "position:y", _sprite_base_y, duracion_caida - vuelo).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	caida.parallel().tween_property(sprite, "rotation", lado * PI, duracion_caida - vuelo)
+	caida.parallel().tween_property(sprite, "scale", Vector2(0.89, 0.67), duracion_caida - vuelo)
+	caida.parallel().tween_property(sombra, "scale", Vector2.ONE, duracion_caida - vuelo)
+	caida.tween_callback($Estallido.iniciar)
+	caida.tween_callback($Esquirlas.restart)
+	caida.tween_property(sprite, "position:y", -2.0, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	caida.parallel().tween_property(sprite, "modulate", Color(2.1, 1.25, 0.75), 0.07)
+	caida.tween_property(sprite, "position:y", 6.0, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	caida.parallel().tween_property(sprite, "scale:y", 0.44, 0.09)
+	caida.tween_property(sprite, "modulate", Color(0.33, 0.12, 0.18, 0), 0.30)
+	caida.parallel().tween_property(sombra, "modulate:a", 0.0, 0.30)
 	await caida.finished
 	super()
+
+
+func _entrada(t: float) -> void:
+	# La sombra anuncia el descenso. Frena con un aleteo y retoma el balanceo.
+	var flote := altura_flote + sin(_tiempo_vuelo * TAU * frecuencia_balanceo) * amplitud_balanceo
+	var descenso := smoothstep(0.12, 0.78, t)
+	altura = lerpf(_altura_inicio, flote, descenso) - 9.0 * sin(PI * smoothstep(0.56, 1.0, t))
+	_aplicar_altura()
+	sombra.modulate.a = smoothstep(0.0, 0.38, t)
+	sprite.position.x = _lado_entrada * 34.0 * (1.0 - smoothstep(0.12, 1.0, t))
+	sprite.rotation = -_lado_entrada * 0.37 * sin(descenso * PI)
+	sprite.frame = int(t * 16.0) % 8

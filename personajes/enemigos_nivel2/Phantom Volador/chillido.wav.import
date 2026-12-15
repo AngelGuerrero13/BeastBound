@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dxbclqx6vh6g5"
+path="res://.godot/imported/chillido.wav-4c299a05bf2fc195489c3ed84d7bf262.sample"
+
+[deps]
+
+source_file="res://personajes/enemigos_nivel2/Phantom Volador/chillido.wav"
+dest_files=["res://.godot/imported/chillido.wav-4c299a05bf2fc195489c3ed84d7bf262.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

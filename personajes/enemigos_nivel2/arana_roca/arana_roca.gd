@@ -158,6 +158,7 @@ func _cambiar(nuevo: Estado) -> void:
 		Estado.PATRULLA:
 			sprite.frame = 0
 		Estado.ENROLLANDO:
+			$Voz.atacar($"Sonido Enrollar")
 			sprite.frame = 0
 		Estado.RECUPERANDO:
 			sprite.frame = 2
@@ -171,6 +172,10 @@ func _cambiar(nuevo: Estado) -> void:
 			animaciones.play(&"Zarpazo")
 		Estado.MUERTA:
 			giro.rotation = 0.0
+			$Voz.silenciar()
+			$"Sonido Enrollar".stop()
+			$"Sonido Derrota".play()
+			create_tween().tween_interval(0.36).finished.connect(_romper_coraza)
 			animaciones.play(&"Muerte")
 
 func _es_jugador_vivo(jugador: Node2D) -> bool:
@@ -215,3 +220,7 @@ func morir() -> void:
 	$HitBox.set_deferred("monitorable", false)
 	$"Colision Sombra".set_deferred("disabled", true)
 	ha_muerto.emit()
+
+func _romper_coraza() -> void:
+	$Piedritas.restart()
+	$Estallido.iniciar()
