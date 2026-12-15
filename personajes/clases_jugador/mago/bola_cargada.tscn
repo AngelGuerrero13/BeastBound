@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://ibcmhm1aj016" path="res://personajes/clases_jugador/mago/bola_fuego.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/art/personajes/mago/ataque cargado rana.png" id="2_hoja"]
 
-[sub_resource type="CircleShape2D" id="Forma_Cabeza"]
-radius = 8.0
+[sub_resource type="RectangleShape2D" id="Forma_Cabeza"]
+size = Vector2(16, 28)
 
 [sub_resource type="AtlasTexture" id="Cuadro_0"]
 atlas = ExtResource("2_hoja")
@@ -59,7 +59,8 @@ escala_cargada = 1.0
 distancia_maxima = 200.0
 
 [node name="Colision Proyectil" type="CollisionShape2D" parent="."]
-editor_description = "Cubre la cabeza redonda de la bola; la estela no hace daño."
+editor_description = "Cubre la cabeza redonda de la bola y baja casi hasta el suelo para acertar a enemigos bajos (araña, hongo explosivo); la estela no hace daño."
+position = Vector2(0, 6)
 shape = SubResource("Forma_Cabeza")
 
 [node name="Animacion Fuego" type="AnimatedSprite2D" parent="."]

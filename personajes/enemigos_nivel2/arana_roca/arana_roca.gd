@@ -9,6 +9,12 @@ enum Estado { PATRULLA, ENROLLANDO, EMBESTIDA, ZARPAZO, RECUPERANDO, MUERTA }
 @export var recorrido := Vector2(80, 0)
 @export var rapidez_embestida := 210.0
 @export var alcance_embestida := 96.0
+## Espacio que deja con el borde de la pantalla: ni patrulla ni embiste más allá.
+@export var margen_pantalla := 24.0
+## Tras atacar se aparta hasta esta distancia, para no quedarse encima del jugador
+## (de tan cerca, algunos golpes no la alcanzan).
+@export var distancia_retirada := 26.0
+@export var rapidez_retirada := 70.0
 
 @onready var patas: CollisionShape2D = $"HitBox/Colision Cuerpo"
 @onready var coraza: CollisionShape2D = $"HitBox/Coraza"
@@ -24,6 +30,7 @@ var objetivo: Node2D
 var rumbo := Vector2.RIGHT
 var reloj := 0.0
 var distancia_restante := 0.0
+var _lado_retirada := 1.0
 
 
 func _ready() -> void:
@@ -43,8 +50,10 @@ func _physics_process(delta: float) -> void:
 				_cambiar(Estado.ENROLLANDO)
 				return
 			var destino := inicio if de_vuelta else inicio + recorrido
-			velocity = (destino - global_position).limit_length(velocidad * delta) / delta
-			if move_and_slide() or global_position.distance_to(destino) < 1.0:
+			var paso := (destino - global_position).limit_length(velocidad * delta)
+			var visible_paso := _sin_salir_de_vista(paso)
+			velocity = visible_paso / delta
+			if move_and_slide() or visible_paso != paso or global_position.distance_to(destino) < 1.0:
 				de_vuelta = not de_vuelta
 		Estado.ENROLLANDO:
 			if reloj >= 0.35:
@@ -58,7 +67,9 @@ func _physics_process(delta: float) -> void:
 		Estado.EMBESTIDA:
 			var avance := minf(rapidez_embestida * delta, distancia_restante)
 			sprite.rotation += avance * 0.09 * (-1.0 if rumbo.x < 0 else 1.0)
-			var choque := move_and_collide(rumbo * avance)
+			var impulso := rumbo * avance
+			var recorte := _sin_salir_de_vista(impulso)
+			var choque := move_and_collide(recorte) != null or recorte != impulso
 			distancia_restante -= avance
 			for area: Area2D in $Ataque.get_overlapping_areas():
 				var jugador := area.get_parent() as Node2D
@@ -74,8 +85,34 @@ func _physics_process(delta: float) -> void:
 			# El evento de daño original sigue en la pista de Zarpazo (0,23 s).
 			sprite.frame = 8 + mini(7, int(animaciones.current_animation_position * 4.0 / 0.23))
 		Estado.RECUPERANDO:
+			_apartarse(delta)
 			if reloj >= 0.55:
 				_cambiar(Estado.PATRULLA)
+
+## Retrocede de lado si está demasiado cerca de un jugador. Contra el borde de la
+## pantalla o una pared no cabe: se pasa al otro lado.
+func _apartarse(delta: float) -> void:
+	var jugador := _buscar_jugador()
+	if jugador == null:
+		return
+	var separacion := global_position.x - jugador.global_position.x
+	if absf(separacion) >= distancia_retirada or absf(global_position.y - jugador.global_position.y) >= distancia_retirada:
+		return
+	if reloj <= delta * 1.5:
+		_lado_retirada = 1.0 if separacion >= 0.0 else -1.0
+	var paso := Vector2(_lado_retirada * rapidez_retirada * delta, 0.0)
+	if _sin_salir_de_vista(paso) != paso or move_and_collide(paso):
+		_lado_retirada = -_lado_retirada
+
+## Recorta un desplazamiento para que no la saque de la pantalla. Si ya está fuera
+## (la empujaron o la cámara aún no llega), solo la deja volver.
+func _sin_salir_de_vista(paso: Vector2) -> Vector2:
+	var bordes := bordes_de_vista(margen_pantalla)
+	if paso.x < 0.0:
+		paso.x = maxf(paso.x, minf(0.0, bordes.x - global_position.x))
+	elif paso.x > 0.0:
+		paso.x = minf(paso.x, maxf(0.0, bordes.y - global_position.x))
+	return paso
 
 func _visible(jugador: Node2D) -> bool:
 	if not _es_jugador_vivo(jugador):

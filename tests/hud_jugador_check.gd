@@ -79,7 +79,7 @@ func _comprobar() -> void:
 	tanque.duracion_escudo = 1.0
 	tirador.acumular_energia(50.0)
 	tanque.activar_escudo()
-	tirador.recibir_dano(3)
+	tirador.recibir_dano(tirador.vida - 3) # quedan un corazón y medio
 	Input.action_press(tirador.prefijo_input + "_ataque_cargado")
 	await create_timer(0.6).timeout
 	await process_frame

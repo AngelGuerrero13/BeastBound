@@ -46,7 +46,7 @@ Son tres escenas seguidas: Talus de piedra, oleadas y Talus de lava. El jefe est
 
 - **Arena Talus Piedra** está en `niveles/nivel 2/arena_talus_piedra.tscn`. Es la entrada desde el mapa y reutiliza los primeros 512 px del terreno de Nivel 2. Bajo **Fondo** están **Suelo Roca** y **Pared Superior**. El suelo, las rocas con lava, las rocas de fondo y las montañas usan los TileSet que ya están en `assets/art/fondos/nivel_2/`.
 - **PuntosSpawn** agrupa la aparición de los héroes. **Limites Nivel** contiene las paredes físicas. **GestorJefe → Jefe Talus** es la fase de piedra: despierta al acercarse un jugador o al recibir un golpe. Al quedarse con el 40 % de la vida (**Umbral Transformacion**) se hunde en la lava y se activa **GestorJefe → ZonaSalida**; cuando la pisan todos los jugadores vivos, un fundido breve abre el **Siguiente Tramo** asignado en la raíz de la arena.
-- **Oleadas del Nivel 2** está en `niveles/nivel 2/nivel_oleada_2.tscn`. Los enemigos de cada oleada se asignan en **GestorOleadas**. Después de la última oleada, **GestorOleadas → ZonaSalida** abre con un fundido el **Siguiente Tramo** de la raíz.
+- **Oleadas del Nivel 2** está en `niveles/nivel 2/nivel_oleada_2.tscn`. Los enemigos de cada oleada (escorpiones, arañas y phantoms) se asignan en **GestorOleadas → Oleada N Enemigos**. Como en el Nivel 1, en **GestorOleadas → Emboscadas** hay cuatro por contacto (**Emboscada 1** a **4**, entre oleadas) y otras que acorralan por detrás (**Emboscada Oleada 2** a **5**); cada una tiene su lista **Enemigos** y su **PuntoSpawn**. Después de la última oleada, **GestorOleadas → ZonaSalida** abre con un fundido el **Siguiente Tramo** de la raíz.
 - **Arena Talus Lava** está en `niveles/nivel 2/arena_talus_lava.tscn`. Reutiliza los últimos 512 px del suelo, las rocas y la muralla del Nivel 2. **Fondo → Poza Lava** contiene el recorte de `rocas_y_lava.png`. **GestorJefe → Jefe Talus** tiene activado **Empieza En Lava**: sale de la poza al acercarse un jugador, con la vida con la que terminó la fase de piedra. Al derrotarlo se completa el Nivel 2 y **ZonaSalida** vuelve al mapa. **PuntosSpawn** determina dónde llegan los héroes.
 
 Guardar recuerda la escena del nivel, la posición y la vida de cada jugador (por p1…p4). Al volver a entrar a ese nivel desde el mapa, los jugadores aparecen donde se guardó. Las partidas guardadas con la antigua escena Mundo conservan su nivel, pero no las posiciones.
@@ -68,6 +68,17 @@ Abre `personajes/personajeBase/personaje_base.tscn` para cambios compartidos por
 - En el mago, **Origen Disparo** marca dónde sale el proyectil. En `bola_fuego.tscn`, **Colision Proyectil** y **Animacion Fuego** controlan su forma y dibujo.
 
 `PersonajeBase.tscn` de la raíz es una escena vacía anterior; la base compartida está en `personajes/personajeBase/personaje_base.tscn`.
+
+### Balance de los personajes
+
+Se edita en el nodo raíz de cada escena de `personajes/clases_jugador/` (Vida Maxima y Vida deben ir iguales). Los enemigos están pensados para golpes de 1 a 3: un hongo común tiene 6 de vida.
+
+| Clase | Vida | Daño | Golpes por segundo | Velocidad |
+| --- | --- | --- | --- | --- |
+| Guerrero | 12 | 3 | 1,5 | 110 |
+| Mago | 8 | 2 | 1,5 | 100 |
+| Tirador | 8 | 1 | 2 | 125 |
+| Tanque | 16 | 1 | 2 | 90 |
 
 ## Menús
 

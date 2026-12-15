@@ -345,6 +345,15 @@ func danar_area(area: Area2D, cantidad: int) -> void:
 	else:
 		area.get_parent().recibir_dano(cantidad)
 
+## Bordes izquierdo y derecho (X) de lo que se ve, con un margen hacia dentro.
+func bordes_de_vista(margen: float) -> Vector2:
+	var camara := get_viewport().get_camera_2d()
+	if camara == null:
+		return Vector2(-INF, INF)
+	var mitad := get_viewport().get_visible_rect().size.x * 0.5 / camara.zoom.x - margen
+	var centro := camara.get_screen_center_position().x
+	return Vector2(centro - mitad, centro + mitad)
+
 func aturdir(duracion: float) -> void:
 	esta_aturdido = true
 	velocity = Vector2.ZERO

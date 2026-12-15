@@ -162,14 +162,10 @@ func _alejarse(desde: Vector2, otro: Vector2, radio: float, desempate: bool) -> 
 
 ## Con la cámara bloqueada, apartarse no debe sacarlo de la vista.
 func _no_salir_de_camara() -> void:
-	var camara := get_viewport().get_camera_2d()
-	if camara == null:
-		return
-	var mitad := get_viewport().get_visible_rect().size.x * 0.5 / camara.zoom.x - 16.0
-	var centro := camara.get_screen_center_position().x
-	if global_position.x <= centro - mitad and velocity.x < 0.0:
+	var bordes := bordes_de_vista(16.0)
+	if global_position.x <= bordes.x and velocity.x < 0.0:
 		velocity.x = 0.0
-	elif global_position.x >= centro + mitad and velocity.x > 0.0:
+	elif global_position.x >= bordes.y and velocity.x > 0.0:
 		velocity.x = 0.0
 
 func _pies_de(nodo: Node2D) -> Vector2:
@@ -183,9 +179,12 @@ func _punto_de_ataque(alcance: float) -> Vector2:
 	var pies_jugador := _pies_de(jugador_objetivo)
 	var lado := 1 if _pies().x >= pies_jugador.x else -1
 	var opciones := [Vector2i(lado, 0), Vector2i(lado, 1), Vector2i(-lado, 0), Vector2i(lado, 2), Vector2i(-lado, 1), Vector2i(-lado, 2)]
+	# Con el jugador pegado al borde de la pantalla, los huecos de ese lado no se ven.
+	var bordes := bordes_de_vista(16.0)
 	_hueco = opciones[-1]
 	for h in opciones:
-		if not _hueco_ocupado(h):
+		var x: float = pies_jugador.x + h.x * alcance * (1.0 if h.y == 0 else 1.8)
+		if x >= bordes.x and x <= bordes.y and not _hueco_ocupado(h):
 			_hueco = h
 			break
 	if _hueco.y == 0:

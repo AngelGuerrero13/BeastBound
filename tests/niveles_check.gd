@@ -207,8 +207,8 @@ func _comprobar() -> void:
 	limite = Time.get_ticks_msec() + 5000
 	while not salida.monitoring and Time.get_ticks_msec() < limite:
 		await physics_frame
-		for enemigo in get_nodes_in_group("Enemigos"):
-			if enemigo.vida > 0:
+		for enemigo in gestor.get_children():
+			if "vida" in enemigo and enemigo.vida > 0:
 				enemigo.recibir_dano(enemigo.vida)
 	assert(salida.monitoring and gestor.oleada_actual > gestor.total_oleadas)
 	mago.vida = 3

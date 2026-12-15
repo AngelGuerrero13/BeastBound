@@ -4,6 +4,7 @@ extends SceneTree
 ## La definitiva del tirador envenena a los muñecos sin moverlos y empuja a los enemigos.
 
 const HONGO := "res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel1).tscn"
+const BAJOS := ["res://personajes/enemigos_nivel2/arana_roca/arana_roca.tscn", "res://personajes/enemigos_nivel1/hongo_explosivo/hongo_explosivo.tscn"]
 
 var fallos := 0
 
@@ -49,9 +50,14 @@ func _comprobar() -> void:
 		for cargado in [false, true]:
 			await _disparar(mago, lado, cargado)
 
+	for jugador in [mago, tirador]:
+		for lado in [1.0, -1.0]:
+			for distancia in [8.0, 60.0]:
+				await _probar_enemigos_bajos(jugador, lado, distancia)
+
 	await _probar_definitiva(tirador, munecos[0])
 	if fallos == 0:
-		print("PASS: el mago dispara hacia donde mira y la definitiva del tirador no mueve a los muñecos.")
+		print("PASS: el mago dispara hacia donde mira, los disparos aciertan a enemigos bajos y la definitiva del tirador no mueve a los muñecos.")
 	quit(1 if fallos else 0)
 
 
@@ -83,6 +89,32 @@ func _disparar(mago: Node2D, lado: float, cargado: bool) -> void:
 		bola.queue_free()
 	_exigir(mago.obtener_direccion_frente().x == lado, caso + "el mago se dio la vuelta.")
 	await _espera(1.2)
+
+
+## La araña y el hongo explosivo son bajos: con los pies a la misma altura, los
+## disparos deben darles de lejos y también pegados al jugador.
+func _probar_enemigos_bajos(jugador: Node2D, lado: float, distancia: float) -> void:
+	for ruta in BAJOS:
+		var enemigo: Node2D = load(ruta).instantiate()
+		enemigo.vida_maxima = 50
+		enemigo.vida = 50
+		current_scene.add_child(enemigo)
+		enemigo.set_physics_process(false)
+		enemigo.set_process(false)
+		jugador.global_position = Vector2(240, 120)
+		jugador.voltear_hacia(lado)
+		var pies: Vector2 = jugador.get_node("Colision Sombra").global_position
+		enemigo.global_position = Vector2(240 + distancia * lado, pies.y - enemigo.get_node("Colision Sombra").position.y)
+		await _espera(0.2)
+		await process_frame
+		Input.action_press(jugador.prefijo_input + "_ataque_normal")
+		await _espera(0.05)
+		Input.action_release(jugador.prefijo_input + "_ataque_normal")
+		await _espera(1.2)
+		_exigir(enemigo.vida < 50, "%s no acierta a %s a %d px (lado %d)." % [jugador.name, ruta.get_file(), distancia, lado])
+		enemigo.queue_free()
+		jugador.global_position = Vector2(60, 170)
+		await physics_frame
 
 
 func _probar_definitiva(tirador: Node2D, muneco: Node2D) -> void:

@@ -58,6 +58,13 @@ func _animar_escorpion(delta: float) -> void:
 	sprite.frame = int(_paso_visual)
 
 func patrullar() -> void:
+	# No patrulla fuera de la pantalla.
+	var bordes := bordes_de_vista(20.0)
+	if global_position.x <= bordes.x:
+		direccion_patrulla = 1.0
+	elif global_position.x >= bordes.y:
+		direccion_patrulla = -1.0
+
 	velocity.x = direccion_patrulla * velocidad_patrulla
 	velocity.y = 0.0
 	voltear_hacia(direccion_patrulla)

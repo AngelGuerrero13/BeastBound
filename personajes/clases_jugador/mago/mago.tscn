@@ -4,31 +4,26 @@
 [ext_resource type="Script" uid="uid://tw6jqb838bcg" path="res://personajes/clases_jugador/mago/mago.gd" id="2_wiglv"]
 [ext_resource type="PackedScene" uid="uid://diajepkcfeqnr" path="res://personajes/clases_jugador/mago/bola_fuego.tscn" id="3_wiglv"]
 [ext_resource type="Texture2D" uid="uid://bdfau4kl8pnu3" path="res://assets/art/personajes/mago/mago_idle.png" id="4_idle"]
-[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_mago.tres" id="hud_retrato"]
-[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_mago.tres" id="hud_anillo"]
 [ext_resource type="Texture2D" uid="uid://bh5t3pj16fnk4" path="res://assets/art/personajes/mago/animacion ataque rana.png" id="6_ataque"]
 [ext_resource type="Texture2D" uid="uid://b4sil0jby4e62" path="res://assets/art/personajes/mago/animacion ataque cargado rana.png" id="7_cargado"]
 [ext_resource type="PackedScene" path="res://personajes/clases_jugador/mago/bola_cargada.tscn" id="8_bola_cargada"]
 [ext_resource type="PackedScene" path="res://personajes/clases_jugador/mago/aura_sanadora.tscn" id="9_aura"]
 [ext_resource type="Texture2D" uid="uid://d1vos415hhfts" path="res://assets/art/personajes/mago/animacion ataque definitivo mago.png" id="10_definitiva"]
+[ext_resource type="AudioStream" uid="uid://cpehtgmrgci2k" path="res://assets/audio/Sonidos/sapo_caida.wav" id="audio_caida"]
+[ext_resource type="AudioStream" uid="uid://cufpjr05ldnfo" path="res://assets/audio/Sonidos/sapo_cargado.wav" id="audio_cargado"]
+[ext_resource type="AudioStream" uid="uid://cd5j2b0edcxxy" path="res://assets/audio/Sonidos/sapo_curacion.wav" id="audio_curacion"]
+[ext_resource type="AudioStream" uid="uid://css4wj15qotgx" path="res://assets/audio/Sonidos/sapo_dano.wav" id="audio_dano"]
+[ext_resource type="AudioStream" uid="uid://ggxy6ekhisgf" path="res://assets/audio/Sonidos/sapo_desplazar_1.wav" id="audio_desplazar_1"]
+[ext_resource type="AudioStream" uid="uid://dpnlnwrjwyj35" path="res://assets/audio/Sonidos/sapo_desplazar_2.wav" id="audio_desplazar_2"]
+[ext_resource type="AudioStream" uid="uid://dddaox2gnowgn" path="res://assets/audio/Sonidos/sapo_hechizo.wav" id="audio_hechizo"]
+[ext_resource type="AudioStream" uid="uid://b5tmojrssynir" path="res://assets/audio/Sonidos/sapo_salto.wav" id="audio_salto"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_mago.tres" id="hud_anillo"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_mago.tres" id="hud_retrato"]
+[ext_resource type="Texture2D" uid="uid://clsr0wrwlvg8r" path="res://assets/art/personajes/mago/sapo_movimiento.png" id="movimiento"]
 
-[ext_resource type="Texture2D" path="res://assets/art/personajes/mago/sapo_movimiento.png" id="movimiento"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_desplazar_1.wav" id="audio_desplazar_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_desplazar_2.wav" id="audio_desplazar_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_salto.wav" id="audio_salto"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_hechizo.wav" id="audio_hechizo"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_cargado.wav" id="audio_cargado"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_curacion.wav" id="audio_curacion"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_dano.wav" id="audio_dano"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/sapo_caida.wav" id="audio_caida"]
-
-[sub_resource type="AudioStreamRandomizer" id="Variantes_desplazar"]
-playback_mode = 0
-random_pitch_semitones = 0.55
-random_volume_offset_db = 0.8
-streams_count = 2
-stream_0/stream = ExtResource("audio_desplazar_1")
-stream_1/stream = ExtResource("audio_desplazar_2")
+[sub_resource type="CapsuleShape2D" id="Capsula_Pies"]
+radius = 5.0
+height = 21.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4vuwf"]
 size = Vector2(32, 38)
@@ -140,6 +135,48 @@ tracks/3/keys = {
 "args": [],
 "method": &"_soltar_bola"
 }]
+}
+
+[sub_resource type="Animation" id="Animation_movimiento"]
+resource_name = "caminar"
+length = 0.5
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Imagen Personaje:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("movimiento")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Imagen Personaje:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [8]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Imagen Personaje:frame")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.0625, 0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
 [sub_resource type="Animation" id="Animation_cargar"]
@@ -281,61 +318,22 @@ tracks/2/keys = {
 "values": [0, 1, 2, 3, 4]
 }
 
-[sub_resource type="Animation" id="Animation_movimiento"]
-resource_name = "caminar"
-length = 0.5
-loop_mode = 1
-step = 0.1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Imagen Personaje:texture")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [ExtResource("movimiento")]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Imagen Personaje:hframes")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [8]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("Imagen Personaje:frame")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.0625, 0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3, 4, 5, 6, 7]
-}
-
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_idle"]
 _data = {
 &"atacar": SubResource("Animation_atacar"),
 &"atacar_cargado": SubResource("Animation_atacar_cargado"),
-&"cargar": SubResource("Animation_cargar"),
 &"caminar": SubResource("Animation_movimiento"),
+&"cargar": SubResource("Animation_cargar"),
 &"definitiva": SubResource("Animation_definitiva"),
 &"idle": SubResource("Animation_idle")
 }
 
-[sub_resource type="CapsuleShape2D" id="Capsula_Pies"]
-radius = 5.0
-height = 21.0
+[sub_resource type="AudioStreamRandomizer" id="Variantes_desplazar"]
+random_pitch = 1.0322793
+random_volume_offset_db = 0.8
+streams_count = 2
+stream_0/stream = ExtResource("audio_desplazar_1")
+stream_1/stream = ExtResource("audio_desplazar_2")
 
 [node name="Mago" unique_id=1382673604 groups=["Jugador"] instance=ExtResource("1_bq4yt")]
 y_sort_enabled = true
@@ -345,23 +343,23 @@ motion_mode = 1
 script = ExtResource("2_wiglv")
 escena_bola_magica = ExtResource("3_wiglv")
 escena_bola_cargada = ExtResource("8_bola_cargada")
-cantidad_curacion = 2
+cantidad_curacion = 3
 radio_curacion = 250.0
 curarse_a_si_mismo = false
 escena_aura = ExtResource("9_aura")
-vida_maxima = 16
-vida = 16
+vida_maxima = 8
+vida = 8
 velocidad = 100.0
-dano = 30
-velocidad_ataque = 2.0
+dano = 2
+velocidad_ataque = 1.5
 rango_ataque = 1.0
-sprite_mira_izquierda = true
 desfase_horizontal_sprite = 8.0
+recarga_definitiva = 15.0
 fuerza_salto = 200.0
 retrato = ExtResource("hud_retrato")
 anillo_definitiva = ExtResource("hud_anillo")
 tiempo_recarga_normal = 1.0
-recarga_definitiva = 15.0
+tiempo_requerido = 1.5
 
 [node name="Sombra" parent="." index="0" unique_id=1873168614]
 position = Vector2(0, 25)
@@ -400,61 +398,54 @@ offset_bottom = -9.0
 [node name="Barra Vida Enemigo" parent="." index="7" unique_id=26031977]
 visible = false
 
-[node name="Desplazamiento Sapo" type="AudioStreamPlayer2D" parent="."]
+[node name="Desplazamiento Sapo" type="AudioStreamPlayer2D" parent="." index="8" unique_id=1122751482]
 position = Vector2(0, 8)
 stream = SubResource("Variantes_desplazar")
 volume_db = -23.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Salto Sapo" type="AudioStreamPlayer2D" parent="."]
+[node name="Salto Sapo" type="AudioStreamPlayer2D" parent="." index="9" unique_id=1306376824]
 position = Vector2(0, 8)
 stream = ExtResource("audio_salto")
 volume_db = -12.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Hechizo Sapo" type="AudioStreamPlayer2D" parent="."]
+[node name="Hechizo Sapo" type="AudioStreamPlayer2D" parent="." index="10" unique_id=1079533778]
 position = Vector2(0, 8)
 stream = ExtResource("audio_hechizo")
 volume_db = -12.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Cargado Sapo" type="AudioStreamPlayer2D" parent="."]
+[node name="Cargado Sapo" type="AudioStreamPlayer2D" parent="." index="11" unique_id=1762500019]
 position = Vector2(0, 8)
 stream = ExtResource("audio_cargado")
 volume_db = -9.5
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Curacion Sapo" type="AudioStreamPlayer2D" parent="."]
+[node name="Curacion Sapo" type="AudioStreamPlayer2D" parent="." index="12" unique_id=253111840]
 position = Vector2(0, 8)
 stream = ExtResource("audio_curacion")
 volume_db = -8.5
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Dano Sapo" type="AudioStreamPlayer2D" parent="."]
+[node name="Dano Sapo" type="AudioStreamPlayer2D" parent="." index="13" unique_id=1170516308]
 position = Vector2(0, 8)
 stream = ExtResource("audio_dano")
 volume_db = -10.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Caida Sapo" type="AudioStreamPlayer2D" parent="."]
+[node name="Caida Sapo" type="AudioStreamPlayer2D" parent="." index="14" unique_id=316246734]
 position = Vector2(0, 8)
 stream = ExtResource("audio_caida")
 volume_db = -9.5
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Apoyo Visual" type="Node2D" parent="."]
+[node name="Apoyo Visual" type="Node2D" parent="." index="15" unique_id=1993422501]
 editor_description = "El dibujo se ordena por el apoyo de los pies en el suelo."

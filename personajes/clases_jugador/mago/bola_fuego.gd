@@ -23,7 +23,13 @@ func configurar_bola(nuevo_objetivo: Node2D, cargado: bool, direccion_base: Vect
 	velocidad = velocidad_bola_fuego_cargada if es_ataque_cargado else velocidad_bola_fuego
 	scale = Vector2.ONE * escala_cargada if es_ataque_cargado else Vector2.ONE
 
-	super.configurar(direccion_base, true, dano_final)
+	configurar(direccion_base, true, dano_final)
+
+func configurar(dir: Vector2, es_de_jugador: bool, dano_modificado: int = -1) -> void:
+	super(dir, es_de_jugador, dano_modificado)
+	# Hacia la izquierda la bola gira media vuelta: su zona de impacto sigue hacia el suelo.
+	var forma: CollisionShape2D = $"Colision Proyectil"
+	forma.position.y = absf(forma.position.y) * (-1.0 if dir.x < 0.0 else 1.0)
 
 func _physics_process(delta: float) -> void:
 	if objetivo and is_instance_valid(objetivo):
