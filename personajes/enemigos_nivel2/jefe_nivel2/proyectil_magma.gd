@@ -1,5 +1,7 @@
 extends Node2D
 
+signal impacto
+
 @export_group("Configuracion del magma")
 @export var dano_magma: int = 2
 @export var tiempo_vuelo: float = 2.0
@@ -81,6 +83,7 @@ func impactar() -> void:
 		return
 
 	impacto_realizado = true
+	impacto.emit()
 	en_vuelo = false
 
 	indicador.hide()

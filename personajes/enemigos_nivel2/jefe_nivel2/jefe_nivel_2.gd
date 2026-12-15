@@ -71,8 +71,6 @@ var accion := Accion.PATRULLANDO
 @export var alcance_golpe: float = 45.0
 ## Diferencia de altura en el suelo a la que aun acierta.
 @export var alto_golpe: float = 16.0
-## Cuanto puede estar el jugador por detras y recibir el golpe.
-@export var margen_espalda: float = 6.0
 ## Distancia al jugador a la que se coloca para golpear.
 @export var distancia_golpe: float = 32.0
 @export var alcance_erupcion: float = 180.0
@@ -137,6 +135,7 @@ func _ready() -> void:
 	reproducir_animacion_talus("enterrado")
 
 	if barra_vida_enemigo:
+		barra_vida_enemigo.min_value = vida_al_transformarse()
 		barra_vida_enemigo.max_value = vida_maxima
 		barra_vida_enemigo.value = vida
 		barra_vida_enemigo.hide()
@@ -185,6 +184,8 @@ func recibir_dano_talus(cantidad: float, es_nucleo: bool) -> void:
 		vida = maxi(vida, vida_al_transformarse())
 
 	vida_cambiada.emit(vida)
+	if vida > 0 and (fase_actual == Fase.LAVA or vida > vida_al_transformarse()):
+		$Sonidos.recibir_golpe(es_nucleo)
 
 	if barra_vida_enemigo:
 		barra_vida_enemigo.value = vida
@@ -226,9 +227,13 @@ func lanzar_proyectiles_magma() -> void:
 			_pies() + rumbo * randf_range(distancia_minima_magma, distancia_maxima_magma)
 		))
 
-	for destino in destinos:
+	for i in destinos.size():
+		var destino := destinos[i]
 		var proyectil = escena_magma.instantiate()
 		get_parent().add_child(proyectil)
+		# Toda la descarga cae a la vez. Basta con escuchar una de las rocas.
+		if i == 0:
+			proyectil.impacto.connect($Sonidos.caida_magma, CONNECT_ONE_SHOT)
 		proyectil.lanzar(origen, destino)
 
 
@@ -306,6 +311,8 @@ func transformar_en_lava() -> void:
 	if barra_vida_enemigo:
 		barra_vida_enemigo.hide()
 
+	$HitBox.set_deferred("monitorable", false)
+	$Nucleo.set_deferred("monitorable", false)
 	print("Talus se hunde en la lava")
 
 	if imagen_personaje.sprite_frames.has_animation("transformacion_lava"):
@@ -318,7 +325,10 @@ func transformar_en_lava() -> void:
 	talus_transformado.emit()
 
 	# La poza que deja se desvanece. Talus sigue en la arena de lava.
-	var desvanecer := create_tween()
+	imagen_personaje.set_process(false)
+	var desvanecer := create_tween().set_parallel()
+	desvanecer.tween_property(imagen_personaje, "scale", Vector2(0.05, 0.035), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	desvanecer.tween_property(imagen_personaje, "position:y", -5.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	desvanecer.tween_property(self, "modulate:a", 0.0, 0.5)
 	await desvanecer.finished
 
@@ -332,6 +342,9 @@ func transformar_en_lava() -> void:
 # ==================================================
 
 func preparar_fase_lava() -> void:
+	if barra_vida_enemigo:
+		barra_vida_enemigo.min_value = 0
+		barra_vida_enemigo.max_value = vida_al_transformarse()
 	fase_actual = Fase.SUMERGIDO_LAVA
 	esta_atacando = false
 	velocity = Vector2.ZERO
@@ -406,8 +419,13 @@ func emerger_talus() -> void:
 # ==================================================
 
 func _physics_process(delta: float) -> void:
-
 	match fase_actual:
+		Fase.TRANSFORMACION:
+			# Retrocede, luego se sumerge y huye bajo el suelo.
+			var f := imagen_personaje.frame + imagen_personaje.frame_progress
+			var retirada := (1.0 - smoothstep(2, 4, f)) * smoothstep(0, 1, f)
+			velocity = -obtener_direccion_frente() * 48.0 * retirada
+			move_and_slide()
 		Fase.ENTERRADO:
 			velocity = Vector2.ZERO
 
@@ -586,7 +604,8 @@ func perseguir_talus() -> void:
 
 	caminando = true
 	velocity = rumbo.normalized() * velocidad
-	voltear_hacia(velocity.x)
+	if absf(velocity.x) > 1.0:
+		voltear_hacia(velocity.x)
 
 
 func _mirar_al_objetivo() -> void:
@@ -606,18 +625,11 @@ func _al_alcance_del_golpe(jugador: Node2D) -> bool:
 # ==================================================
 # DETECCION DE JUGADORES
 # ==================================================
-## Golpea a quien siga delante, donde cae el puno. Ponerse detras lo esquiva.
+## El puño inicia una única onda en el suelo, con dirección fija hasta el final.
 func aplicar_golpe_talus() -> void:
 	var frente := obtener_direccion_frente().x
-
-	for jugador in get_tree().get_nodes_in_group("Jugador"):
-		if not _es_objetivo_valido(jugador) or not _al_alcance_del_golpe(jugador):
-			continue
-
-		if (_pies_de(jugador).x - _pies().x) * frente < -margen_espalda:
-			continue
-
-		jugador.recibir_dano(dano)
+	var centro := _dentro_de_la_arena(_pies() + Vector2(frente * 25.0, 0))
+	$"Onda Expansiva".golpear(centro, frente, dano)
 
 
 ## Mejor objetivo. Dormido solo ve a los que se acercan; ya en combate persigue a
@@ -813,8 +825,10 @@ func _on_animacion_talus_frame_changed() -> void:
 	impacto_realizado = true
 
 	if ataque_actual_talus == "lanzar_lava":
+		$Sonidos/Erupcion.play()
 		lanzar_proyectiles_magma()
 	else:
+		$Sonidos.impacto(fase_actual == Fase.LAVA)
 		aplicar_golpe_talus()
 
 

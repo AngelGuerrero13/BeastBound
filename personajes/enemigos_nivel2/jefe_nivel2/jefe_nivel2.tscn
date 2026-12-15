@@ -16,6 +16,36 @@
 [ext_resource type="Texture2D" uid="uid://bjyachhtwkf0e" path="res://personajes/enemigos_nivel2/jefe_nivel2/Transformación del gólem de magma.png" id="8_gpoq2"]
 [ext_resource type="Texture2D" uid="uid://cn51eo7ljiead" path="res://personajes/enemigos_nivel2/jefe_nivel2/Hoja de sprite del gólem volcánico.png" id="9_fa5bo"]
 [ext_resource type="Texture2D" uid="uid://i7at4vp12rc5" path="res://personajes/enemigos_nivel2/jefe_nivel2/Animación de golem de lava desmoronándose.png" id="10_nxnqn"]
+[ext_resource type="Script" path="res://personajes/enemigos_nivel2/jefe_nivel2/movimiento_talus.gd" id="movimiento"]
+[ext_resource type="Script" path="res://personajes/enemigos_nivel2/jefe_nivel2/onda_talus.gd" id="onda"]
+
+[ext_resource type="Script" path="res://personajes/enemigos_nivel2/jefe_nivel2/sonidos_talus.gd" id="s_control"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_formacion.wav" id="s_formacion"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_paso_1.wav" id="s_paso_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_paso_2.wav" id="s_paso_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_impulso.wav" id="s_impulso"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_impacto.wav" id="s_impacto"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_impacto_lava.wav" id="s_impacto_lava"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_coraza.wav" id="s_coraza"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_nucleo.wav" id="s_nucleo"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_huida.wav" id="s_huida"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_resurgir.wav" id="s_resurgir"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_erupcion.wav" id="s_erupcion"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_lluvia.wav" id="s_lluvia"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_derrumbe.wav" id="s_derrumbe"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_grunido_piedra.wav" id="grunido_piedra"]
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/talus_grunido_lava.wav" id="grunido_lava"]
+
+[sub_resource type="AudioStreamRandomizer" id="PasosTalus"]
+resource_local_to_scene = true
+playback_mode = 0
+random_pitch_semitones = 0.55
+streams_count = 2
+stream_0/stream = ExtResource("s_paso_1")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("s_paso_2")
+stream_1/weight = 1.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fj4jx"]
 atlas = ExtResource("3_xtsow")
@@ -594,40 +624,40 @@ animations = [{
 }],
 "loop": 0,
 "name": &"aparicion_lava",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_tx20g")
 }, {
-"duration": 1.0,
+"duration": 1.20,
 "texture": SubResource("AtlasTexture_ngwqk")
 }, {
-"duration": 1.0,
+"duration": 1.15,
 "texture": SubResource("AtlasTexture_a16vc")
 }, {
-"duration": 1.0,
+"duration": 1.40,
 "texture": SubResource("AtlasTexture_edgwy")
 }, {
-"duration": 1.0,
+"duration": 2.10,
 "texture": SubResource("AtlasTexture_ucg7m")
 }, {
-"duration": 1.0,
+"duration": 0.80,
 "texture": SubResource("AtlasTexture_2uqpa")
 }, {
-"duration": 1.0,
+"duration": 1.20,
 "texture": SubResource("AtlasTexture_2j5r0")
 }, {
-"duration": 1.0,
+"duration": 0.85,
 "texture": SubResource("AtlasTexture_kf61q")
 }, {
-"duration": 1.0,
+"duration": 0.85,
 "texture": SubResource("AtlasTexture_cvcjt")
 }, {
-"duration": 1.0,
+"duration": 0.80,
 "texture": SubResource("AtlasTexture_sxllu")
 }, {
-"duration": 1.0,
+"duration": 1.05,
 "texture": SubResource("AtlasTexture_jfkdk")
 }, {
 "duration": 1.0,
@@ -635,48 +665,48 @@ animations = [{
 }],
 "loop": 0,
 "name": &"ataque_lava",
-"speed": 10.0
+"speed": 13.0
 }, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kh17d")
 }, {
-"duration": 1.0,
+"duration": 1.25,
 "texture": SubResource("AtlasTexture_svh01")
 }, {
-"duration": 1.0,
+"duration": 1.20,
 "texture": SubResource("AtlasTexture_6k6it")
 }, {
-"duration": 1.0,
+"duration": 1.40,
 "texture": SubResource("AtlasTexture_ax03d")
 }, {
-"duration": 1.0,
+"duration": 2.00,
 "texture": SubResource("AtlasTexture_qxipj")
 }, {
-"duration": 1.0,
+"duration": 0.85,
 "texture": SubResource("AtlasTexture_0urxj")
 }, {
-"duration": 1.0,
+"duration": 0.60,
 "texture": SubResource("AtlasTexture_n8f0d")
 }, {
-"duration": 1.0,
+"duration": 1.60,
 "texture": SubResource("AtlasTexture_5a0q1")
 }, {
-"duration": 1.0,
+"duration": 1.10,
 "texture": SubResource("AtlasTexture_141bf")
 }, {
-"duration": 1.0,
+"duration": 1.10,
 "texture": SubResource("AtlasTexture_fq1cd")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kb2a4")
 }, {
-"duration": 1.0,
+"duration": 0.90,
 "texture": SubResource("AtlasTexture_hnble")
 }],
 "loop": 0,
 "name": &"ataque_piedra",
-"speed": 8.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -717,7 +747,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"caminar",
-"speed": 5.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -758,16 +788,16 @@ animations = [{
 }],
 "loop": 1,
 "name": &"caminar_lava",
-"speed": 5.0
+"speed": 12.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 1.80,
 "texture": SubResource("AtlasTexture_nae25")
 }, {
-"duration": 1.0,
+"duration": 1.30,
 "texture": SubResource("AtlasTexture_lsvja")
 }, {
-"duration": 1.0,
+"duration": 1.25,
 "texture": SubResource("AtlasTexture_xtsow")
 }, {
 "duration": 1.0,
@@ -776,30 +806,30 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dc8yd")
 }, {
-"duration": 1.0,
+"duration": 0.85,
 "texture": SubResource("AtlasTexture_g0d6q")
 }, {
-"duration": 1.0,
+"duration": 0.80,
 "texture": SubResource("AtlasTexture_j0lc4")
 }, {
-"duration": 1.0,
+"duration": 0.80,
 "texture": SubResource("AtlasTexture_nxnqn")
 }, {
-"duration": 1.0,
+"duration": 0.90,
 "texture": SubResource("AtlasTexture_fa5bo")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_gnyh6")
 }, {
-"duration": 1.0,
+"duration": 1.10,
 "texture": SubResource("AtlasTexture_bdq8u")
 }, {
-"duration": 1.0,
+"duration": 1.50,
 "texture": SubResource("AtlasTexture_22w3t")
 }],
 "loop": 0,
 "name": &"despertar",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -813,22 +843,22 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kf4hl")
 }, {
-"duration": 1.0,
+"duration": 1.10,
 "texture": SubResource("AtlasTexture_u2jo8")
 }, {
-"duration": 1.0,
+"duration": 1.15,
 "texture": SubResource("AtlasTexture_r20q4")
 }, {
-"duration": 1.0,
+"duration": 1.20,
 "texture": SubResource("AtlasTexture_jc3po")
 }, {
-"duration": 1.0,
+"duration": 1.40,
 "texture": SubResource("AtlasTexture_6du60")
 }, {
-"duration": 1.0,
+"duration": 1.30,
 "texture": SubResource("AtlasTexture_iuyj6")
 }, {
-"duration": 1.0,
+"duration": 1.10,
 "texture": SubResource("AtlasTexture_g8pm8")
 }, {
 "duration": 1.0,
@@ -848,7 +878,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"lanzar_lava",
-"speed": 8.0
+"speed": 11.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -930,7 +960,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"reposo_lava",
-"speed": 5.0
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -971,7 +1001,7 @@ animations = [{
 }],
 "loop": 2,
 "name": &"reposo_piedra",
-"speed": 5.0
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -982,13 +1012,13 @@ animations = [{
 "speed": 5.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 1.40,
 "texture": SubResource("AtlasTexture_vh14l")
 }, {
-"duration": 1.0,
+"duration": 1.30,
 "texture": SubResource("AtlasTexture_pk1rg")
 }, {
-"duration": 1.0,
+"duration": 1.10,
 "texture": SubResource("AtlasTexture_dkip0")
 }, {
 "duration": 1.0,
@@ -997,30 +1027,30 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_cydnj")
 }, {
-"duration": 1.0,
+"duration": 0.80,
 "texture": SubResource("AtlasTexture_ue47w")
 }, {
-"duration": 1.0,
+"duration": 0.80,
 "texture": SubResource("AtlasTexture_ggnwl")
 }, {
-"duration": 1.0,
+"duration": 0.85,
 "texture": SubResource("AtlasTexture_7nr5b")
 }, {
-"duration": 1.0,
+"duration": 0.80,
 "texture": SubResource("AtlasTexture_mj026")
 }, {
-"duration": 1.0,
+"duration": 0.90,
 "texture": SubResource("AtlasTexture_0atk2")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_7vfiw")
 }, {
-"duration": 1.0,
+"duration": 1.40,
 "texture": SubResource("AtlasTexture_uqebm")
 }],
 "loop": 0,
 "name": &"transformacion_lava",
-"speed": 5.0
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2ej35"]
@@ -1081,10 +1111,11 @@ position = Vector2(0, 0)
 scale = Vector2(2.357145, 1.5)
 
 [node name="AnimacionTalus" type="AnimatedSprite2D" parent="." index="1" unique_id=1918006458]
-position = Vector2(-1.9999998, -34.000004)
+position = Vector2(0, -31)
 scale = Vector2(0.2, 0.2)
 sprite_frames = SubResource("SpriteFrames_nae25")
-animation = &"lanzar_lava"
+animation = &"reposo_piedra"
+script = ExtResource("movimiento")
 
 [node name="Imagen Personaje" parent="." index="2" unique_id=647587542]
 z_index = 1
@@ -1131,9 +1162,118 @@ scale = Vector2(1, 1)
 shape = SubResource("CircleShape2D_851il")
 
 [node name="Barra Vida Enemigo" parent="." index="9" unique_id=26031977]
-offset_top = -60.0
-offset_right = 42.0
-offset_bottom = -42.0
+offset_left = -12.0
+offset_top = -74.0
+offset_right = 37.0
+offset_bottom = -61.0
+scale = Vector2(0.5, 0.5)
 
+[node name="Onda Expansiva" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("onda")
+
+[node name="Sonidos" type="Node2D" parent="."]
+script = ExtResource("s_control")
+
+[node name="Formacion" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_formacion")
+volume_db = -6.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Pisadas" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = SubResource("PasosTalus")
+volume_db = -12.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Impulso" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_impulso")
+volume_db = -10.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Impacto" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_impacto")
+volume_db = -4.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Impacto Lava" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_impacto_lava")
+volume_db = -4.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Coraza" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_coraza")
+volume_db = -12.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Nucleo" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_nucleo")
+volume_db = -11.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Huida" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_huida")
+volume_db = -6.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Resurgir" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_resurgir")
+volume_db = -6.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Erupcion" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_erupcion")
+volume_db = -6.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Lluvia" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_lluvia")
+volume_db = -9.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Derrumbe" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("s_derrumbe")
+volume_db = -6.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Gruñido Piedra" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("grunido_piedra")
+volume_db = -10.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[node name="Gruñido Lava" type="AudioStreamPlayer2D" parent="Sonidos"]
+stream = ExtResource("grunido_lava")
+volume_db = -10.0
+max_distance = 700.0
+attenuation = 0.75
+bus = &"Efectos"
+
+[connection signal="animation_changed" from="AnimacionTalus" to="Sonidos" method="_al_cambiar_animacion"]
+[connection signal="frame_changed" from="AnimacionTalus" to="Sonidos" method="_al_dar_paso"]
 [connection signal="animation_finished" from="AnimacionTalus" to="." method="_on_animacion_talus_animation_finished"]
 [connection signal="frame_changed" from="AnimacionTalus" to="." method="_on_animacion_talus_frame_changed"]
