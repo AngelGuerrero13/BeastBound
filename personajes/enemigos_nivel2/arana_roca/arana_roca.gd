@@ -1,5 +1,8 @@
 extends "res://personajes/personajeBase/personaje_base.gd"
 
+const PASOS_Y_ZARPAZO := preload("res://personajes/enemigos_nivel2/arana_roca/arana_animaciones.png")
+@onready var _textura_rodar: Texture2D = $"Imagen Personaje".texture
+
 enum Estado { PATRULLA, ENROLLANDO, EMBESTIDA, ZARPAZO, RECUPERANDO, MUERTA }
 
 @export var radio_vision := 120.0
@@ -26,6 +29,7 @@ var distancia_restante := 0.0
 func _ready() -> void:
 	super()
 	inicio = global_position
+	_usar_hoja_animada(true)
 
 func _physics_process(delta: float) -> void:
 	if vida <= 0 or esta_aturdido:
@@ -33,7 +37,7 @@ func _physics_process(delta: float) -> void:
 	reloj += delta
 	match estado:
 		Estado.PATRULLA:
-			sprite.frame = int(reloj * 7.0) % 2
+			sprite.frame = int(reloj * 9.0) % 8
 			objetivo = _buscar_jugador()
 			if objetivo:
 				_cambiar(Estado.ENROLLANDO)
@@ -66,6 +70,9 @@ func _physics_process(delta: float) -> void:
 					return
 			if choque or distancia_restante <= 0.0:
 				_cambiar(Estado.RECUPERANDO)
+		Estado.ZARPAZO:
+			# El evento de daño original sigue en la pista de Zarpazo (0,23 s).
+			sprite.frame = 8 + mini(7, int(animaciones.current_animation_position * 4.0 / 0.23))
 		Estado.RECUPERANDO:
 			if reloj >= 0.55:
 				_cambiar(Estado.PATRULLA)
@@ -89,6 +96,12 @@ func _buscar_jugador() -> Node2D:
 			menor = distancia
 	return cercano
 
+func _usar_hoja_animada(activa: bool) -> void:
+	sprite.frame = 0
+	sprite.texture = PASOS_Y_ZARPAZO if activa else _textura_rodar
+	sprite.hframes = 8 if activa else 4
+	sprite.vframes = 2 if activa else 1
+
 func _cambiar(nuevo: Estado) -> void:
 	estado = nuevo
 	reloj = 0.0
@@ -98,7 +111,8 @@ func _cambiar(nuevo: Estado) -> void:
 	patas.set_deferred("disabled", compacta or nuevo == Estado.MUERTA)
 	coraza.set_deferred("disabled", not compacta)
 	impacto.set_deferred("disabled", nuevo != Estado.EMBESTIDA)
-	giro.visible = nuevo in [Estado.ZARPAZO, Estado.MUERTA]
+	_usar_hoja_animada(nuevo in [Estado.PATRULLA, Estado.ZARPAZO])
+	giro.visible = nuevo == Estado.MUERTA
 	sprite.visible = not giro.visible
 	match nuevo:
 		Estado.PATRULLA:
@@ -110,6 +124,8 @@ func _cambiar(nuevo: Estado) -> void:
 			distancia_restante = alcance_embestida
 		Estado.ZARPAZO:
 			giro.rotation = rumbo.angle() - PI / 2.0
+			sprite.rotation = giro.rotation
+			sprite.frame = 8
 			animaciones.play(&"Zarpazo")
 		Estado.MUERTA:
 			animaciones.play(&"Muerte")

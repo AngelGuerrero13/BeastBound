@@ -19,6 +19,9 @@ extends "res://personajes/enemigos_nivel1/hongo_cac/hongo_CaC(nivel_1).gd"
 
 const NOMBRE_TIMER_VENENO := "VenenoEscorpion"
 
+var _paso_visual := 0.0
+var _reloj_tenazas := -1.0
+
 var punto_origen: Vector2
 var direccion_patrulla: float = 1.0
 
@@ -33,9 +36,26 @@ func _physics_process(delta: float) -> void:
 		gestionar_cooldowns(delta)
 		patrullar()
 		move_and_slide()
+		_animar_escorpion(delta)
 		return
 
 	super(delta)
+	_animar_escorpion(delta)
+
+func _animar_escorpion(delta: float) -> void:
+	if _reloj_tenazas >= 0.0:
+		# El quinto fotograma coincide con el impacto del ataque heredado.
+		var fase := _reloj_tenazas * 4.0 / maxf(tiempo_anticipacion, 0.001)
+		if fase < 8.0:
+			sprite.frame = 8 + int(fase)
+			_reloj_tenazas += delta
+			return
+		_reloj_tenazas = -1.0
+	if esta_atacando or velocity.is_zero_approx():
+		_paso_visual = 0.0
+	else:
+		_paso_visual = fmod(_paso_visual + delta * 9.0, 8.0)
+	sprite.frame = int(_paso_visual)
 
 func patrullar() -> void:
 	velocity.x = direccion_patrulla * velocidad_patrulla
@@ -88,6 +108,7 @@ func _orientar_zona(objetivo) -> void:
 # Tenazas: el cabezazo heredado del hongo, con la zona orientada.
 func ejecutar_ataque_normal(objetivo) -> void:
 	_orientar_zona(objetivo)
+	_reloj_tenazas = 0.0
 	super(objetivo)
 
 func ejecutar_ataque_aguijon(objetivo) -> void:

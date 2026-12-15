@@ -172,7 +172,6 @@ func es_enemigo(c: Node) -> bool:
 const ANIM_TANQUE: SpriteFrames = preload("res://personajes/clases_jugador/tanque/Mapache.tres")
 const ANIM_BARRERA: SpriteFrames = preload("res://personajes/clases_jugador/tanque/Barrera.tres")
 const ESCENA_CAIDA := preload("res://personajes/clases_jugador/tanque/caida_mapache.tscn")
-const PASOS := [&"paso_E", &"paso_SE", &"paso_S", &"paso_SO", &"paso_O"]
 var _pose: StringName
 var _reloj := 0.0
 var _tiempo_barrera := 0.0
@@ -209,10 +208,10 @@ func _actualizar_animacion(delta: float) -> void:
 		pose = &"salto"
 		tiempo = clampf((1.0 - velocidad_vertical / fuerza_salto) * 0.5, 0.0, 1.0) * ANIM_TANQUE.get_frame_count(pose) / ANIM_TANQUE.get_animation_speed(pose)
 	elif not velocity.is_zero_approx():
-		if velocity.y < 0.0:
-			pose = &"paso_E" if obtener_direccion_frente().x > 0.0 else &"paso_O"
+		if not is_zero_approx(velocity.x):
+			pose = &"paso_E" if velocity.x > 0.0 else &"paso_O"
 		else:
-			pose = PASOS[roundi(absf(velocity.angle()) / (PI / 4.0))]
+			pose = &"paso_N" if velocity.y < 0.0 else &"paso_S"
 		# Las texturas de carrera ya están orientadas.
 		espejo = false
 	if pose != _pose:

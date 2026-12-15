@@ -23,6 +23,7 @@ extends "res://personajes/enemigoBasico/enemigo_basico.gd"
 @onready var punto_disparo: Marker2D = get_node_or_null("Origen Disparo")
 @onready var caja_golpe: Area2D = get_node_or_null("HitBox")
 
+var _reloj_disparo := -1.0
 var _tiempo_vuelo := 0.0
 var _sprite_base_y := 0.0
 var _origen_disparo_x := 10.0
@@ -46,6 +47,13 @@ func _physics_process(delta: float) -> void:
 		altura = altura_flote + sin(_tiempo_vuelo * TAU * frecuencia_balanceo) * amplitud_balanceo
 	_aplicar_altura()
 	super(delta)
+	if _reloj_disparo >= 0.0:
+		sprite.frame = 8 + mini(7, int(_reloj_disparo * 8.0 / maxf(duracion_ataque, 0.001)))
+		_reloj_disparo += delta
+		if _reloj_disparo >= duracion_ataque:
+			_reloj_disparo = -1.0
+	else:
+		sprite.frame = int(_tiempo_vuelo * 9.0) % 8
 
 ## Sube la imagen, la barra de vida y el punto de disparo; la sombra y la colisión de pies quedan en el suelo.
 func _aplicar_altura() -> void:
@@ -120,6 +128,7 @@ func ejecutar_ataque_normal(objetivo) -> void:
 	var proyectil = escena_proyectil.instantiate()
 	get_tree().current_scene.add_child(proyectil)
 	proyectil.global_position = origen
+	_reloj_disparo = 0.0
 	proyectil.configurar(destino - origen, false, dano)
 
 ## Al morir deja de recibir golpes, cae al suelo y luego desaparece.

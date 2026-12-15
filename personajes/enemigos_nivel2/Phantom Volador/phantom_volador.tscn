@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://6fx2xw02otb5" path="res://personajes/enemigos_nivel2/Phantom Volador/phantom_volador.gd" id="2_k0otf"]
 [ext_resource type="PackedScene" uid="uid://b2fotkioobix8" path="res://personajes/enemigos_nivel2/Phantom Volador/proyectil_phantom.tscn" id="3_h2dk3"]
 
+[ext_resource type="Texture2D" path="res://personajes/enemigos_nivel2/Phantom Volador/phantom_animaciones.png" id="mov_8"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6epcc"]
 radius = 9.0
 height = 62.0
@@ -15,6 +17,13 @@ altura_flote = 40.0
 rango_ataque = 220.0
 tiempo_recarga_normal = 2.2
 velocidad = 80.0
+
+[node name="Imagen Personaje" parent="." index="1" unique_id=647587542]
+scale = Vector2(1, 1)
+texture_filter = 1
+texture = ExtResource("mov_8")
+hframes = 8
+vframes = 2
 
 [node name="HitBox" parent="." index="3" unique_id=1019743775]
 collision_layer = 4
