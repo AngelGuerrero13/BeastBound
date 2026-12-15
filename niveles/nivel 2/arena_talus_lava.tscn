@@ -6,6 +6,9 @@
 [ext_resource type="TileSet" path="res://assets/art/fondos/nivel_2/rocas_y_lava.tres" id="4_lava"]
 [ext_resource type="TileSet" path="res://assets/art/fondos/nivel_2/muralla_exterior.tres" id="5_muralla"]
 [ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/rocas_y_lava.png" id="6_lava"]
+[ext_resource type="Script" path="res://niveles/plantilla_niveles/nivel_jefe_base/gestor_jefe.gd" id="gestor"]
+[ext_resource type="PackedScene" path="res://personajes/enemigos_nivel2/jefe_nivel2/jefe_nivel2.tscn" id="talus"]
+[ext_resource type="Theme" path="res://ui/tema_menu.tres" id="tema"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(544, 16)
@@ -13,13 +16,16 @@ size = Vector2(544, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lateral"]
 size = Vector2(16, 176)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_salida"]
+size = Vector2(32, 135)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_poza"]
 atlas = ExtResource("6_lava")
 region = Rect2(4618, 44, 104, 20)
 filter_clip = true
 
 [node name="Arena Talus Lava" node_paths=PackedStringArray("suelo") instance=ExtResource("1_base")]
-editor_description = "Arena final del Nivel 2. Punto Talus marca la reaparicion del jefe desde la poza de lava."
+editor_description = "Arena final del Nivel 2. Talus emerge de la poza en su fase de lava."
 numero_nivel = 2
 suelo = NodePath("Fondo/Suelo Roca")
 
@@ -52,7 +58,7 @@ collision_enabled = false
 navigation_enabled = false
 
 [node name="Poza Lava" type="Node2D" parent="Fondo" index="2"]
-editor_description = "Poza decorativa. Mueve este nodo para cambiar la ubicacion de la poza y del marcador de Talus."
+editor_description = "Poza decorativa. Mueve este nodo para cambiar su ubicacion. Talus se mueve aparte, en GestorJefe."
 position = Vector2(276, 126)
 
 [node name="Imagen Lava" type="Sprite2D" parent="Fondo/Poza Lava"]
@@ -60,9 +66,6 @@ z_index = -5
 texture_filter = 1
 scale = Vector2(1.25, 2)
 texture = SubResource("AtlasTexture_poza")
-
-[node name="Punto Talus" type="Marker2D" parent="Fondo/Poza Lava"]
-position = Vector2(0, 9)
 
 [node name="PuntosSpawn" parent="." index="2" instance=ExtResource("2_jugadores")]
 editor_description = "Aparicion de los heroes al llegar desde las oleadas."
@@ -88,3 +91,42 @@ shape = SubResource("RectangleShape2D_lateral")
 position = Vector2(160, 100)
 limit_left = 0
 limit_right = 512
+
+[node name="GestorJefe" type="Node2D" parent="." node_paths=PackedStringArray("jefe")]
+editor_description = "Pelea final con Talus de lava. Al derrotarlo se completa el Nivel 2 y ZonaSalida vuelve al mapa."
+y_sort_enabled = true
+script = ExtResource("gestor")
+jefe = NodePath("Jefe Talus")
+siguiente_nivel = "res://ui/Mapa/mapa_mundo.tscn"
+
+[node name="ZonaSalida" type="Area2D" parent="GestorJefe"]
+editor_description = "Se activa al terminar la pelea. Se avanza cuando la pisan todos los jugadores vivos."
+position = Vector2(488, 124.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Colision Salida" type="CollisionShape2D" parent="GestorJefe/ZonaSalida"]
+shape = SubResource("RectangleShape2D_salida")
+
+[node name="Interfaz Salida" type="CanvasLayer" parent="GestorJefe"]
+layer = 4
+
+[node name="Aviso Salida" type="Label" parent="GestorJefe/Interfaz Salida"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 300.0
+offset_bottom = 330.0
+grow_horizontal = 2
+theme = ExtResource("tema")
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.22, 0.14, 0.08, 1)
+theme_override_constants/outline_size = 6
+text = "¡TALUS DERROTADO! AVANZA HACIA LA SALIDA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Jefe Talus" parent="GestorJefe" instance=ExtResource("talus")]
+position = Vector2(276, 135)
+empieza_en_lava = true

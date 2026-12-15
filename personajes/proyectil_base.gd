@@ -35,6 +35,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _on_area_entered(area: Area2D) -> void:
+	if is_queued_for_deletion():
+		return
 	var victima = area.get_parent()
 	
 	if not (victima.has_method("recibir_dano") and "es_jugador" in victima):
@@ -44,7 +46,11 @@ func _on_area_entered(area: Area2D) -> void:
 
 	enemigo_golpeado.emit()
 	avisar_lanzador(victima)
-	victima.recibir_dano(dano)
+	# Un área con su propio daño (el cuerpo y el núcleo de Talus) lo reparte ella.
+	if area.has_method("recibir_dano"):
+		area.recibir_dano(dano)
+	else:
+		victima.recibir_dano(dano)
 	queue_free()
 
 func avisar_lanzador(victima: Node) -> void:

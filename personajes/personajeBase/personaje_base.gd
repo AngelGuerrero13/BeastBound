@@ -20,6 +20,8 @@ signal ha_muerto()
 @export var rango_ataque: float = 2.0
 @export var sprite_mira_izquierda: bool = true
 @export var desfase_horizontal_sprite: float = 0.0
+## Si está desactivado, ningún ataque lo mueve de su sitio (muñecos de prueba).
+@export var se_puede_empujar: bool = true
 
 # --- ENERGÍA (jugadores) ---
 ## Acertar ataques normales llena a la vez dos reservas: la del ataque cargado y la de
@@ -323,6 +325,25 @@ func recibir_dano(cantidad: int) -> void:
 func es_enemigo(c: Node) -> bool:
 	return c != self and c.has_method("recibir_dano") \
 		and "es_jugador" in c and c.es_jugador != es_jugador
+
+## Áreas tocadas por un golpe cuerpo a cuerpo, una sola por personaje. Si toca el
+## cuerpo y el núcleo de Talus a la vez, cuenta el núcleo.
+func areas_golpeadas(zona: Area2D) -> Array[Area2D]:
+	var por_victima := {}
+	for area in zona.get_overlapping_areas():
+		var victima := area.get_parent()
+		if not por_victima.has(victima) or area.name == &"Nucleo":
+			por_victima[victima] = area
+	var areas: Array[Area2D] = []
+	areas.assign(por_victima.values())
+	return areas
+
+## Daña a través del área si esta reparte su propio daño; si no, a su personaje.
+func danar_area(area: Area2D, cantidad: int) -> void:
+	if area.has_method("recibir_dano"):
+		area.recibir_dano(cantidad)
+	else:
+		area.get_parent().recibir_dano(cantidad)
 
 func aturdir(duracion: float) -> void:
 	esta_aturdido = true

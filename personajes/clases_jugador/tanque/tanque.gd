@@ -48,12 +48,12 @@ func _physics_process(delta: float) -> void:
 	_actualizar_animacion(delta)
 	
 	if esta_embistiendo:
-		for area in zona_golpe.get_overlapping_areas():
+		for area in areas_golpeadas(zona_golpe):
 			var c = area.get_parent()
 			if es_enemigo(c) and not golpeados.has(c):
 				golpeados.append(c)
 				avisar_atacante(c)
-				c.recibir_dano(dano_embestida)
+				danar_area(area, dano_embestida)
 				if c.has_method("aturdir"):
 					c.aturdir(duracion_aturdimiento)
 
@@ -77,11 +77,11 @@ func ejecutar_ataque_normal(_o) -> void:
 	voz_golpe.play()
 	
 	var acerto := false
-	for area in zona_golpe.get_overlapping_areas():
+	for area in areas_golpeadas(zona_golpe):
 		var c = area.get_parent()
 		if es_enemigo(c): 
 			avisar_atacante(c)
-			c.recibir_dano(dano)
+			danar_area(area, dano)
 			acerto = true
 	if acerto:
 		acumular_energia(carga_por_golpe)

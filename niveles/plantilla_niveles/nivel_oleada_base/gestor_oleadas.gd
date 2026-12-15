@@ -164,8 +164,9 @@ func spawnear_grupo(escenas: Array, centro: Vector2, al_morir: Callable) -> void
 
 func spawnear_enemigo(escena: PackedScene, posicion: Vector2, al_morir: Callable) -> void:
 	var enemigo_instancia = escena.instantiate()
+	# Antes de add_child: en su _ready guardan el centro de su patrulla.
+	enemigo_instancia.position = to_local(posicion)
 	add_child(enemigo_instancia)
-	enemigo_instancia.global_position = posicion
 	_meter_en_pantalla(enemigo_instancia)
 	enemigo_instancia.ha_muerto.connect(al_morir)
 

@@ -54,7 +54,7 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_af57x"]
-radius = 20.0
+radius = 22.0
 
 [node name="esporas" type="Area2D" unique_id=1316332880]
 collision_layer = 0
@@ -65,7 +65,8 @@ script = ExtResource("1_ym2jh")
 light_mask = 2
 visibility_layer = 13
 texture_filter = 1
-scale = Vector2(0.1, 0.1)
+position = Vector2(-1, -8)
+scale = Vector2(0.17, 0.17)
 sprite_frames = SubResource("SpriteFrames_ym2jh")
 animation = &"nube"
 frame_progress = 1.0

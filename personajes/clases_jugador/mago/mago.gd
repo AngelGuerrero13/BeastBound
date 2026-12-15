@@ -196,8 +196,6 @@ func _animar_ataque(objetivo: Node2D, es_cargada: bool) -> void:
 	_bola_pendiente = true
 	_objetivo_pendiente = objetivo
 	_cargada_pendiente = es_cargada
-	if es_jugador and prefijo_input == "p1":
-		voltear_hacia(get_global_mouse_position().x - global_position.x)
 	# speed_scale (0.654) es para la idle: el ataque se compensa para durar lo que marca su línea de tiempo (1 s).
 	var anim := "atacar_cargado" if es_cargada else "atacar"
 	var rapidez := 1.0 / animaciones.speed_scale
@@ -232,17 +230,9 @@ func disparar_bola(objetivo: Node2D, es_cargada: bool) -> void:
 		print("Error: La escena de la bola mágica no ha sido asignada en el Inspector del Mago.")
 		return
 	
-	var usar_raton := es_jugador and prefijo_input == "p1"
-	var destino := get_global_mouse_position() if usar_raton else global_position
-	if usar_raton:
-		voltear_hacia(destino.x - global_position.x)
-
+	# Sale siempre hacia donde mira el mago, sin seguir el cursor.
 	var direccion := obtener_direccion_frente()
 	var origen := to_global(Vector2(absf(punto_disparo.position.x) * direccion.x, punto_disparo.position.y))
-	if usar_raton:
-		objetivo = null
-		if not origen.is_equal_approx(destino):
-			direccion = origen.direction_to(destino)
 
 	var escena := escena_bola_cargada if es_cargada and escena_bola_cargada else escena_bola_magica
 	var nueva_bola = escena.instantiate()

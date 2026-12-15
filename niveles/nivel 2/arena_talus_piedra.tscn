@@ -7,6 +7,9 @@
 [ext_resource type="TileSet" path="res://assets/art/fondos/nivel_2/rocas_de_fondo.tres" id="5_rocas"]
 [ext_resource type="TileSet" path="res://assets/art/fondos/nivel_2/montanas_silueta.tres" id="6_montanas"]
 [ext_resource type="PackedScene" path="res://niveles/nivel 2/nivel_oleada_2.tscn" id="7_oleadas"]
+[ext_resource type="Script" path="res://niveles/plantilla_niveles/nivel_jefe_base/gestor_jefe.gd" id="gestor"]
+[ext_resource type="PackedScene" path="res://personajes/enemigos_nivel2/jefe_nivel2/jefe_nivel2.tscn" id="talus"]
+[ext_resource type="Theme" path="res://ui/tema_menu.tres" id="tema"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(544, 16)
@@ -15,10 +18,10 @@ size = Vector2(544, 16)
 size = Vector2(16, 176)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_salida"]
-size = Vector2(16, 135)
+size = Vector2(32, 135)
 
 [node name="Arena Talus Piedra" node_paths=PackedStringArray("suelo") instance=ExtResource("1_base")]
-editor_description = "Entrada del Nivel 2. Arena del primer encuentro con Talus. La salida derecha lleva a las oleadas."
+editor_description = "Entrada del Nivel 2. Pelea con Talus en su fase de piedra. Al vencerlo, la salida derecha lleva a las oleadas."
 numero_nivel = 2
 siguiente_tramo = ExtResource("7_oleadas")
 suelo = NodePath("Fondo/Suelo Roca")
@@ -86,18 +89,41 @@ position = Vector2(160, 100)
 limit_left = 0
 limit_right = 512
 
-[node name="Punto Talus" type="Marker2D" parent="."]
-editor_description = "Posicion prevista para el futuro Talus de piedra."
-position = Vector2(432, 120)
+[node name="GestorJefe" type="Node2D" parent="." node_paths=PackedStringArray("jefe")]
+editor_description = "Pelea con Talus de piedra. Cuando se hunde en la lava abre ZonaSalida, que lleva al Siguiente Tramo de la raiz (las oleadas)."
+y_sort_enabled = true
+script = ExtResource("gestor")
+jefe = NodePath("Jefe Talus")
+siguiente_nivel = ""
+completa_nivel = false
 
-[node name="Salida Derecha" type="Area2D" parent="."]
-editor_description = "Paso a las oleadas. Activo durante la preparacion de la arena."
-position = Vector2(498, 124.5)
+[node name="ZonaSalida" type="Area2D" parent="GestorJefe"]
+editor_description = "Se activa al terminar la pelea. Se avanza cuando la pisan todos los jugadores vivos."
+position = Vector2(488, 124.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="Colision Salida" type="CollisionShape2D" parent="Salida Derecha"]
+[node name="Colision Salida" type="CollisionShape2D" parent="GestorJefe/ZonaSalida"]
 shape = SubResource("RectangleShape2D_salida")
 
-[connection signal="body_entered" from="Salida Derecha" to="." method="_salir_del_nivel"]
+[node name="Interfaz Salida" type="CanvasLayer" parent="GestorJefe"]
+layer = 4
+
+[node name="Aviso Salida" type="Label" parent="GestorJefe/Interfaz Salida"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 300.0
+offset_bottom = 330.0
+grow_horizontal = 2
+theme = ExtResource("tema")
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.22, 0.14, 0.08, 1)
+theme_override_constants/outline_size = 6
+text = "¡TALUS SE HUNDIÓ EN LA LAVA! AVANZA HACIA LA SALIDA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Jefe Talus" parent="GestorJefe" instance=ExtResource("talus")]
+position = Vector2(432, 120)

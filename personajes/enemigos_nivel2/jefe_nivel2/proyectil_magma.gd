@@ -48,7 +48,7 @@ func crear_indicador() -> void:
 
 	indicador.polygon = puntos
 	indicador.color = Color(1.0, 0.25, 0.05, 0.45)
-	indicador.z_index = 1
+	indicador.z_index = -1 # en el suelo, bajo los personajes
 	magma.z_index = 5
 func _physics_process(delta: float) -> void:
 	if not en_vuelo:
@@ -105,9 +105,12 @@ func aplicar_dano_magma() -> void:
 		if not jugador is Node2D:
 			continue
 
-		var distancia = jugador.global_position.distance_to(
-			posicion_destino
-		)
+		# La marca esta en el suelo: se compara con los pies del jugador.
+		var pies: Node2D = jugador.get_node_or_null("Colision Sombra")
+		if pies == null:
+			pies = jugador
+
+		var distancia = pies.global_position.distance_to(posicion_destino)
 
 		if distancia <= radio_impacto:
 			if jugador.has_method("recibir_dano"):
