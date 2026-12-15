@@ -74,6 +74,7 @@ editor_description = "Espantapajaros de practica: no ataca ni muere. Recupera la
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("2_script")
+se_puede_empujar = false
 es_jugador = false
 vida_maxima = 50
 vida = 50

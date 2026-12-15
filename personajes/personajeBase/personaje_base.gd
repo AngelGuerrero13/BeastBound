@@ -20,6 +20,8 @@ signal ha_muerto()
 @export var rango_ataque: float = 2.0
 @export var sprite_mira_izquierda: bool = true
 @export var desfase_horizontal_sprite: float = 0.0
+## Si está desactivado, ningún ataque lo mueve de su sitio (muñecos de prueba).
+@export var se_puede_empujar: bool = true
 
 # --- ENERGÍA (jugadores) ---
 ## Acertar ataques normales llena a la vez dos reservas: la del ataque cargado y la de

@@ -54,6 +54,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rmbpo"]
+size = Vector2(15, 15)
 
 [node name="Espina" type="Area2D" unique_id=1628962435]
 position = Vector2(440, 224)
@@ -68,7 +69,7 @@ light_mask = 2
 visibility_layer = 13
 texture_filter = 1
 texture_repeat = 2
-scale = Vector2(0.1, 0.1)
+scale = Vector2(0.075, 0.075)
 sprite_frames = SubResource("SpriteFrames_6gw4n")
 animation = &"vuelo espinas"
 

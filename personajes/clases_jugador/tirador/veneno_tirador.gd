@@ -25,7 +25,7 @@ func aplicar(direccion: Vector2, distancia: float) -> void:
 	_pendientes = pulsos
 	_hasta_pulso = intervalo
 	_direccion = direccion
-	_distancia_empuje = distancia
+	_distancia_empuje = distancia if _victima.se_puede_empujar else 0.0
 	_avance_empuje = 0.0
 	_desvanecimiento = motas.lifetime
 	motas.emitting = true
