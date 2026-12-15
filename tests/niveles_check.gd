@@ -35,6 +35,18 @@ func _esperar_nivel(nombre: String) -> void:
 	assert(current_scene.name == nombre and current_scene.can_process(), "No se abrió " + nombre)
 
 
+func _esperar_fase(talus: Node, fase: int) -> void:
+	var limite := Time.get_ticks_msec() + 8000
+	while talus.fase_actual != fase and Time.get_ticks_msec() < limite:
+		await physics_frame
+	assert(talus.fase_actual == fase, "Talus no llegó a la fase %d." % fase)
+
+func _esperar_salida(salida: Area2D) -> void:
+	var limite := Time.get_ticks_msec() + 8000
+	while not salida.monitoring and Time.get_ticks_msec() < limite:
+		await physics_frame
+	assert(salida.monitoring, "La salida no se abrió al vencer a Talus.")
+
 func _jugador(prefijo: String) -> Node2D:
 	for jugador in get_nodes_in_group("Jugador"):
 		if current_scene.is_ancestor_of(jugador) and jugador.prefijo_input == prefijo and not jugador.is_queued_for_deletion():
@@ -81,14 +93,15 @@ func _comprobar() -> void:
 	assert(arena.get_node("GestorJefe").jefe == arena.get_node("GestorJefe/Jefe Arbusto"))
 	assert(arena.get_node("GestorJefe").siguiente_nivel == ARENA_TALUS)
 	assert(entrada_2.numero_nivel == 2 and entrada_2.siguiente_tramo.resource_path == NIVEL_2)
-	assert(entrada_2.has_node("Punto Talus") and not entrada_2.has_node("GestorOleadas"))
+	assert(entrada_2.has_node("GestorJefe/Jefe Talus") and not entrada_2.has_node("GestorOleadas"))
+	assert(not entrada_2.get_node("GestorJefe/Jefe Talus").empieza_en_lava)
+	assert(final_2.get_node("GestorJefe/Jefe Talus").empieza_en_lava)
 	var suelo_entrada: TileMapLayer = entrada_2.get_node("Fondo/Suelo Roca")
 	assert(suelo_entrada.get_used_rect() == Rect2i(0, 1, 32, 11))
 	assert(suelo_entrada.tile_set == suelo_2.tile_set)
 	assert(segundo.siguiente_tramo.resource_path == ARENA_LAVA and final_2.numero_nivel == 2)
 	var suelo_final: TileMapLayer = final_2.get_node("Fondo/Suelo Roca")
 	assert(suelo_final.get_used_rect() == suelo_entrada.get_used_rect())
-	assert(final_2.has_node("Fondo/Poza Lava/Punto Talus"))
 	for nivel in [primero, segundo, arena, entrada_2, final_2]:
 		nivel.free()
 
@@ -157,13 +170,23 @@ func _comprobar() -> void:
 	mago = _jugador("p1")
 	assert(mago.vida == 3 and _hud_enlazado(mago))
 	assert(current_scene.camara.limit_left == 0 and current_scene.camara.limit_right == 512)
-	assert(get_nodes_in_group("Enemigos").is_empty())
+	var talus = current_scene.get_node("GestorJefe/Jefe Talus")
+	var salida_talus: Area2D = current_scene.get_node("GestorJefe/ZonaSalida")
+	await _esperar_fase(talus, talus.Fase.ENTERRADO)
+	assert(not salida_talus.monitoring, "No se puede avanzar sin vencer a Talus.")
+	talus.recibir_dano(1)
+	await _esperar_fase(talus, talus.Fase.PIEDRA)
+	talus.recibir_dano_talus(1000.0, true)
+	assert(talus.vida == talus.vida_al_transformarse())
+	await _esperar_salida(salida_talus)
+	assert(not 2 in progreso.niveles_completados, "La fase de piedra no completa el Nivel 2.")
+	mago.vida = 3
 	var pantallas_de_carga: Array[Node] = []
 	var registrar_carga := func(nodo: Node) -> void:
 		if nodo.scene_file_path == "res://ui/carga.tscn":
 			pantallas_de_carga.append(nodo)
 	node_added.connect(registrar_carga)
-	mago.global_position = current_scene.get_node("Salida Derecha").global_position
+	mago.global_position = salida_talus.global_position
 	await _esperar_nivel("NivelOleada2")
 	assert(pantallas_de_carga.is_empty(), "El paso a las oleadas debe usar solo el fundido.")
 	mago = _jugador("p1")
@@ -197,10 +220,22 @@ func _comprobar() -> void:
 	mago = _jugador("p1")
 	assert(mago.vida == 3 and is_equal_approx(mago.energia_actual, 40.0))
 	assert(_hud_enlazado(mago) and current_scene.camara.limit_right == 512)
-	assert(get_nodes_in_group("Enemigos").is_empty())
 	var fundidos = root.get_node("Fundidos")
 	if fundidos.ocupado:
 		await fundidos.terminado
+
+	# --- Talus de lava -> Nivel 2 completado -> mapa ---
+	talus = current_scene.get_node("GestorJefe/Jefe Talus")
+	salida_talus = current_scene.get_node("GestorJefe/ZonaSalida")
+	assert(talus.fase_actual == talus.Fase.SUMERGIDO_LAVA and talus.vida == talus.vida_al_transformarse())
+	assert(not salida_talus.monitoring)
+	mago.global_position = talus.global_position + Vector2(-110, 0)
+	await _esperar_fase(talus, talus.Fase.LAVA)
+	talus.recibir_dano_talus(1000.0, true)
+	await _esperar_salida(salida_talus)
+	assert(2 in progreso.niveles_completados)
+	mago.global_position = salida_talus.global_position
+	await _esperar_nivel("MapaMundo")
 
 	# --- Ejecutar el Nivel 1 directamente (F6) ---
 	progreso.reiniciar()
@@ -217,5 +252,5 @@ func _comprobar() -> void:
 	current_scene.entrar_al_nivel()
 	await _esperar_nivel("Arena Talus Piedra")
 	assert(_jugador("p1") != null)
-	print("PASS: Tutorial, Nivel 1 y los tres tramos del Nivel 2, con estado conservado y fundidos sin pantalla de carga entre tramos.")
+	print("PASS: Tutorial, Nivel 1 y los tres tramos del Nivel 2 con las dos fases de Talus, con estado conservado y fundidos sin pantalla de carga entre tramos.")
 	quit()

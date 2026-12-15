@@ -592,7 +592,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ovhp1")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"aparicion_lava",
 "speed": 5.0
 }, {
@@ -887,7 +887,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4188q")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"muerte",
 "speed": 5.0
 }, {
@@ -1018,7 +1018,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_uqebm")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"transformacion_lava",
 "speed": 5.0
 }]
@@ -1029,8 +1029,8 @@ size = Vector2(30, 6)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hqimr"]
 size = Vector2(50, 50)
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_0exwo"]
-radius = 5.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nucleo"]
+size = Vector2(60, 12)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_851il"]
 radius = 120.0
@@ -1060,9 +1060,8 @@ dano_lava = 5
 reduccion_dano_lava = 0.95
 velocidad_fase_2 = 30.0
 distancia_deteccion = 120.0
-distancia_abandono = 180.0
 alcance_golpe = 45.0
-alcance_erupcion = 120.0
+alcance_erupcion = 180.0
 cooldown_golpe_piedra = 1.5
 cooldown_golpe_lava = 1.0
 cooldown_erupcion = 5.0
@@ -1100,6 +1099,7 @@ shape = SubResource("RectangleShape2D_2ej35")
 
 [node name="HitBox" parent="." index="4" unique_id=1019743775]
 position = Vector2(-215, -76)
+collision_layer = 4
 collision_mask = 13
 script = ExtResource("3_6jey6")
 
@@ -1108,13 +1108,14 @@ position = Vector2(216, 48)
 shape = SubResource("RectangleShape2D_hqimr")
 
 [node name="Nucleo" type="Area2D" parent="." index="5" unique_id=1528138126]
+editor_description = "Punto debil: recibe el dano completo. Sobresale un poco del HitBox por los lados para que los proyectiles lo toquen antes que al cuerpo."
 position = Vector2(-214, -129)
 collision_layer = 4
 script = ExtResource("3_hqimr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Nucleo" index="0" unique_id=1559762241]
 position = Vector2(215, 99)
-shape = SubResource("CircleShape2D_0exwo")
+shape = SubResource("RectangleShape2D_nucleo")
 
 [node name="Barra Ataque Cargado" parent="." index="7" unique_id=511213222]
 visible = true

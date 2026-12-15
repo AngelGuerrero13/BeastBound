@@ -8,6 +8,9 @@ extends Node2D
 @export var jefe: Node
 @export_file("*.tscn") var siguiente_nivel: String = "res://niveles/nivel 2/nivel_oleada_2.tscn"
 
+## Desactívalo si tras esta pelea quedan más tramos del mismo nivel.
+@export var completa_nivel := true
+
 @onready var zona_salida: Area2D = get_node_or_null("ZonaSalida")
 @onready var aviso_salida: Label = get_node_or_null("Interfaz Salida/Aviso Salida")
 
@@ -35,7 +38,8 @@ func _ready() -> void:
 func _al_derrotar_jefe() -> void:
 	jefe_derrotado = true
 	var nivel := get_parent()
-	Progreso.completar_nivel(nivel.numero_nivel if "numero_nivel" in nivel else 1)
+	if completa_nivel:
+		Progreso.completar_nivel(nivel.numero_nivel if "numero_nivel" in nivel else 1)
 	if zona_salida == null:
 		_ir_al_siguiente_nivel()
 		return
@@ -72,6 +76,11 @@ func _verificar_salida() -> void:
 
 func _ir_al_siguiente_nivel() -> void:
 	if cambiando:
+		return
+	# Si la raíz tiene Siguiente Tramo, se pasa a él con un fundido breve.
+	var nivel := get_parent()
+	if nivel.get("siguiente_tramo") is PackedScene:
+		nivel.avanzar_al_siguiente()
 		return
 	cambiando = true
 	if Progreso.cambiar_nivel(siguiente_nivel) != OK:

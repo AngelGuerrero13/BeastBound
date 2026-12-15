@@ -50,13 +50,13 @@ func ejecutar_habilidad_definitiva() -> void:
 func golpear_zona(zona: Area2D, danio: int) -> int:
 	var golpeados := 0
 	
-	for area in zona.get_overlapping_areas():
+	for area in areas_golpeadas(zona):
 		var c = area.get_parent()
 		
 		if c != self and c.has_method("recibir_dano") \
 				and "es_jugador" in c and c.es_jugador != es_jugador:
 			avisar_atacante(c)
-			c.recibir_dano(danio)
+			danar_area(area, danio)
 			golpeados += 1
 			
 	return golpeados

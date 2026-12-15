@@ -16,8 +16,23 @@ enum Fase {
 	DERROTADO
 }
 
-var estado: String = "enterrado"
+## Lo que hace durante las fases PIEDRA y LAVA (ver combatir()).
+enum Accion {
+	PATRULLANDO,
+	PERSIGUIENDO,
+	ATACANDO,
+	ATURDIDO
+}
+
+## Fotograma de cada ataque en el que hace efecto.
+const FOTOGRAMA_IMPACTO := {
+	"ataque_piedra": 7,
+	"ataque_lava": 6,
+	"lanzar_lava": 6
+}
+
 var fase_actual = Fase.ENTERRADO
+var accion := Accion.PATRULLANDO
 
 @onready var imagen_personaje: AnimatedSprite2D = $AnimacionTalus
 
@@ -48,32 +63,49 @@ var fase_actual = Fase.ENTERRADO
 @export var velocidad_fase_2: float = 30.0
 
 @export_group("Deteccion Talus")
+## Distancia a la que despierta o sale de la lava. Ya en combate persigue a cualquiera.
 @export var distancia_deteccion: float = 120.0
-@export var distancia_abandono: float = 180.0
 
 @export_group("Ataques Talus")
+## Hasta donde llega el puno por delante de los pies de Talus.
 @export var alcance_golpe: float = 45.0
-@export var alcance_erupcion: float = 120.0
+## Diferencia de altura en el suelo a la que aun acierta.
+@export var alto_golpe: float = 16.0
+## Cuanto puede estar el jugador por detras y recibir el golpe.
+@export var margen_espalda: float = 6.0
+## Distancia al jugador a la que se coloca para golpear.
+@export var distancia_golpe: float = 32.0
+@export var alcance_erupcion: float = 180.0
 @export var cooldown_golpe_piedra: float = 1.5
 @export var cooldown_golpe_lava: float = 1.0
 @export var cooldown_erupcion: float = 5.0
+## Descanso minimo tras cualquier ataque.
+@export var pausa_entre_ataques: float = 0.6
+## Segundos que no se le puede volver a aturdir.
+@export var pausa_entre_aturdimientos: float = 4.0
 
-@export_group("Reaparicion Talus")
-@export var punto_reaparicion_lava: Marker2D
+@export_group("Fase inicial")
+## Activado: empieza sumergido en la lava, con la vida que le queda tras la fase
+## de piedra (arena de lava). Desactivado: empieza enterrado (arena de piedra).
+@export var empieza_en_lava: bool = false
 
 @export_group("Rastro de lava")
 @export var distancia_entre_charcos: float = 35.0
 
-var direccion: int = 1
 var posicion_inicial: Vector2
 var destino_patruya: Vector2
-var esperando_patruya: bool = false
+var espera_patruya: float = 0.0
 
 var escena_zona_lava = preload("res://personajes/enemigos_nivel2/jefe_nivel2/ZonaLava.tscn")
 var ultima_posicion_lava: Vector2
 
 var tiempo_golpe_talus: float = 0.0
 var tiempo_erupcion_talus: float = 0.0
+var tiempo_aturdido: float = 0.0
+var tiempo_inmune_aturdir: float = 0.0
+
+## Va camino de su puesto junto al jugador.
+var caminando: bool = false
 
 var ataque_actual_talus: String = ""
 var impacto_realizado: bool = false
@@ -91,8 +123,12 @@ func _ready() -> void:
 
 	super._ready()
 
+	if empieza_en_lava:
+		vida = vida_al_transformarse()
+		preparar_fase_lava()
+		return
+
 	fase_actual = Fase.ENTERRADO
-	estado = "enterrado"
 	velocity = Vector2.ZERO
 	esta_atacando = false
 
@@ -143,9 +179,10 @@ func recibir_dano_talus(cantidad: float, es_nucleo: bool) -> void:
 
 	vida = maxi(vida - dano_entero, 0)
 
-	# Talus no puede morir en la primera fase.
+	# La fase de piedra termina siempre con la misma vida: es con la que
+	# empieza la fase de lava, que esta en otra escena.
 	if fase_actual == Fase.PIEDRA:
-		vida = maxi(vida, 1)
+		vida = maxi(vida, vida_al_transformarse())
 
 	vida_cambiada.emit(vida)
 
@@ -153,37 +190,60 @@ func recibir_dano_talus(cantidad: float, es_nucleo: bool) -> void:
 		barra_vida_enemigo.value = vida
 
 	if fase_actual == Fase.PIEDRA:
-		if vida <= vida_maxima * umbral_transformacion:
+		if vida <= vida_al_transformarse():
 			transformar_en_lava()
 
 	elif fase_actual == Fase.LAVA:
 		if vida <= 0:
 			derrotar_talus()
+
+
+## Vida con la que termina la fase de piedra y empieza la de lava.
+func vida_al_transformarse() -> int:
+	return maxi(1, roundi(vida_maxima * umbral_transformacion))
+
+
 func lanzar_proyectiles_magma() -> void:
 	if escena_magma == null:
 		push_warning("No se asigno la escena de magma")
 		return
 
-	var origen = _pies() + Vector2(0, -30)
-	var centro = _pies()
-	var angulo_inicial = randf_range(0.0, TAU)
+	var origen := _pies() + Vector2(0, -30)
+	var destinos: Array[Vector2] = []
 
-	for i in range(cantidad_magma):
-		var angulo = angulo_inicial + TAU * float(i) / cantidad_magma
+	# Una roca va a donde esta parado cada jugador; las demas caen alrededor.
+	for jugador in get_tree().get_nodes_in_group("Jugador"):
+		if destinos.size() < cantidad_magma and _es_objetivo_valido(jugador) \
+				and _distancia_a(jugador) <= alcance_erupcion:
+			destinos.append(_pies_de(jugador))
 
-		var distancia = randf_range(
-			distancia_minima_magma,
-			distancia_maxima_magma
-		)
+	var angulo_inicial := randf_range(0.0, TAU)
+	var restantes := cantidad_magma - destinos.size()
 
-		var direccion = Vector2(cos(angulo), sin(angulo))
-		var destino = centro + direccion * distancia
+	for i in restantes:
+		var rumbo := Vector2.from_angle(angulo_inicial + TAU * float(i) / restantes)
+		destinos.append(_dentro_de_la_arena(
+			_pies() + rumbo * randf_range(distancia_minima_magma, distancia_maxima_magma)
+		))
 
+	for destino in destinos:
 		var proyectil = escena_magma.instantiate()
-
 		get_parent().add_child(proyectil)
-
 		proyectil.lanzar(origen, destino)
+
+
+## Si entre Talus y el punto hay una pared, devuelve el suelo justo antes de ella.
+func _dentro_de_la_arena(punto: Vector2) -> Vector2:
+	return _dentro_de_la_arena_desde(_pies(), punto)
+
+
+func _dentro_de_la_arena_desde(origen: Vector2, punto: Vector2) -> Vector2:
+	var consulta := PhysicsRayQueryParameters2D.create(origen, punto, 1)
+	var choque := get_world_2d().direct_space_state.intersect_ray(consulta)
+	if choque.is_empty():
+		return punto
+	return choque.position + choque.normal * 8.0
+
 
 # ==================================================
 # DESPERTAR DE PIEDRA
@@ -194,7 +254,6 @@ func despertar_talus() -> void:
 		return
 
 	fase_actual = Fase.DESPERTANDO
-	estado = "despertando"
 	esta_atacando = true
 	velocity = Vector2.ZERO
 
@@ -210,14 +269,12 @@ func despertar_talus() -> void:
 		return
 
 	fase_actual = Fase.PIEDRA
-	estado = "patrullando"
 	esta_atacando = false
 
 	if barra_vida_enemigo:
 		barra_vida_enemigo.show()
 
 	posicion_inicial = global_position
-	esperando_patruya = false
 
 	elegir_destino_patruya()
 
@@ -237,7 +294,6 @@ func transformar_en_lava() -> void:
 		return
 
 	fase_actual = Fase.TRANSFORMACION
-	estado = "transformacion"
 	esta_atacando = true
 	velocity = Vector2.ZERO
 
@@ -259,36 +315,35 @@ func transformar_en_lava() -> void:
 	if not is_inside_tree():
 		return
 
-	preparar_fase_lava()
+	talus_transformado.emit()
+
+	# La poza que deja se desvanece. Talus sigue en la arena de lava.
+	var desvanecer := create_tween()
+	desvanecer.tween_property(self, "modulate:a", 0.0, 0.5)
+	await desvanecer.finished
+
+	# GestorJefe abre la salida con esta senal.
+	ha_muerto.emit()
+	queue_free()
 
 
 # ==================================================
-# REAPARICION AL FINAL DEL NIVEL
+# INICIO DE LA FASE DE LAVA
 # ==================================================
 
 func preparar_fase_lava() -> void:
 	fase_actual = Fase.SUMERGIDO_LAVA
-	estado = "sumergido_lava"
 	esta_atacando = false
 	velocity = Vector2.ZERO
 
 	dano = dano_lava
 	velocidad = velocidad_fase_2
 
-	# Se conserva la vida restante.
-	# No se modifica vida ni vida_maxima.
-
-	if is_instance_valid(punto_reaparicion_lava):
-		global_position = punto_reaparicion_lava.global_position
-	else:
-		push_warning("Talus no tiene punto de reaparicion asignado")
-
 	posicion_inicial = global_position
 	destino_patruya = global_position
 	ultima_posicion_lava = global_position
 
 	jugador_objetivo = null
-	esperando_patruya = false
 
 	tiempo_golpe_talus = 0.0
 	tiempo_erupcion_talus = 0.0
@@ -307,8 +362,6 @@ func preparar_fase_lava() -> void:
 	print("Talus espera sumergido")
 	print("Vida restante: ", vida)
 
-	talus_transformado.emit()
-
 
 # ==================================================
 # EMERGER DE LA LAVA
@@ -319,7 +372,6 @@ func emerger_talus() -> void:
 		return
 
 	fase_actual = Fase.EMERGIENDO_LAVA
-	estado = "emergiendo_lava"
 	esta_atacando = true
 	velocity = Vector2.ZERO
 
@@ -331,7 +383,6 @@ func emerger_talus() -> void:
 		return
 
 	fase_actual = Fase.LAVA
-	estado = "patrullando"
 	esta_atacando = false
 
 	if barra_vida_enemigo:
@@ -340,7 +391,6 @@ func emerger_talus() -> void:
 
 	jugador_objetivo = _jugador_cercano()
 
-	esperando_patruya = false
 	elegir_destino_patruya()
 
 	reproducir_animacion_talus("reposo_lava")
@@ -355,105 +405,225 @@ func emerger_talus() -> void:
 # PROCESAMIENTO PRINCIPAL
 # ==================================================
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 
 	match fase_actual:
-		Fase.ENTERRADO, Fase.DESPERTANDO, Fase.TRANSFORMACION, Fase.EMERGIENDO_LAVA, Fase.DERROTADO:
+		Fase.ENTERRADO:
 			velocity = Vector2.ZERO
-			return
+
+			# Despierta al acercarse un jugador o al recibir un golpe.
+			if _jugador_cercano() != null:
+				despertar_talus()
 
 		Fase.SUMERGIDO_LAVA:
 			velocity = Vector2.ZERO
 
-			var jugador = _jugador_cercano()
-
-			if jugador != null:
-				jugador_objetivo = jugador
+			if _jugador_cercano() != null:
 				emerger_talus()
 
-			return
+		Fase.PIEDRA, Fase.LAVA:
+			combatir(delta)
 
-	tiempo_golpe_talus = maxf(0.0, tiempo_golpe_talus - _delta)
-	tiempo_erupcion_talus = maxf(0.0, tiempo_erupcion_talus - _delta)
-	
-	if esta_atacando or vida <= 0:
-		velocity = Vector2.ZERO
-		return
-
-	# Comprobar si el objetivo se ha alejado.
-
-	if _es_objetivo_valido(jugador_objetivo):
-		var distancia_objetivo = _pies().distance_to(
-			_pies_de(jugador_objetivo)
-		)
-
-		if distancia_objetivo > distancia_abandono:
-			jugador_objetivo = null
-			soltar_hueco()
-			esperando_patruya = false
-			elegir_destino_patruya()
-		else:
-			_reelegir_objetivo(_delta)
-
-	if not _es_objetivo_valido(jugador_objetivo):
-		jugador_objetivo = _jugador_cercano()
-		soltar_hueco()
-
-	# Perseguir y atacar.
-
-	if _es_objetivo_valido(jugador_objetivo):
-		estado = "persiguiendo"
-
-		var distancia = _pies().distance_to(
-			_pies_de(jugador_objetivo)
-		)
-		if fase_actual == Fase.LAVA:
-			if distancia <= alcance_erupcion:
-				if tiempo_erupcion_talus <= 0.0:
-					iniciar_erupcion_talus()
-					return
-
-		if distancia <= alcance_golpe:
+		_:
 			velocity = Vector2.ZERO
 
-			if tiempo_golpe_talus <= 0.0:
-				if fase_actual == Fase.PIEDRA:
-					iniciar_ataque_piedra()
 
-				elif fase_actual == Fase.LAVA:
-					iniciar_ataque_lava()
-		else:
-			mover_hacia_objetivo(distancia)
-	else:
-		estado = "patrullando"
-		patrullar_talus()
+# ==================================================
+# MAQUINA DE ESTADOS DEL COMBATE
+# ==================================================
+#
+#  PATRULLANDO -> PERSIGUIENDO   hay un jugador vivo
+#  PERSIGUIENDO -> ATACANDO      elegir_ataque() devuelve uno
+#  ATACANDO -> PERSIGUIENDO      termina la animacion del ataque
+#  cualquiera -> ATURDIDO        aturdir(); al acabar, vuelve a perseguir
+#
+# cambiar_accion() es el unico sitio donde cambia el estado.
+
+func cambiar_accion(nueva: Accion) -> void:
+	accion = nueva
+	esta_atacando = nueva == Accion.ATACANDO
+	velocity = Vector2.ZERO
+	caminando = false
+
+	if nueva != Accion.ATACANDO:
+		ataque_actual_talus = ""
+
+
+func combatir(delta: float) -> void:
+	tiempo_golpe_talus = maxf(0.0, tiempo_golpe_talus - delta)
+	tiempo_erupcion_talus = maxf(0.0, tiempo_erupcion_talus - delta)
+	tiempo_inmune_aturdir = maxf(0.0, tiempo_inmune_aturdir - delta)
+
+	match accion:
+		Accion.ATACANDO:
+			# Lo conduce la animacion: ver _on_animacion_talus_frame_changed().
+			velocity = Vector2.ZERO
+			return
+
+		Accion.ATURDIDO:
+			velocity = Vector2.ZERO
+			tiempo_aturdido -= delta
+			if tiempo_aturdido <= 0.0:
+				tiempo_inmune_aturdir = pausa_entre_aturdimientos
+				cambiar_accion(Accion.PERSIGUIENDO)
+			return
+
+		Accion.PATRULLANDO:
+			jugador_objetivo = _jugador_cercano()
+			if jugador_objetivo != null:
+				cambiar_accion(Accion.PERSIGUIENDO)
+			else:
+				patrullar_talus(delta)
+
+		Accion.PERSIGUIENDO:
+			if _es_objetivo_valido(jugador_objetivo):
+				_reelegir_objetivo(delta)
+			else:
+				jugador_objetivo = _jugador_cercano()
+
+			if jugador_objetivo == null:
+				posicion_inicial = global_position
+				elegir_destino_patruya()
+				cambiar_accion(Accion.PATRULLANDO)
+			else:
+				var ataque := elegir_ataque()
+				if ataque != "":
+					iniciar_ataque_talus(ataque)
+					return
+				perseguir_talus()
 
 	move_and_slide()
-
 	actualizar_animacion_talus()
 
 	if fase_actual == Fase.LAVA:
 		dejar_rastro_lava()
 
 
+## Ataque que puede usar ahora mismo contra su objetivo, o "" si ninguno.
+func elegir_ataque() -> String:
+	if fase_actual == Fase.LAVA and tiempo_erupcion_talus <= 0.0 \
+			and _distancia_a(jugador_objetivo) <= alcance_erupcion:
+		return "lanzar_lava"
+
+	if tiempo_golpe_talus <= 0.0 and _al_alcance_del_golpe(jugador_objetivo):
+		return "ataque_lava" if fase_actual == Fase.LAVA else "ataque_piedra"
+
+	return ""
+
+
+func iniciar_ataque_talus(ataque: String) -> void:
+	cambiar_accion(Accion.ATACANDO)
+	ataque_actual_talus = ataque
+	impacto_realizado = false
+	_mirar_al_objetivo()
+
+	imagen_personaje.stop()
+	imagen_personaje.play(ataque)
+
+
+## Pone en marcha la espera del ataque que acaba de terminar o de cortarse.
+func _terminar_ataque() -> void:
+	match ataque_actual_talus:
+		"ataque_piedra":
+			tiempo_golpe_talus = cooldown_golpe_piedra
+		"ataque_lava":
+			tiempo_golpe_talus = cooldown_golpe_lava
+		"lanzar_lava":
+			tiempo_erupcion_talus = cooldown_erupcion
+
+	# Respiro para los jugadores: nunca encadena dos ataques seguidos.
+	tiempo_golpe_talus = maxf(tiempo_golpe_talus, pausa_entre_ataques)
+	tiempo_erupcion_talus = maxf(tiempo_erupcion_talus, pausa_entre_ataques)
+
+
+## La embestida del tanque corta el ataque y lo deja quieto. Despues es inmune un
+## rato, para que no se le pueda aturdir sin parar.
+func aturdir(duracion: float) -> void:
+	if fase_actual != Fase.PIEDRA and fase_actual != Fase.LAVA:
+		return
+	if accion == Accion.ATURDIDO or tiempo_inmune_aturdir > 0.0:
+		return
+
+	if accion == Accion.ATACANDO:
+		_terminar_ataque()
+
+	cambiar_accion(Accion.ATURDIDO)
+	tiempo_aturdido = duracion
+	actualizar_animacion_talus()
+
+
+## Camina hasta ponerse a un lado del jugador, en su misma fila. Una vez colocado
+## no vuelve a andar hasta que el jugador sale del alcance del golpe.
+func perseguir_talus() -> void:
+	var pies := _pies()
+	var pies_jugador := _pies_de(jugador_objetivo)
+
+	if not caminando and _al_alcance_del_golpe(jugador_objetivo):
+		velocity = Vector2.ZERO
+		_mirar_al_objetivo()
+		return
+
+	var lado := 1.0 if pies.x >= pies_jugador.x else -1.0
+	var puesto := pies_jugador + Vector2(lado * distancia_golpe, 0.0)
+
+	# Contra una pared no cabe por ese lado: va por el otro.
+	if _dentro_de_la_arena_desde(pies_jugador, puesto) != puesto:
+		lado = -lado
+		puesto = pies_jugador + Vector2(lado * distancia_golpe, 0.0)
+
+	var rumbo := puesto - pies
+
+	if rumbo.length() < 3.0:
+		caminando = false
+		velocity = Vector2.ZERO
+		_mirar_al_objetivo()
+		return
+
+	# Para cambiar de lado rodea al jugador en vez de empujarlo.
+	var cruza := signf(pies.x - pies_jugador.x) == -lado
+	if cruza and absf(pies.y - pies_jugador.y) < 26.0 and absf(pies.x - pies_jugador.x) < 64.0:
+		rumbo = Vector2(rumbo.x * 0.25, 30.0 if pies.y >= pies_jugador.y else -30.0)
+
+	caminando = true
+	velocity = rumbo.normalized() * velocidad
+	voltear_hacia(velocity.x)
+
+
+func _mirar_al_objetivo() -> void:
+	voltear_hacia(_pies_de(jugador_objetivo).x - _pies().x)
+
+
+func _distancia_a(jugador: Node2D) -> float:
+	return _pies().distance_to(_pies_de(jugador))
+
+
+## El jugador esta a un lado de Talus, en su fila y al alcance del puno.
+func _al_alcance_del_golpe(jugador: Node2D) -> bool:
+	var rumbo := _pies_de(jugador) - _pies()
+	return absf(rumbo.x) <= alcance_golpe and absf(rumbo.y) <= alto_golpe
+
+
 # ==================================================
 # DETECCION DE JUGADORES
 # ==================================================
+## Golpea a quien siga delante, donde cae el puno. Ponerse detras lo esquiva.
 func aplicar_golpe_talus() -> void:
+	var frente := obtener_direccion_frente().x
+
 	for jugador in get_tree().get_nodes_in_group("Jugador"):
-
-		if not _es_objetivo_valido(jugador):
+		if not _es_objetivo_valido(jugador) or not _al_alcance_del_golpe(jugador):
 			continue
 
-		var distancia = _pies().distance_to(_pies_de(jugador))
-
-		if distancia > alcance_golpe:
+		if (_pies_de(jugador).x - _pies().x) * frente < -margen_espalda:
 			continue
 
-		if jugador.has_method("recibir_dano"):
-			jugador.recibir_dano(dano)
+		jugador.recibir_dano(dano)
 
+
+## Mejor objetivo. Dormido solo ve a los que se acercan; ya en combate persigue a
+## cualquiera de la arena, para que no se le pueda disparar de lejos sin respuesta.
 func _jugador_cercano() -> Node2D:
+	var en_combate: bool = fase_actual == Fase.PIEDRA or fase_actual == Fase.LAVA
 	var mejor: Node2D = null
 	var mejor_puntaje: float = INF
 
@@ -462,7 +632,7 @@ func _jugador_cercano() -> Node2D:
 		if not _es_objetivo_valido(jugador):
 			continue
 
-		if _pies().distance_to(_pies_de(jugador)) > distancia_deteccion:
+		if not en_combate and _distancia_a(jugador) > distancia_deteccion:
 			continue
 
 		var puntaje := _puntaje_objetivo(jugador)
@@ -474,23 +644,12 @@ func _jugador_cercano() -> Node2D:
 	return mejor
 
 
-func _on_area_deteccion_body_entered(body: Node2D) -> void:
-	if fase_actual != Fase.PIEDRA and fase_actual != Fase.LAVA:
-		return
-
-	if not body.is_in_group("Jugador"):
-		return
-
-	if not _es_objetivo_valido(body):
-		return
-
-	if not _es_objetivo_valido(jugador_objetivo):
-		jugador_objetivo = body
+func _on_area_deteccion_body_entered(_body: Node2D) -> void:
+	# El objetivo lo elige combatir().
+	pass
 
 
 func _on_area_deteccion_body_exited(_body: Node2D) -> void:
-	# La distancia de abandono se controla
-	# desde _physics_process().
 	pass
 
 
@@ -519,50 +678,25 @@ func elegir_destino_patruya() -> void:
 		)
 
 
-func patrullar_talus() -> void:
-	if esperando_patruya:
+func patrullar_talus(delta: float) -> void:
+	if espera_patruya > 0.0:
+		espera_patruya -= delta
 		velocity = Vector2.ZERO
 		return
 
-	var distancia = global_position.distance_to(
-		destino_patruya
-	)
+	var rumbo := destino_patruya - global_position
 
-	if distancia <= 3.0:
+	# El destino puede quedar detras de una pared: si choca, elige otro.
+	if rumbo.length() <= 3.0 or get_slide_collision_count() > 0:
 		velocity = Vector2.ZERO
-		esperar_y_cambiar_destino()
+		espera_patruya = pausa_patruya
+		elegir_destino_patruya()
 		return
 
-	var direccion_movimiento = (
-		destino_patruya - global_position
-	).normalized()
+	velocity = rumbo.normalized() * velocidad_patruya
 
-	velocity = direccion_movimiento * velocidad_patruya
-
-	if absf(direccion_movimiento.x) > 0.01:
-		voltear_hacia(direccion_movimiento.x)
-
-
-func esperar_y_cambiar_destino() -> void:
-	if esperando_patruya:
-		return
-
-	esperando_patruya = true
-
-	await get_tree().create_timer(pausa_patruya).timeout
-
-	if not is_inside_tree():
-		return
-
-	esperando_patruya = false
-
-	if fase_actual != Fase.PIEDRA and fase_actual != Fase.LAVA:
-		return
-
-	if _es_objetivo_valido(jugador_objetivo):
-		return
-
-	elegir_destino_patruya()
+	if absf(velocity.x) > 0.3:
+		voltear_hacia(velocity.x)
 
 
 # ==================================================
@@ -631,91 +765,17 @@ func dejar_rastro_lava() -> void:
 
 func morir() -> void:
 	if fase_actual == Fase.PIEDRA:
-		vida = maxi(vida, 1)
+		vida = vida_al_transformarse()
 		transformar_en_lava()
 
 	elif fase_actual == Fase.LAVA:
 		derrotar_talus()
-
-func iniciar_ataque_piedra() -> void:
-	if fase_actual != Fase.PIEDRA:
-		return
-
-	if esta_atacando:
-		return
-
-	if tiempo_golpe_talus > 0.0:
-		return
-
-	if not _es_objetivo_valido(jugador_objetivo):
-		return
-
-	estado = "atacando"
-	esta_atacando = true
-	velocity = Vector2.ZERO
-
-	ataque_actual_talus = "ataque_piedra"
-	impacto_realizado = false
-
-	var dir_x = jugador_objetivo.global_position.x - global_position.x
-	voltear_hacia(dir_x)
-
-	imagen_personaje.stop()
-	imagen_personaje.play("ataque_piedra")
-func iniciar_ataque_lava() -> void:
-	if fase_actual != Fase.LAVA:
-		return
-
-	if esta_atacando:
-		return
-
-	if tiempo_golpe_talus > 0.0:
-		return
-
-	if not _es_objetivo_valido(jugador_objetivo):
-		return
-
-	estado = "atacando"
-	esta_atacando = true
-	velocity = Vector2.ZERO
-
-	ataque_actual_talus = "ataque_lava"
-	impacto_realizado = false
-
-	var dir_x = jugador_objetivo.global_position.x - global_position.x
-	voltear_hacia(dir_x)
-
-	imagen_personaje.stop()
-	imagen_personaje.play("ataque_lava")
-func iniciar_erupcion_talus() -> void:
-	if fase_actual != Fase.LAVA:
-		return
-
-	if esta_atacando:
-		return
-
-	if tiempo_erupcion_talus > 0.0:
-		return
-
-	if not _es_objetivo_valido(jugador_objetivo):
-		return
-
-	estado = "atacando"
-	esta_atacando = true
-	velocity = Vector2.ZERO
-
-	ataque_actual_talus = "lanzar_lava"
-	impacto_realizado = false
-
-	imagen_personaje.stop()
-	imagen_personaje.play("lanzar_lava")
 
 func derrotar_talus() -> void:
 	if fase_actual != Fase.LAVA:
 		return
 
 	fase_actual = Fase.DERROTADO
-	estado = "derrotado"
 	esta_atacando = true
 	velocity = Vector2.ZERO
 
@@ -735,62 +795,33 @@ func derrotar_talus() -> void:
 	print("Talus derrotado definitivamente")
 
 	talus_derrotado.emit()
+	ha_muerto.emit()
 
 	queue_free()
+
+
 func _on_animacion_talus_frame_changed() -> void:
-	if impacto_realizado:
-		return
-
-	if not esta_atacando:
+	if accion != Accion.ATACANDO or impacto_realizado:
 		return
 
 	if imagen_personaje.animation != ataque_actual_talus:
 		return
 
-	match fase_actual:
-		Fase.PIEDRA:
-			if ataque_actual_talus == "ataque_piedra":
-				if imagen_personaje.frame == 7:
-					impacto_realizado = true
-					aplicar_golpe_talus()
-					print("Impacto de piedra")
+	if imagen_personaje.frame < FOTOGRAMA_IMPACTO[ataque_actual_talus]:
+		return
 
-		Fase.LAVA:
-			if ataque_actual_talus == "ataque_lava":
-				if imagen_personaje.frame == 6:
-					impacto_realizado = true
-					aplicar_golpe_talus()
-					print("Impacto de lava")
+	impacto_realizado = true
 
-			elif ataque_actual_talus == "lanzar_lava":
-				if imagen_personaje.frame == 6:
-					impacto_realizado = true
-					lanzar_proyectiles_magma()
-					print("Erupcion de Talus")
-					
+	if ataque_actual_talus == "lanzar_lava":
+		lanzar_proyectiles_magma()
+	else:
+		aplicar_golpe_talus()
+
+
 func _on_animacion_talus_animation_finished() -> void:
-	if ataque_actual_talus == "":
+	if accion != Accion.ATACANDO or imagen_personaje.animation != ataque_actual_talus:
 		return
 
-	if imagen_personaje.animation != ataque_actual_talus:
-		return
-
-	match ataque_actual_talus:
-		"ataque_piedra":
-			tiempo_golpe_talus = cooldown_golpe_piedra
-
-		"ataque_lava":
-			tiempo_golpe_talus = cooldown_golpe_lava
-
-		"lanzar_lava":
-			tiempo_erupcion_talus = cooldown_erupcion
-
-		_:
-			return
-
-	esta_atacando = false
-	ataque_actual_talus = ""
-	impacto_realizado = false
-	estado = "reposo"
-
+	_terminar_ataque()
+	cambiar_accion(Accion.PERSIGUIENDO)
 	actualizar_animacion_talus()
