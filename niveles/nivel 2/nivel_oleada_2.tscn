@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://personajes/enemigos_nivel2/arana_roca/arana_roca.tscn" id="11_w7547"]
 [ext_resource type="PackedScene" path="res://niveles/nivel 2/arena_talus_lava.tscn" id="12_arena_lava"]
 [ext_resource type="Script" uid="uid://dav1n2nuc8e1l" path="res://niveles/plantilla_niveles/nivel_oleada_base/emboscada.gd" id="24_emboscada"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/suelo_oleadas_nivel_2.png" id="suelo_oleadas"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/pared_inferior_nivel_2.png" id="pared_inferior"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vniob"]
 size = Vector2(4832, 16)
@@ -94,12 +96,49 @@ texture_filter = 1
 collision_enabled = false
 navigation_enabled = false
 
+[node name="Columnas Oeste" type="Sprite2D" parent="Fondo/Pared Inferior"]
+position = Vector2(0, 166)
+texture = ExtResource("pared_inferior")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2408, 32)
+region_filter_clip_enabled = true
+
+[node name="Columnas Este" type="Sprite2D" parent="Fondo/Pared Inferior"]
+position = Vector2(2408, 166)
+texture = ExtResource("pared_inferior")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 32, 2408, 32)
+region_filter_clip_enabled = true
+
+[node name="Suelo Oleadas" type="Node2D" parent="Fondo" index="3"]
+editor_description = "Arte continuo del suelo de basalto. Las dos mitades usan el atlas a escala 1:1."
+z_index = -89
+texture_filter = 1
+position = Vector2(0, 16)
+
+[node name="Suelo Oeste" type="Sprite2D" parent="Fondo/Suelo Oleadas"]
+texture = ExtResource("suelo_oleadas")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2408, 176)
+region_filter_clip_enabled = true
+
+[node name="Suelo Este" type="Sprite2D" parent="Fondo/Suelo Oleadas"]
+position = Vector2(2408, 0)
+texture = ExtResource("suelo_oleadas")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 176, 2408, 176)
+region_filter_clip_enabled = true
+
 [node name="Colision Superior" parent="Limites Nivel/Pared Superior" parent_id_path=PackedInt32Array(532228778) index="0" unique_id=2008038970]
 position = Vector2(2400, 49)
 shape = SubResource("RectangleShape2D_vniob")
 
 [node name="Colision Inferior" parent="Limites Nivel/Pared Inferior" parent_id_path=PackedInt32Array(643306684) index="0" unique_id=831492881]
-position = Vector2(2400, 200)
+position = Vector2(2400, 191)
 shape = SubResource("RectangleShape2D_vniob")
 
 [node name="Colision Izquierda" parent="Limites Nivel/Paredes Laterales" parent_id_path=PackedInt32Array(198738552) index="0" unique_id=92506176]
@@ -109,6 +148,10 @@ shape = SubResource("RectangleShape2D_lateral")
 [node name="Colision Derecha" parent="Limites Nivel/Paredes Laterales" parent_id_path=PackedInt32Array(198738552) index="1" unique_id=2063665166]
 position = Vector2(4808, 120)
 shape = SubResource("RectangleShape2D_lateral")
+
+[node name="Camara Nivel" parent="." index="5" unique_id=53130753]
+limit_top = 12
+limit_bottom = 192
 
 [node name="GestorOleadas" parent="." index="4" unique_id=61592127]
 editor_description = "Oleadas del Nivel 2: escorpiones, arañas y phantoms, de 3 a 5 enemigos. Desde la 2, una 'Emboscada Oleada N' entra por detrás. Entre oleadas hay 4 emboscadas por contacto. Las listas se editan en Oleada N Enemigos y en cada emboscada. Al despejarlas se habilita ZonaSalida. El destino se edita en Siguiente Tramo, en la raiz de la escena."

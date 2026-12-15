@@ -6,6 +6,8 @@ extends Node2D
 @export var siguiente_tramo: PackedScene
 @export_range(0.0, 64.0, 1.0) var anticipacion_horizontal: float = 24.0
 @export_range(1.0, 30.0, 0.5) var suavizado_camara: float = 12.0
+## Distancia que la cámara puede mostrar más allá del borde izquierdo del nivel.
+@export_range(0, 256, 1) var margen_vista_izquierda: int = 0
 
 @onready var camara: Camera2D = $"Camara Nivel"
 @onready var spawner_jugadores = get_node_or_null("PuntosSpawn")
@@ -40,6 +42,7 @@ func _ready() -> void:
 		camara.limit_right = roundi(suelo.to_global(Vector2(area.end * tamano_tile)).x)
 	elif not _limitar_camara_con_paredes():
 		push_warning("Nivel '%s': falta asignar la capa de suelo o las paredes laterales." % name)
+	camara.limit_left -= margen_vista_izquierda
 	
 	camara.position_smoothing_speed = suavizado_camara
 	if "anticipacion_horizontal" in camara:

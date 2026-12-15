@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://niveles/plantilla_niveles/nivel_jefe_base/gestor_jefe.gd" id="gestor"]
 [ext_resource type="PackedScene" path="res://personajes/enemigos_nivel2/jefe_nivel2/jefe_nivel2.tscn" id="talus"]
 [ext_resource type="Theme" path="res://ui/tema_menu.tres" id="tema"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/puente_talus_piedra.png" id="puente"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/suelo_talus_piedra.png" id="suelo_talus"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/pared_inferior_nivel_2.png" id="pared_inferior"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(544, 16)
@@ -24,6 +27,7 @@ size = Vector2(32, 135)
 editor_description = "Entrada del Nivel 2. Pelea con Talus en su fase de piedra. Al vencerlo, la salida derecha lleva a las oleadas."
 numero_nivel = 2
 siguiente_tramo = ExtResource("7_oleadas")
+margen_vista_izquierda = 90
 suelo = NodePath("Fondo/Suelo Roca")
 
 [node name="Suelo Roca" type="TileMapLayer" parent="Fondo" index="0"]
@@ -64,6 +68,41 @@ rendering_quadrant_size = 8
 collision_enabled = false
 navigation_enabled = false
 
+[node name="Puente Cerrado" type="Sprite2D" parent="Fondo" index="2"]
+editor_description = "Extremo decorativo del puente, con la reja y el barranco sobre el rio. Colision Izquierda corta el paso."
+texture_filter = 1
+position = Vector2(-90, -26)
+texture = ExtResource("puente")
+centered = false
+
+[node name="Suelo Talus" type="Sprite2D" parent="Fondo" index="3"]
+editor_description = "Suelo de basalto de esta arena. La textura cubre el terreno a escala 1:1."
+z_index = -89
+texture_filter = 1
+position = Vector2(0, 16)
+texture = ExtResource("suelo_talus")
+centered = false
+
+[node name="Columnas Inferiores" type="Sprite2D" parent="Fondo" index="4"]
+editor_description = "Columnas de basalto en primer plano. La camara recorta dentro de la franja de roca."
+z_index = 20
+texture_filter = 1
+position = Vector2(0, 166)
+texture = ExtResource("pared_inferior")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 64, 512, 32)
+region_filter_clip_enabled = true
+
+[node name="Costa Inferior" type="Sprite2D" parent="Fondo" index="5"]
+texture_filter = 1
+position = Vector2(-90, 178)
+texture = ExtResource("pared_inferior")
+centered = false
+region_enabled = true
+region_rect = Rect2(1024, 64, 90, 32)
+region_filter_clip_enabled = true
+
 [node name="PuntosSpawn" parent="." index="2" instance=ExtResource("2_jugadores")]
 editor_description = "Aparicion de los heroes. Despliega este nodo para ver los cuatro marcadores."
 position = Vector2(18, 93)
@@ -73,7 +112,7 @@ position = Vector2(256, 49)
 shape = SubResource("RectangleShape2D_horizontal")
 
 [node name="Colision Inferior" parent="Limites Nivel/Pared Inferior" index="0"]
-position = Vector2(256, 200)
+position = Vector2(256, 191)
 shape = SubResource("RectangleShape2D_horizontal")
 
 [node name="Colision Izquierda" parent="Limites Nivel/Paredes Laterales" index="0"]
@@ -86,8 +125,10 @@ shape = SubResource("RectangleShape2D_lateral")
 
 [node name="Camara Nivel" parent="." index="4"]
 position = Vector2(160, 100)
-limit_left = 0
+limit_left = -90
 limit_right = 512
+limit_top = 12
+limit_bottom = 192
 
 [node name="GestorJefe" type="Node2D" parent="." node_paths=PackedStringArray("jefe")]
 editor_description = "Pelea con Talus de piedra. Cuando se hunde en la lava abre ZonaSalida, que lleva al Siguiente Tramo de la raiz (las oleadas)."

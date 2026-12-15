@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://niveles/plantilla_niveles/nivel_jefe_base/gestor_jefe.gd" id="gestor"]
 [ext_resource type="PackedScene" path="res://personajes/enemigos_nivel2/jefe_nivel2/jefe_nivel2.tscn" id="talus"]
 [ext_resource type="Theme" path="res://ui/tema_menu.tres" id="tema"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/suelo_talus_piedra.png" id="suelo_talus"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/pared_inferior_nivel_2.png" id="pared_inferior"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(544, 16)
@@ -67,6 +69,26 @@ texture_filter = 1
 scale = Vector2(1.25, 2)
 texture = SubResource("AtlasTexture_poza")
 
+[node name="Suelo Talus" type="Sprite2D" parent="Fondo" index="3"]
+editor_description = "Suelo de basalto a escala 1:1 bajo la poza de Talus."
+z_index = -89
+texture_filter = 1
+position = Vector2(0, 16)
+texture = ExtResource("suelo_talus")
+centered = false
+flip_h = true
+
+[node name="Columnas Inferiores" type="Sprite2D" parent="Fondo" index="4"]
+editor_description = "Columnas de basalto en primer plano. La camara recorta dentro de la franja de roca."
+z_index = 20
+texture_filter = 1
+position = Vector2(0, 166)
+texture = ExtResource("pared_inferior")
+centered = false
+region_enabled = true
+region_rect = Rect2(512, 64, 512, 32)
+region_filter_clip_enabled = true
+
 [node name="PuntosSpawn" parent="." index="2" instance=ExtResource("2_jugadores")]
 editor_description = "Aparicion de los heroes al llegar desde las oleadas."
 position = Vector2(18, 93)
@@ -76,7 +98,7 @@ position = Vector2(256, 49)
 shape = SubResource("RectangleShape2D_horizontal")
 
 [node name="Colision Inferior" parent="Limites Nivel/Pared Inferior" index="0"]
-position = Vector2(256, 200)
+position = Vector2(256, 191)
 shape = SubResource("RectangleShape2D_horizontal")
 
 [node name="Colision Izquierda" parent="Limites Nivel/Paredes Laterales" index="0"]
@@ -91,6 +113,8 @@ shape = SubResource("RectangleShape2D_lateral")
 position = Vector2(160, 100)
 limit_left = 0
 limit_right = 512
+limit_top = 12
+limit_bottom = 192
 
 [node name="GestorJefe" type="Node2D" parent="." node_paths=PackedStringArray("jefe")]
 editor_description = "Pelea final con Talus de lava. Al derrotarlo se completa el Nivel 2 y ZonaSalida vuelve al mapa."
