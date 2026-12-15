@@ -269,6 +269,7 @@ limit_bottom = 192
 
 [node name="GestorJefe" parent="." index="5" unique_id=1341069168 node_paths=PackedStringArray("jefe")]
 jefe = NodePath("Jefe Arbusto")
+siguiente_nivel = "res://niveles/nivel 2/arena_talus_piedra.tscn"
 
 [node name="Interfaz Salida" parent="GestorJefe" index="2" unique_id=1938467201]
 visible = false

@@ -2,6 +2,8 @@ extends Node2D
 
 @export var numero_nivel: int = 1
 @export_file("*.tscn") var siguiente_nivel: String = ""
+## Tramo del mismo nivel al que se entra con un fundido breve.
+@export var siguiente_tramo: PackedScene
 @export_range(0.0, 64.0, 1.0) var anticipacion_horizontal: float = 24.0
 @export_range(1.0, 30.0, 0.5) var suavizado_camara: float = 12.0
 
@@ -85,17 +87,31 @@ func _borde_pared(pared: CollisionShape2D, lado: float) -> float:
 	return pared.global_position.x + mitad * lado
 
 func _salir_del_nivel(cuerpo: Node2D) -> void:
-	if cambiando_nivel or siguiente_nivel.is_empty():
-		return
 	if not cuerpo.is_in_group("Jugador") or not cuerpo.es_jugador or cuerpo.vida <= 0:
+		return
+	avanzar_al_siguiente()
+
+func avanzar_al_siguiente() -> void:
+	if cambiando_nivel or (siguiente_tramo == null and siguiente_nivel.is_empty()):
 		return
 	cambiando_nivel = true
 	# Cambiar fuera del paso de fisica del Area2D.
 	call_deferred("_cambiar_nivel")
 
 func _cambiar_nivel() -> void:
-	# Carga asíncrona conservando las estadísticas de los jugadores.
-	var resultado := Progreso.cambiar_nivel(siguiente_nivel)
+	if siguiente_tramo:
+		if Fundidos.ocupado:
+			await Fundidos.terminado
+		Fundidos.pasar(_abrir_siguiente_escena)
+	else:
+		_abrir_siguiente_escena()
+
+func _abrir_siguiente_escena() -> void:
+	var resultado: Error
+	if siguiente_tramo:
+		resultado = Progreso.cambiar_tramo(siguiente_tramo)
+	else:
+		resultado = Progreso.cambiar_nivel(siguiente_nivel)
 	if resultado != OK:
 		cambiando_nivel = false
 		push_error("No se pudo abrir el siguiente nivel: %s" % error_string(resultado))

@@ -419,6 +419,10 @@ func _verificar_transicion() -> void:
 		ir_al_jefe()
 
 func ir_al_jefe() -> void:
+	var nivel = get_parent()
+	if nivel.get("siguiente_tramo") is PackedScene:
+		nivel.avanzar_al_siguiente()
+		return
 	if escena_jefe == "":
 		push_error("ERROR: Falta asignar la escena del jefe.")
 		return

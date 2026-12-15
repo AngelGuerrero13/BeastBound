@@ -5,7 +5,7 @@ const TUTORIAL := "res://niveles/tutorial/tutorial.tscn"
 ## Escena de cada número de nivel; la usa una partida nueva y las guardadas antes de quitar Mundo.
 const ESCENAS_NIVEL := {
 	1: "res://niveles/nivel 1/nivel_oleda_1.tscn",
-	2: "res://niveles/nivel 2/nivel_oleada_2.tscn",
+	2: "res://niveles/nivel 2/arena_talus_piedra.tscn",
 }
 ## Las partidas antiguas guardaban esta escena contenedora, que ya no existe.
 const MUNDO_ANTIGUO := "res://niveles/mundo.tscn"

@@ -37,10 +37,15 @@ El autoload **Progreso** (`niveles/progreso.gd`) carga cada nivel en segundo pla
 
 - Tutorial → **Boton Avanzar** abre el **Siguiente Nivel** del nodo raíz (Nivel 1).
 - Nivel 1 → al terminar las oleadas, **GestorOleadas → ZonaSalida** abre **Escena Jefe**.
-- Arena del jefe → al derrotar a **GestorJefe → Jefe Arbusto** se activa **ZonaSalida**; cuando todos los jugadores vivos la cruzan, se abre **GestorJefe → Siguiente Nivel** (`nivel_oleada_2.tscn`).
+- Arena del jefe → al derrotar a **GestorJefe → Jefe Arbusto** se activa **ZonaSalida**; cuando todos los jugadores vivos la cruzan, se abre **GestorJefe → Siguiente Nivel** (`arena_talus_piedra.tscn`).
 - El mapa selector abre directamente la escena elegida en **Escenas Niveles**.
 
-Abre `niveles/nivel 2/nivel_oleada_2.tscn`. **Fondo → Suelo Pasto** contiene las mismas baldosas y dimensiones del Nivel 1, sin color de fondo, vegetación ni polen. Su TileSet usa `assets/art/fondos/MagicMarketFondo/Tilesets/TilesetFloor.png`; no se añadió ninguna textura de fondo. Los enemigos de cada oleada se asignan en **GestorOleadas** desde el Inspector.
+## Nivel 2
+
+- **Arena Talus Piedra** está en `niveles/nivel 2/arena_talus_piedra.tscn`. Es la entrada desde el mapa y reutiliza los primeros 512 px del terreno de Nivel 2. Bajo **Fondo** están **Suelo Roca** y **Pared Superior**. El suelo, las rocas con lava, las rocas de fondo y las montañas usan los TileSet que ya están en `assets/art/fondos/nivel_2/`.
+- **PuntosSpawn** agrupa la aparición de los héroes. **Punto Talus** marca dónde se podrá colocar el jefe. **Limites Nivel** contiene las paredes físicas. **Salida Derecha** está activa durante la preparación. Al cruzarla, un fundido breve abre el **Siguiente Tramo** asignado en la raíz de la arena.
+- **Oleadas del Nivel 2** está en `niveles/nivel 2/nivel_oleada_2.tscn`. Los enemigos de cada oleada se asignan en **GestorOleadas**. Después de la última oleada, **GestorOleadas → ZonaSalida** abre con un fundido el **Siguiente Tramo** de la raíz.
+- **Arena Talus Lava** está en `niveles/nivel 2/arena_talus_lava.tscn`. Reutiliza los últimos 512 px del suelo, las rocas y la muralla del Nivel 2. **Fondo → Poza Lava** agrupa el recorte de `rocas_y_lava.png` y **Punto Talus**, el marcador para la reaparición del jefe. **PuntosSpawn** determina dónde llegan los héroes.
 
 Guardar recuerda la escena del nivel, la posición y la vida de cada jugador (por p1…p4). Al volver a entrar a ese nivel desde el mapa, los jugadores aparecen donde se guardó. Las partidas guardadas con la antigua escena Mundo conservan su nivel, pero no las posiciones.
 

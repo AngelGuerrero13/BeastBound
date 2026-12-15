@@ -6,6 +6,7 @@
 /build/
 /dist/
 /exports/
+/export_templates/
 /android/build/
 /*.pck
 /*.exe
@@ -31,8 +32,8 @@ mono_crash.*.json
 *.swp
 *.swo
 *.log
-/tests/test-appdata/
 **/test-appdata/
+**/test-appdata-*/
 /test-controles-nuevo/
 *~
 

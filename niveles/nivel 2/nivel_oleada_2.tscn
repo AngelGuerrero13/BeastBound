@@ -8,6 +8,7 @@
 [ext_resource type="TileSet" path="res://assets/art/fondos/nivel_2/rocas_de_fondo.tres" id="9_rocas_fondo"]
 [ext_resource type="TileSet" path="res://assets/art/fondos/nivel_2/muralla_exterior.tres" id="10_muralla"]
 [ext_resource type="TileSet" path="res://assets/art/fondos/nivel_2/montanas_silueta.tres" id="11_montanas"]
+[ext_resource type="PackedScene" path="res://niveles/nivel 2/arena_talus_lava.tscn" id="12_arena_lava"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vniob"]
 size = Vector2(4832, 16)
@@ -18,6 +19,7 @@ size = Vector2(16, 176)
 [node name="NivelOleada2" unique_id=76547120 node_paths=PackedStringArray("suelo") instance=ExtResource("1_oleada")]
 script = ExtResource("7_script")
 numero_nivel = 2
+siguiente_tramo = ExtResource("12_arena_lava")
 suelo = NodePath("Fondo/Suelo Roca")
 
 [node name="Suelo Roca" type="TileMapLayer" parent="Fondo" parent_id_path=PackedInt32Array(1308623334) index="0" unique_id=238572752]
@@ -103,7 +105,7 @@ position = Vector2(4808, 120)
 shape = SubResource("RectangleShape2D_lateral")
 
 [node name="GestorOleadas" parent="." index="4" unique_id=61592127]
-editor_description = "Oleadas del Nivel 2. Asigna los enemigos de cada oleada en el Inspector y la arena del jefe en Escena Jefe."
+editor_description = "Oleadas del Nivel 2. Al despejarlas se habilita ZonaSalida. El destino se edita en Siguiente Tramo, en la raiz de la escena."
 hongo_cac = null
 oleada_1_enemigos = Array[PackedScene]([ExtResource("5_mdyq7")])
 

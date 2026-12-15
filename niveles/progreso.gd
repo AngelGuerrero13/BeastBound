@@ -107,6 +107,24 @@ func cambiar_nivel(ruta: String, guardar := true) -> Error:
 	return OK
 
 
+## Cambia a un tramo ya cargado conservando el estado de los héroes.
+func cambiar_tramo(escena: PackedScene) -> Error:
+	if cambiando:
+		return ERR_BUSY
+	guardar_jugadores()
+	var arbol := get_tree()
+	var resultado := arbol.change_scene_to_packed(escena)
+	if resultado == OK:
+		cambiando = true
+		arbol.scene_changed.connect(_terminar_cambio_tramo, CONNECT_ONE_SHOT)
+	return resultado
+
+
+func _terminar_cambio_tramo() -> void:
+	cambiando = false
+	Ajustes.reanudar()
+
+
 ## La escena actual es un nivel jugable (tiene PuntosSpawn) que se puede volver a empezar.
 func puede_reiniciar_nivel() -> bool:
 	var escena := get_tree().current_scene

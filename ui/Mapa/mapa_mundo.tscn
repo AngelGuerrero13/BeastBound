@@ -63,7 +63,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_mapa")
-rutas_niveles = Array[String](["res://niveles/tutorial/tutorial.tscn", "res://niveles/nivel 1/nivel_oleda_1.tscn", "res://niveles/nivel 2/nivel_oleada_2.tscn", ""])
+rutas_niveles = Array[String](["res://niveles/tutorial/tutorial.tscn", "res://niveles/nivel 1/nivel_oleda_1.tscn", "res://niveles/nivel 2/arena_talus_piedra.tscn", ""])
 
 [node name="Encuadre" type="AspectRatioContainer" parent="."]
 layout_mode = 1

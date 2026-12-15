@@ -7,7 +7,9 @@ extends SceneTree
 const TUTORIAL := "res://niveles/tutorial/tutorial.tscn"
 const NIVEL_1 := "res://niveles/nivel 1/nivel_oleda_1.tscn"
 const ARENA_1 := "res://niveles/nivel 1/JefeZona/jefe_nivel_1.tscn"
+const ARENA_TALUS := "res://niveles/nivel 2/arena_talus_piedra.tscn"
 const NIVEL_2 := "res://niveles/nivel 2/nivel_oleada_2.tscn"
+const ARENA_LAVA := "res://niveles/nivel 2/arena_talus_lava.tscn"
 const PLANTILLA_OLEADAS := "res://niveles/plantilla_niveles/nivel_oleada_base/nivel_oleda.tscn"
 const PLANTILLA_JEFE := "res://niveles/plantilla_niveles/nivel_jefe_base/nivel_jefe_base.tscn"
 
@@ -65,7 +67,9 @@ func _comprobar() -> void:
 	var primero: Node = load(NIVEL_1).instantiate()
 	var segundo: Node = load(NIVEL_2).instantiate()
 	var arena: Node = load(ARENA_1).instantiate()
-	for nivel in [primero, segundo, arena]:
+	var entrada_2: Node = load(ARENA_TALUS).instantiate()
+	var final_2: Node = load(ARENA_LAVA).instantiate()
+	for nivel in [primero, segundo, arena, entrada_2, final_2]:
 		assert(nivel.has_node("PuntosSpawn") and nivel.has_node("Camara Nivel") and nivel.has_node("Interfaz Global"))
 	for nivel in [primero, segundo]:
 		assert(nivel.has_node("GestorOleadas/ZonaSalida") and nivel.has_node("GestorOleadas/TimerOleada"))
@@ -75,8 +79,17 @@ func _comprobar() -> void:
 	assert(suelo_1.tile_set.tile_size == suelo_2.tile_set.tile_size)
 	assert(not suelo_2.get_used_cells().is_empty())
 	assert(arena.get_node("GestorJefe").jefe == arena.get_node("GestorJefe/Jefe Arbusto"))
-	assert(arena.get_node("GestorJefe").siguiente_nivel == NIVEL_2)
-	for nivel in [primero, segundo, arena]:
+	assert(arena.get_node("GestorJefe").siguiente_nivel == ARENA_TALUS)
+	assert(entrada_2.numero_nivel == 2 and entrada_2.siguiente_tramo.resource_path == NIVEL_2)
+	assert(entrada_2.has_node("Punto Talus") and not entrada_2.has_node("GestorOleadas"))
+	var suelo_entrada: TileMapLayer = entrada_2.get_node("Fondo/Suelo Roca")
+	assert(suelo_entrada.get_used_rect() == Rect2i(0, 1, 32, 11))
+	assert(suelo_entrada.tile_set == suelo_2.tile_set)
+	assert(segundo.siguiente_tramo.resource_path == ARENA_LAVA and final_2.numero_nivel == 2)
+	var suelo_final: TileMapLayer = final_2.get_node("Fondo/Suelo Roca")
+	assert(suelo_final.get_used_rect() == suelo_entrada.get_used_rect())
+	assert(final_2.has_node("Fondo/Poza Lava/Punto Talus"))
+	for nivel in [primero, segundo, arena, entrada_2, final_2]:
 		nivel.free()
 
 	var progreso = root.get_node("Progreso")
@@ -140,7 +153,19 @@ func _comprobar() -> void:
 	assert(not is_instance_valid(jefe) and aviso.visible)
 	assert(1 in progreso.niveles_completados)
 	mago.global_position = current_scene.get_node("GestorJefe/ZonaSalida").global_position
+	await _esperar_nivel("Arena Talus Piedra")
+	mago = _jugador("p1")
+	assert(mago.vida == 3 and _hud_enlazado(mago))
+	assert(current_scene.camara.limit_left == 0 and current_scene.camara.limit_right == 512)
+	assert(get_nodes_in_group("Enemigos").is_empty())
+	var pantallas_de_carga: Array[Node] = []
+	var registrar_carga := func(nodo: Node) -> void:
+		if nodo.scene_file_path == "res://ui/carga.tscn":
+			pantallas_de_carga.append(nodo)
+	node_added.connect(registrar_carga)
+	mago.global_position = current_scene.get_node("Salida Derecha").global_position
 	await _esperar_nivel("NivelOleada2")
+	assert(pantallas_de_carga.is_empty(), "El paso a las oleadas debe usar solo el fundido.")
 	mago = _jugador("p1")
 	assert(mago.vida == 3, "El Nivel 2 debe recibir la vida de la arena.")
 	assert(mago.global_position.is_equal_approx(current_scene.get_node("PuntosSpawn").get_child(0).global_position))
@@ -148,6 +173,34 @@ func _comprobar() -> void:
 	assert(partidas.guardar_actual() == OK)
 	assert(partidas.leer(1).escena == NIVEL_2 and partidas.leer(1).nivel == 2 and partidas.leer(1).avance == 0)
 	assert(partidas.eliminar(1) == OK)
+
+	# --- Última oleada -> salida física -> arena de lava ---
+	var gestor = current_scene.get_node("GestorOleadas")
+	var salida: Area2D = gestor.zona_salida
+	assert(not salida.monitoring)
+	gestor.oleada_actual = gestor.total_oleadas
+	var zona_final: Node2D = gestor.zonas_oleada[gestor.oleada_actual]
+	mago.global_position = zona_final.global_position
+	limite = Time.get_ticks_msec() + 5000
+	while not salida.monitoring and Time.get_ticks_msec() < limite:
+		await physics_frame
+		for enemigo in get_nodes_in_group("Enemigos"):
+			if enemigo.vida > 0:
+				enemigo.recibir_dano(enemigo.vida)
+	assert(salida.monitoring and gestor.oleada_actual > gestor.total_oleadas)
+	mago.vida = 3
+	mago.energia_actual = 40
+	mago.global_position = salida.global_position
+	await _esperar_nivel("Arena Talus Lava")
+	node_added.disconnect(registrar_carga)
+	assert(pantallas_de_carga.is_empty(), "El paso a la arena de lava debe usar solo el fundido.")
+	mago = _jugador("p1")
+	assert(mago.vida == 3 and is_equal_approx(mago.energia_actual, 40.0))
+	assert(_hud_enlazado(mago) and current_scene.camara.limit_right == 512)
+	assert(get_nodes_in_group("Enemigos").is_empty())
+	var fundidos = root.get_node("Fundidos")
+	if fundidos.ocupado:
+		await fundidos.terminado
 
 	# --- Ejecutar el Nivel 1 directamente (F6) ---
 	progreso.reiniciar()
@@ -162,7 +215,7 @@ func _comprobar() -> void:
 	await process_frame
 	current_scene.indice_actual = 2
 	current_scene.entrar_al_nivel()
-	await _esperar_nivel("NivelOleada2")
+	await _esperar_nivel("Arena Talus Piedra")
 	assert(_jugador("p1") != null)
-	print("PASS: niveles independientes heredados, HUD y cámara, Tutorial -> Nivel 1 -> jefe -> Nivel 2 conservando vida, guardado/carga por nivel, F6 y mapa.")
+	print("PASS: Tutorial, Nivel 1 y los tres tramos del Nivel 2, con estado conservado y fundidos sin pantalla de carga entre tramos.")
 	quit()
