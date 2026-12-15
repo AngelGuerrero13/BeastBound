@@ -1,6 +1,6 @@
 extends Control
 
-const CARGA = preload("res://ui/carga.tscn")
+const MAPA = preload("res://ui/Mapa/mapa_mundo.tscn")
 
 enum Inicio { ELECCION, SELLANDO, CUENTA, SALIDA }
 
@@ -17,7 +17,6 @@ var jugadores_listos = {}
 @onready var cuenta_atras: Control = $"Cuenta Atras"
 @onready var animacion_cuenta: AnimationPlayer = $"Animacion Cuenta"
 @onready var numero_cuenta: Label = $"Cuenta Atras/Placa/Numero"
-@onready var fundido: ColorRect = $"Fundido Salida"
 
 var estado_inicio := Inicio.ELECCION
 
@@ -77,7 +76,6 @@ func _cancelar_inicio(panel = null) -> void:
 	animacion_cuenta.stop()
 	$"Sonido Cuenta".stop()
 	$"Sonido Salida".stop()
-	fundido.modulate.a = 0.0
 	cuenta_atras.hide()
 	_recibir_entrada_en_paneles(true)
 	if panel != null:
@@ -97,10 +95,11 @@ func _al_mostrar_go() -> void:
 func _al_terminar_cuenta(animacion: StringName) -> void:
 	if animacion != &"Cuenta" or estado_inicio != Inicio.SALIDA:
 		return
-	var arbol := get_tree()
-	var carga = CARGA.instantiate()
-	carga.fundir_mapa = true
-	var resultado := arbol.change_scene_to_node(carga)
+	Fundidos.pasar(_abrir_mapa)
+
+
+func _abrir_mapa() -> void:
+	var resultado := get_tree().change_scene_to_packed(MAPA)
 	if resultado == OK:
 		# Conserva las estadísticas de los personajes que siguen en el equipo.
 		for prefijo in Ajustes.jugadores_seleccionados:
@@ -109,9 +108,8 @@ func _al_terminar_cuenta(animacion: StringName) -> void:
 		Ajustes.jugadores_seleccionados = jugadores_listos.duplicate()
 		Ajustes.reanudar()
 	else:
-		carga.free()
 		_cancelar_inicio()
-		mensaje_inicio.text = "No se pudo abrir la pantalla de carga"
+		mensaje_inicio.text = "No se pudo abrir el mapa"
 		mensaje_inicio.show()
 
 

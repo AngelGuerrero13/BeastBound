@@ -1,7 +1,6 @@
 extends SceneTree
 
 const SELECCION := "res://ui/seleccion_personaje/seleccion_personaje.tscn"
-const CARGA := "res://ui/carga.tscn"
 const MAPA := "res://ui/Mapa/mapa_mundo.tscn"
 
 func _initialize() -> void:
@@ -90,13 +89,11 @@ func _comprobar() -> void:
 	await process_frame
 	var seleccion = current_scene
 	assert(not seleccion.has_node("TimerInicio"))
-	assert(ResourceLoader.load_threaded_get_status(MAPA) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "La carga debe empezar en la pantalla de carga, no durante la selección.")
 
 	await _comprobar_reservas(seleccion)
 	assert(seleccion.estado_inicio == seleccion.Inicio.SELLANDO and current_scene == seleccion)
 	assert(seleccion.paneles[3].animacion_confirmacion.current_animation == &"Confirmar",
 		"La última tarjeta debe verse antes de cargar.")
-	assert(ResourceLoader.load_threaded_get_status(MAPA) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
 	assert(not seleccion.mensaje_inicio.visible)
 	assert(seleccion.is_processing_input(), "El selector debe escuchar Escape durante el inicio.")
 	for panel in seleccion.paneles:
@@ -125,6 +122,9 @@ func _comprobar() -> void:
 	_pulsar(&"p1_abajo")
 	assert(seleccion.paneles[0].indice_personaje_actual == 1)
 	_pulsar(&"p1_arriba")
+	var progreso: Node = root.get_node("Progreso")
+	progreso.jugadores = {"p1": {"vida": 3}, "p2": {"vida": 2}}
+	root.get_node("Ajustes").jugadores_seleccionados = {"p1": 0, "p2": 2}
 	for prefijo in ["p1", "p2", "p3", "p4"]:
 		_pulsar(StringName(prefijo + "_unirse"))
 	await _esperar_numero(seleccion, "5")
@@ -136,80 +136,11 @@ func _comprobar() -> void:
 	assert(seleccion.estado_inicio == seleccion.Inicio.SALIDA)
 	root.push_input(escape)
 	assert(not paused and seleccion.estado_inicio == seleccion.Inicio.SALIDA)
-	await create_timer(0.48).timeout
-	assert(seleccion.fundido.modulate.a > 0.0, "¡VAMOS! debe fundir la pantalla antes de cargar.")
-	var limite := Time.get_ticks_msec() + 30000
-	while (current_scene == null or current_scene.scene_file_path != CARGA) and Time.get_ticks_msec() < limite:
-		await process_frame
-	assert(current_scene != null and current_scene.scene_file_path == CARGA, "La selección debe abrir primero la pantalla de carga.")
-	var carga = current_scene
-	assert(carga.progreso == 0 and carga.porcentaje.text == "0 %", "La pantalla debe empezar mostrando 0 %.")
-	assert(carga.fundir_mapa and carga.fundido.visible and carga.fundido.modulate.a > 0.85)
-	# Esperar que el contenedor distribuya sus etiquetas antes de medirlas.
-	await process_frame
-	var panel_carga: Control = carga.get_node("Panel Carga")
-	var rectangulo_carga := panel_carga.get_global_rect()
-	var titulo_carga: Label = panel_carga.get_node("Estado/Linea Carga/Cargando")
-	var posicion_titulo := titulo_carga.global_position
-	var borde_derecho_porcentaje: Vector2 = carga.porcentaje.get_global_rect().end
-	var porcentaje_anterior := -1
-	var vio_cien := false
-	var vio_intermedio := false
-	var valores_intermedios: Dictionary = {}
-	var textos_carga: Dictionary = {}
-	var mapa_preparado: CanvasItem
-	var cancelar := InputEventAction.new()
-	cancelar.action = "ui_cancel"
-	cancelar.pressed = true
-	root.get_node("Ajustes")._unhandled_input(cancelar)
-	assert(not paused, "Escape no debe pausar la pantalla de carga.")
-	while current_scene == carga and Time.get_ticks_msec() < limite:
-		assert(panel_carga.get_global_rect() == rectangulo_carga, "El recuadro debe mantener su tamaño y posición durante toda la carga.")
-		assert(titulo_carga.text == "Cargando" and titulo_carga.global_position == posicion_titulo)
-		assert(carga.puntos.get_global_rect().position.x >= titulo_carga.get_global_rect().end.x + 3.0, "Los puntos deben ir después de Cargando.")
-		assert(rectangulo_carga.encloses(carga.puntos.get_global_rect()), "Los puntos deben quedar dentro del recuadro.")
-		assert(carga.porcentaje.get_global_rect().end == borde_derecho_porcentaje, "El porcentaje debe mantener su anclaje.")
-		assert(carga.progreso >= porcentaje_anterior and carga.progreso <= 100, "El porcentaje debe avanzar sin retroceder ni pasar de 100.")
-		porcentaje_anterior = carga.progreso
-		if carga.progreso > 0 and carga.progreso < 99:
-			vio_intermedio = true
-			valores_intermedios[carga.progreso] = true
-			textos_carga[carga.puntos.visible_characters] = true
-		if carga.progreso == 100:
-			vio_cien = vio_cien or carga.porcentaje.is_visible_in_tree()
-			assert(carga.porcentaje.text == "100 %")
-			mapa_preparado = carga.escena_preparada
-			assert(is_instance_valid(mapa_preparado) and mapa_preparado.is_node_ready(), "El mapa debe estar listo antes de anunciar el 100 %.")
-			if mapa_preparado.visible:
-				assert(carga.fundido.visible and not panel_carga.visible,
-					"El mapa solo puede aparecer mientras el fundido está por encima.")
-			assert(mapa_preparado.process_mode == Node.PROCESS_MODE_DISABLED)
-		await process_frame
-	assert(vio_intermedio, "El porcentaje debe aumentar gradualmente desde 0 antes de llegar a 100.")
-	assert(valores_intermedios.size() >= 20, "El avance debe repartirse en muchos valores visibles.")
-	assert(textos_carga.size() >= 2, "El texto debe seguir animándose durante la carga.")
-	assert(vio_cien, "El 100 % debe aparecer en la imagen antes de mostrar el mapa.")
-	assert(current_scene != null and current_scene.scene_file_path == MAPA, "Debe abrirse el mapa al terminar la carga.")
-	assert(current_scene == mapa_preparado, "Debe mostrarse el mismo mapa que se preparó durante la carga.")
-	assert(mapa_preparado.visible and mapa_preparado.process_mode == Node.PROCESS_MODE_INHERIT)
+	await _comprobar_llegada_directa(seleccion)
 	assert(root.get_node("Ajustes").jugadores_seleccionados == {"p1": 0, "p2": 1, "p3": 3, "p4": 2})
-	# Repetir con el recurso en memoria: tampoco debe saltar directamente al 100 %.
-	var mapa_en_cache := load(MAPA) as PackedScene
-	assert(change_scene_to_file(CARGA) == OK)
-	while (current_scene == null or current_scene.scene_file_path != CARGA) and Time.get_ticks_msec() < limite:
-		await process_frame
-	carga = current_scene
-	assert(carga != null and carga.progreso == 0 and carga.porcentaje.text == "0 %")
-	vio_intermedio = false
-	vio_cien = false
-	while current_scene == carga and Time.get_ticks_msec() < limite:
-		if carga.progreso > 0 and carga.progreso < 99:
-			vio_intermedio = true
-		if carga.progreso == 100:
-			vio_cien = true
-		await process_frame
-	assert(mapa_en_cache != null and vio_intermedio and vio_cien, "Incluso en caché debe mostrar 0, valores intermedios y 100 antes del mapa.")
-	assert(current_scene.scene_file_path == MAPA)
+	assert(progreso.jugadores == {"p1": {"vida": 3}},
+		"Solo se conservan las estadísticas de los jugadores que mantienen su personaje.")
+
 	assert(change_scene_to_file(SELECCION) == OK)
 	await process_frame
 	await process_frame
@@ -223,12 +154,32 @@ func _comprobar() -> void:
 	assert(seleccion.estado_inicio == seleccion.Inicio.ELECCION and seleccion.jugadores_listos.is_empty())
 	_pulsar(&"p1_unirse")
 	await _esperar_numero(seleccion, "¡VAMOS!")
-	while current_scene == seleccion and Time.get_ticks_msec() < limite:
-		await process_frame
+	await _comprobar_llegada_directa(seleccion)
 	assert(root.get_node("Ajustes").jugadores_seleccionados == {"p1": 0}, "La selección individual debe seguir funcionando.")
-	while (current_scene == null or current_scene.scene_file_path != MAPA) and Time.get_ticks_msec() < limite:
-		await process_frame
-	assert(current_scene != null and current_scene.scene_file_path == MAPA, "El jugador solitario debe llegar al mapa.")
-	print("PASS: cuenta de 5 segundos, ¡VAMOS!, Escape, reelección y fundido al mapa con uno o cuatro jugadores.")
-	print("PASS: carga desde 0, avance gradual, 100 antes del mapa, caché y personajes conservados.")
+	print("PASS: cuenta de 5 segundos, ¡VAMOS!, cancelación y fundido directo al mapa con uno y cuatro jugadores.")
 	quit()
+
+
+func _comprobar_llegada_directa(seleccion: Control) -> void:
+	var fundidos: CanvasLayer = root.get_node("Fundidos")
+	var limite := Time.get_ticks_msec() + 4000
+	while current_scene == seleccion and not fundidos.ocupado and Time.get_ticks_msec() < limite:
+		await process_frame
+	assert(current_scene == seleccion and fundidos.ocupado and fundidos.velo.visible,
+		"El fundido debe empezar sobre la selección al terminar ¡VAMOS!.")
+	# La siguiente escena, cualquiera que sea, debe ser el mapa.
+	while (current_scene == seleccion or current_scene == null) and Time.get_ticks_msec() < limite:
+		await process_frame
+	assert(current_scene != null and current_scene.scene_file_path == MAPA,
+		"La siguiente escena debe ser el mapa, sin pasar por una pantalla de carga.")
+	assert(fundidos.ocupado and fundidos.velo.visible and fundidos.velo.modulate.a > 0.85,
+		"El mapa debe aparecer cubierto por el fundido.")
+	var escape := InputEventKey.new()
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	root.push_input(escape)
+	assert(not paused, "No se debe poder pausar el mapa durante el fundido.")
+	await fundidos.terminado
+	assert(not fundidos.velo.visible and current_scene.scene_file_path == MAPA)
+	assert(root.gui_get_focus_owner() == current_scene.marcadores.get_child(current_scene.indice_actual),
+		"El mapa debe quedar listo para elegir un nivel.")

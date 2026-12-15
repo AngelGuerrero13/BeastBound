@@ -12,9 +12,6 @@ extends CanvasLayer
 @onready var puntos: Label = $"Panel Carga/Estado/Linea Carga/Puntos"
 @onready var boton_volver: Button = $"Boton Volver"
 
-@onready var fundido: ColorRect = get_node_or_null("Fundido")
-
-var fundir_mapa := false
 var progreso := 0
 var progreso_mostrado := 0.0
 var tiempo_carga := 0.0
@@ -26,9 +23,6 @@ func _ready() -> void:
 	set_process(false)
 	boton_volver.pressed.connect(_volver)
 	_actualizar_progreso(0)
-	if fundir_mapa and fundido:
-		fundido.show()
-		_fundir(0.0, 0.24)
 	# Dibujar primero el fondo, incluso si el mapa ya está en caché.
 	await _esperar_dibujo()
 	var estado := ResourceLoader.load_threaded_get_status(escena_destino)
@@ -91,28 +85,11 @@ func _mostrar_mapa() -> void:
 	await _esperar_dibujo()
 	# Breve pausa para que el 100 % sea visible; no simula progreso de carga.
 	await get_tree().create_timer(pausa_final).timeout
-	if fundir_mapa and fundido:
-		fundido.show()
-		await _fundir(1.0, 0.26).finished
-		# La carga se retira detrás del negro y el mapa aparece todavía sin entrada.
-		for elemento in get_children():
-			if elemento != fundido and elemento is CanvasItem:
-				elemento.hide()
-		if escena_preparada is CanvasItem:
-			escena_preparada.show()
-		await _fundir(0.0, 0.34).finished
-
 	get_tree().current_scene = escena_preparada
 	escena_preparada.process_mode = Node.PROCESS_MODE_INHERIT
 	if escena_preparada is CanvasItem:
 		escena_preparada.show()
 	queue_free()
-
-
-func _fundir(opacidad: float, duracion: float) -> Tween:
-	var transicion := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	transicion.tween_property(fundido, "modulate:a", opacidad, duracion)
-	return transicion
 
 
 func _actualizar_progreso(valor: int) -> void:
