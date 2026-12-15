@@ -10,6 +10,10 @@ var esta_embistiendo: bool = false
 var direccion_embestida: Vector2 = Vector2.ZERO
 var jugadores_golpeados: Array = []
 
+@onready var _animaciones: AnimationPlayer = $"Animaciones Personaje"
+@onready var _golpe: AudioStreamPlayer2D = $Golpe
+@onready var _preparacion: AudioStreamPlayer2D = $Preparacion
+@onready var _embestida: AudioStreamPlayer2D = $Embestida
 @onready var hitbox_frontal: CollisionShape2D = $AreaEmbestida/HitboxFrontal
 
 ## Distancia del golpe de embestida al centro; va delante de la dirección de carga.
@@ -20,6 +24,19 @@ func _ready() -> void:
 	if hitbox_frontal:
 		_alcance_embestida = absf(hitbox_frontal.position.x)
 		hitbox_frontal.set_deferred("disabled", true)
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	# Las acciones terminan su secuencia aunque el enemigo esté quieto.
+	if esta_embistiendo or (_animaciones.is_playing() and _animaciones.current_animation != &"Marcha"):
+		return
+	if not velocity.is_zero_approx():
+		if _animaciones.current_animation != &"Marcha":
+			_animaciones.play(&"Marcha")
+	else:
+		if _animaciones.is_playing():
+			_animaciones.stop()
+		sprite.frame = 8 # Pose original del PNG.
 
 func decidir_ataque(distancia: float) -> String:
 	if esta_embistiendo:
@@ -47,6 +64,8 @@ func mover_hacia_objetivo(distancia: float) -> void:
 
 func iniciar_embestida() -> void:
 	esta_embistiendo = true
+	_animaciones.play(&"Preparacion")
+	_preparacion.play()
 	jugadores_golpeados.clear()
 	aplicar_cooldown("embestida", tiempo_recarga_embestida)
 	
@@ -59,6 +78,8 @@ func iniciar_embestida() -> void:
 		direccion_embestida = obtener_direccion_frente()
 	
 	voltear_hacia(direccion_embestida.x)
+	_animaciones.play(&"Embestida")
+	_embestida.play()
 
 	if hitbox_frontal:
 		hitbox_frontal.position.x = _alcance_embestida * obtener_direccion_frente().x
@@ -74,6 +95,14 @@ func iniciar_embestida() -> void:
 	esta_embistiendo = false
 
 func iniciar_ataque_lento() -> void:
+	# Si hay otro golpe inmediato, recuperar el brazo durante la primera pose del siguiente.
+	var encadenado := _animaciones.current_animation == &"Golpe" and sprite.frame == 14
+	_animaciones.stop()
+	_animaciones.play(&"Golpe")
+	if encadenado:
+		_animaciones.advance(0.0)
+		sprite.frame = 15
+	_golpe.play()
 	esta_atacando = true
 	puede_atacar_normal = false
 	
