@@ -11,6 +11,8 @@ signal enemigo_golpeado
 var direccion_vuelo: Vector2 = Vector2.ZERO
 var disparado_por_jugador: bool = false
 var distancia_recorrida: float = 0.0
+## Jugador o enemigo que lo disparó; el golpeado sabe así quién lo atacó.
+var lanzador: Node2D = null
 
 func configurar(dir: Vector2, es_de_jugador: bool, dano_modificado: int = -1) -> void:
 	direccion_vuelo = dir.normalized()
@@ -41,5 +43,10 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 
 	enemigo_golpeado.emit()
+	avisar_lanzador(victima)
 	victima.recibir_dano(dano)
 	queue_free()
+
+func avisar_lanzador(victima: Node) -> void:
+	if is_instance_valid(lanzador) and victima.has_method("registrar_atacante"):
+		victima.registrar_atacante(lanzador)

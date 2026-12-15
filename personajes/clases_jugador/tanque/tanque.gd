@@ -52,6 +52,7 @@ func _physics_process(delta: float) -> void:
 			var c = area.get_parent()
 			if es_enemigo(c) and not golpeados.has(c):
 				golpeados.append(c)
+				avisar_atacante(c)
 				c.recibir_dano(dano_embestida)
 				if c.has_method("aturdir"):
 					c.aturdir(duracion_aturdimiento)
@@ -79,6 +80,7 @@ func ejecutar_ataque_normal(_o) -> void:
 	for area in zona_golpe.get_overlapping_areas():
 		var c = area.get_parent()
 		if es_enemigo(c): 
+			avisar_atacante(c)
 			c.recibir_dano(dano)
 			acerto = true
 	if acerto:

@@ -271,6 +271,12 @@ func reproducir_voz_de_salto(voz: AudioStreamPlayer2D) -> void:
 
 # SISTEMA DE COMBATE Y SALUD
 
+## Le dice al golpeado quién lo atacó (el jefe se vuelve contra su último atacante).
+func avisar_atacante(objetivo: Node) -> void:
+	if is_instance_valid(objetivo) and objetivo.has_method("registrar_atacante"):
+		objetivo.registrar_atacante(self)
+
+
 func ejecutar_ataque_normal(objetivo) -> void:
 	if objetivo:
 		# NUEVO: Si el objetivo detectado es la Hurtbox (Area2D), obtenemos a su padre (el Personaje)
@@ -279,6 +285,7 @@ func ejecutar_ataque_normal(objetivo) -> void:
 			
 		print(name, " realiza un ataque básico a ", objetivo.name, " por ", dano, " de daño.")
 		if objetivo.has_method("recibir_dano"):
+			avisar_atacante(objetivo)
 			objetivo.recibir_dano(dano)
 	else:
 		print(name, " ataca al aire.")
@@ -294,6 +301,7 @@ func ejecutar_ataque_cargado(objetivo) -> void:
 		var dano_cargado = dano * 2
 		print(name, " realiza un ataque CARGADO a ", objetivo.name, " por ", dano_cargado, " de daño.")
 		if objetivo.has_method("recibir_dano"):
+			avisar_atacante(objetivo)
 			objetivo.recibir_dano(dano_cargado)
 	else:
 		print(name, " realiza ataque cargado al aire.")

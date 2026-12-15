@@ -1,35 +1,8 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://bcolhsayb75qf"]
 
 [ext_resource type="Texture2D" uid="uid://de0ex8c3ipug2" path="res://personajes/clases_jugador/Guerrero/Nutria8.png" id="1_tex"]
-
-[ext_resource type="Texture2D" path="res://assets/art/personajes/guerrero/nutria_pasos.png" id="pasos_nutria"]
-
-[ext_resource type="Texture2D" path="res://assets/art/personajes/guerrero/nutria_reposo.png" id="reposo_textura"]
-
-[sub_resource type="AtlasTexture" id="Reposo_0"]
-atlas = ExtResource("reposo_textura")
-region = Rect2(0, 0, 320, 192)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Reposo_1"]
-atlas = ExtResource("reposo_textura")
-region = Rect2(320, 0, 320, 192)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Reposo_2"]
-atlas = ExtResource("reposo_textura")
-region = Rect2(640, 0, 320, 192)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Reposo_3"]
-atlas = ExtResource("reposo_textura")
-region = Rect2(960, 0, 320, 192)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Reposo_4"]
-atlas = ExtResource("reposo_textura")
-region = Rect2(1280, 0, 320, 192)
-filter_clip = true
+[ext_resource type="Texture2D" uid="uid://dqyv5djvv7swv" path="res://assets/art/personajes/guerrero/nutria_pasos.png" id="pasos_nutria"]
+[ext_resource type="Texture2D" uid="uid://be4ibefyynp6m" path="res://assets/art/personajes/guerrero/nutria_reposo.png" id="reposo_textura"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_112"]
 atlas = ExtResource("1_tex")
@@ -62,6 +35,66 @@ region = Rect2(960, 1344, 160, 96)
 [sub_resource type="AtlasTexture" id="AtlasTexture_119"]
 atlas = ExtResource("1_tex")
 region = Rect2(1120, 1344, 160, 96)
+
+[sub_resource type="AtlasTexture" id="Caminar_0"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(0, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_1"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(160, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_2"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(320, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_3"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(480, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_4"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(640, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_5"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(800, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_6"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(960, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_7"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(1120, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_8"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(1280, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_9"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(1440, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_10"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(1600, 0, 160, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Caminar_11"]
+atlas = ExtResource("pasos_nutria")
+region = Rect2(1760, 0, 160, 96)
+filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_80"]
 atlas = ExtResource("1_tex")
@@ -191,6 +224,31 @@ region = Rect2(960, 864, 160, 96)
 atlas = ExtResource("1_tex")
 region = Rect2(1120, 864, 160, 96)
 
+[sub_resource type="AtlasTexture" id="Reposo_0"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(0, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_1"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(320, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_2"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(640, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_3"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(960, 0, 320, 192)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Reposo_4"]
+atlas = ExtResource("reposo_textura")
+region = Rect2(1280, 0, 320, 192)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_96"]
 atlas = ExtResource("1_tex")
 region = Rect2(0, 1152, 160, 96)
@@ -223,66 +281,6 @@ region = Rect2(960, 1152, 160, 96)
 atlas = ExtResource("1_tex")
 region = Rect2(1120, 1152, 160, 96)
 
-[sub_resource type="AtlasTexture" id="Caminar_0"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(0, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_1"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(160, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_2"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(320, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_3"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(480, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_4"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(640, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_5"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(800, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_6"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(960, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_7"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(1120, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_8"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(1280, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_9"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(1440, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_10"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(1600, 0, 160, 96)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Caminar_11"]
-atlas = ExtResource("pasos_nutria")
-region = Rect2(1760, 0, 160, 96)
-filter_clip = true
-
 [resource]
 animations = [{
 "frames": [{
@@ -313,6 +311,47 @@ animations = [{
 "loop": 0,
 "name": &"caida",
 "speed": 10.666666666666666
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Caminar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Caminar_11")
+}],
+"loop": 1,
+"name": &"caminar",
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -429,11 +468,6 @@ animations = [{
 "loop": 0,
 "name": &"golpe",
 "speed": 30.0
-}, {
-"frames": [{"duration": 1.0, "texture": SubResource("Caminar_0")}, {"duration": 1.0, "texture": SubResource("Caminar_1")}, {"duration": 1.0, "texture": SubResource("Caminar_2")}, {"duration": 1.0, "texture": SubResource("Caminar_3")}, {"duration": 1.0, "texture": SubResource("Caminar_4")}, {"duration": 1.0, "texture": SubResource("Caminar_5")}, {"duration": 1.0, "texture": SubResource("Caminar_6")}, {"duration": 1.0, "texture": SubResource("Caminar_7")}, {"duration": 1.0, "texture": SubResource("Caminar_8")}, {"duration": 1.0, "texture": SubResource("Caminar_9")}, {"duration": 1.0, "texture": SubResource("Caminar_10")}, {"duration": 1.0, "texture": SubResource("Caminar_11")}],
-"loop": 1,
-"name": &"caminar",
-"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,

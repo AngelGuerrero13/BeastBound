@@ -246,6 +246,7 @@ func disparar_bola(objetivo: Node2D, es_cargada: bool) -> void:
 
 	var escena := escena_bola_cargada if es_cargada and escena_bola_cargada else escena_bola_magica
 	var nueva_bola = escena.instantiate()
+	nueva_bola.lanzador = self
 	get_tree().current_scene.add_child(nueva_bola)
 	nueva_bola.global_position = origen
 	nueva_bola.configurar_bola(objetivo, es_cargada, direccion, dano)

@@ -13,7 +13,7 @@ var device_id = -1
 
 const PERSONAJES := [
 	"Mapache\nTanque",
-	"Sapo\nMago",
+	"Croakus\nMago",
 	"Nutria\nGuerrero",
 	"Ratón\nTirador",
 ]

@@ -214,7 +214,7 @@ text = "Pausar / Volver"
 [node name="Tecla Pausa" type="Label" parent="Secciones/Controles/Tabla Controles" unique_id=83157787]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "Escape"
+text = "Escape / Start"
 
 
 [node name="Ayuda Menus" type="Label" parent="Secciones/Controles" unique_id=2073780596]

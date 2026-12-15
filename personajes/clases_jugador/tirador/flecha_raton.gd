@@ -11,6 +11,7 @@ func _ready() -> void:
 
 func configurar_flecha(nuevo_tirador: CollisionObject2D, dir: Vector2, dano_modificado: int, es_de_jugador: bool = true) -> void:
 	tirador = nuevo_tirador
+	lanzador = nuevo_tirador
 	super.configurar(dir, es_de_jugador, dano_modificado)
 	velocidad = velocidad_flecha
 

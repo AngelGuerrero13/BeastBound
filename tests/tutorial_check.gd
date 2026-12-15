@@ -14,6 +14,12 @@ func _initialize() -> void:
 
 
 func _esperar_escena() -> void:
+	# Los menús cambian de escena tras un fundido (Fundidos): esperar a que termine.
+	await process_frame
+	var fundidos := root.get_node_or_null("Fundidos")
+	var limite := Time.get_ticks_msec() + 5000
+	while fundidos and fundidos.ocupado and Time.get_ticks_msec() < limite:
+		await process_frame
 	await process_frame
 	await process_frame
 

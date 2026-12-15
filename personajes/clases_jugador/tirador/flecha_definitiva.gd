@@ -93,6 +93,7 @@ func _danar_en_trayecto(espacio: PhysicsDirectSpaceState2D, origen: Vector2, des
 
 		_alcanzados[id] = true
 		var vida_anterior: int = victima.vida
+		avisar_lanzador(victima)
 		victima.recibir_dano(dano)
 		if victima.vida > 0 and victima.vida < vida_anterior and not victima.is_queued_for_deletion():
 			_aplicar_veneno(victima)
@@ -113,6 +114,7 @@ func _aplicar_veneno(victima: Node2D) -> void:
 	if efecto == null:
 		efecto = escena_veneno.instantiate()
 		victima.add_child(efecto)
+	efecto.lanzador = lanzador
 	efecto.aplicar(direccion_vuelo, empuje)
 
 

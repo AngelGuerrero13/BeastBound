@@ -17,6 +17,8 @@ var _distancia_empuje: float
 var _avance_empuje: float
 var _desvanecimiento: float
 var _animacion_marca: Tween
+## Tirador que envenenó; cada pulso le cuenta como ataque suyo.
+var lanzador: Node2D = null
 
 
 func aplicar(direccion: Vector2, distancia: float) -> void:
@@ -46,6 +48,8 @@ func _physics_process(delta: float) -> void:
 	while _hasta_pulso <= 0.0 and _pendientes > 0:
 		_hasta_pulso += intervalo
 		_pendientes -= 1
+		if is_instance_valid(lanzador) and _victima.has_method("registrar_atacante"):
+			_victima.registrar_atacante(lanzador)
 		_victima.recibir_dano(dano_por_pulso)
 		_animar_marca(0.36)
 		if _pendientes == 0 or _victima.vida <= 0:

@@ -76,8 +76,9 @@ func _comprobar() -> void:
 		var inicio := camara.get_screen_center_position().x
 		_exigir(is_equal_approx(inicio, 160.0), caso + ": empieza en el borde izquierdo.")
 
-		# Todos juntos a la derecha, por debajo de los muñecos, y de vuelta.
-		await _caminar(_todos(prefijos, "abajo"), 1.0, caso + " abajo")
+		# Todos juntos a la derecha por el pasillo libre entre los muñecos (bajo Muñeco 1 y 4,
+		# sobre Muñeco 2, que está pegado a la pared inferior), y de vuelta.
+		await _caminar(_todos(prefijos, "abajo"), 0.6, caso + " abajo")
 		await _caminar(_todos(prefijos, "derecha"), 7.0, caso + " derecha")
 		_exigir(camara.get_screen_center_position().x > 300.0, caso + ": la cámara no llegó a la derecha.")
 		await _caminar(_todos(prefijos, "izquierda"), 7.0, caso + " izquierda")

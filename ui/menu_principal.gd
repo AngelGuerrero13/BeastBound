@@ -146,7 +146,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Fundidos.ocupado:
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+	# En la pausa, Start (o Escape) también la cierra, igual que Volver.
+	if (event.is_action_pressed("ui_cancel") or (modo_pausa and event.is_action_pressed("pausa"))) and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		if modal.visible or libro_ajustes.visible:
 			_cerrar_modal()

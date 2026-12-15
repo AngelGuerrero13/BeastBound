@@ -218,6 +218,7 @@ func _disparar_definitiva(frente: Vector2) -> void:
 	sonido_definitiva.play()
 	var flecha = escena_definitiva.instantiate()
 	flecha.configurar(frente, es_jugador)
+	flecha.lanzador = self
 	get_tree().current_scene.add_child(flecha)
 	var posicion := origen_definitiva.position * Vector2(frente.x, 1.0)
 	flecha.global_position = to_global(posicion + Vector2(sprite.position.x, 0.0))

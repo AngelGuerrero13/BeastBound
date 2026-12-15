@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://8p85xcbmjjs7" path="res://personajes/enemigos_nivel1/jefe_nivel1/espina.tscn" id="3_5ppkt"]
 [ext_resource type="PackedScene" uid="uid://qv3ucj8dp1e6" path="res://personajes/enemigos_nivel1/jefe_nivel1/Esporas.tscn" id="4_m4b4e"]
 [ext_resource type="Texture2D" uid="uid://clm2w6v88gora" path="res://personajes/enemigos_nivel1/jefe_nivel1/Hoja monstruosa_ sprite sheet de animaciones.png" id="5_af57x"]
-[ext_resource type="Texture2D" uid="uid://bhjjtwm7xul72" path="res://assets/art/ui/Pixel UI pack 3/04.png" id="5_barra"]
+[ext_resource type="Texture2D" uid="uid://b7b6om76nn647" path="res://assets/art/ui/HUD/jefes/barra vida jefe nivel 1.png" id="5_barra"]
 [ext_resource type="Script" uid="uid://b1f6bfiscxyr8" path="res://personajes/enemigoBasico/BossHealtBar.gd" id="6_barra"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nae25"]
@@ -255,15 +255,11 @@ size = Vector2(20, 22)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_barra_fondo"]
 atlas = ExtResource("5_barra")
-region = Rect2(287.78485, 1.7737589, 45.292694, 10.414786)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_barra_marco"]
-atlas = ExtResource("5_barra")
-region = Rect2(-0.29074955, 2.0050716, 48.953724, 12.5348835)
+region = Rect2(0, 128, 328, 53)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_barra_relleno"]
 atlas = ExtResource("5_barra")
-region = Rect2(50.100906, 2.5720787, 44.761986, 10.866425)
+region = Rect2(10, 31, 309, 14)
 
 [node name="Arbusto Jefe Final nivel 1" unique_id=1382673604 instance=ExtResource("1_4g8of")]
 position = Vector2(100, 150)
@@ -272,6 +268,10 @@ script = ExtResource("2_4g8of")
 distancia_patruya = 40.0
 velocidad_patruya = 35.0
 rango_deteccion = 160.0
+tiempo_foco_atacante = 3.0
+velocidad_combate = 45.0
+distancia_combate = 45.0
+distancia_minima_combate = 28.0
 dano_raices = 2
 dano_espinas = 1
 dano_esporas = 1
@@ -282,6 +282,7 @@ rango_esporas = 130.0
 escena_espina = ExtResource("3_5ppkt")
 escena_esporas = ExtResource("4_m4b4e")
 puede_atacar = true
+tiempo_alerta = 0.7
 color_golpe = Color(1, 0.35, 0.35, 1)
 duracion_golpe = 0.18
 aplastamiento_golpe = 0.12
@@ -353,21 +354,30 @@ offset_right = 44.0
 offset_bottom = -11.5
 
 [node name="Interfaz Jefe" type="CanvasLayer" parent="." index="10" unique_id=1702938411]
-editor_description = "Barra de vida global del jefe, fija arriba de la pantalla. La actualiza arbusto_jefe_final.gd."
+editor_description = "Barra de vida del jefe abajo al centro; aparece con su primer ataque. Para cambiar el dibujo, cambia Imagen Barra y, si cambian las medidas, las Region y el Progress Offset de Barra Vida Jefe."
 layer = 5
 script = ExtResource("6_barra")
+imagen_barra = ExtResource("5_barra")
 
 [node name="Barra Vida Jefe" type="TextureProgressBar" parent="Interfaz Jefe" index="0" unique_id=884213576]
-offset_left = 152.0
-offset_top = -8.0
-offset_right = 200.0
-offset_bottom = 4.0
-scale = Vector2(3, 3)
+editor_description = "Fondo (Texture Under) = barra vacía completa: Region (0, 128, 328, 53). Relleno (Texture Progress) = solo la pista verde de la barra llena: Region (10, 31, 309, 14), colocada con Progress Offset (10, 31). 328 x 53 a escala 1,25 = 410 px. Abajo al centro."
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -205.0
+offset_top = -67.0
+offset_right = 123.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+scale = Vector2(1.25, 1.25)
 max_value = 30.0
 value = 30.0
 texture_under = SubResource("AtlasTexture_barra_fondo")
-texture_over = SubResource("AtlasTexture_barra_marco")
 texture_progress = SubResource("AtlasTexture_barra_relleno")
+texture_progress_offset = Vector2(10, 31)
 
 [node name="SalidaEspinas" type="Marker2D" parent="." index="11" unique_id=622933712]
 position = Vector2(0, -7.5)

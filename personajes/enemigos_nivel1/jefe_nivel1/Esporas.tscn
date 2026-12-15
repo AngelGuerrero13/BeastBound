@@ -65,7 +65,6 @@ script = ExtResource("1_ym2jh")
 light_mask = 2
 visibility_layer = 13
 texture_filter = 1
-position = Vector2(321, 174)
 scale = Vector2(0.1, 0.1)
 sprite_frames = SubResource("SpriteFrames_ym2jh")
 animation = &"nube"
@@ -73,5 +72,4 @@ frame_progress = 1.0
 flip_h = true
 
 [node name="ColisionEsporas" type="CollisionShape2D" parent="." unique_id=516723324]
-position = Vector2(322, 172)
 shape = SubResource("CircleShape2D_af57x")

@@ -16,6 +16,7 @@ enum Estado {
 var estado: Estado = Estado.PATRULLANDO
 var fase: int = 1
 var ataque_actual: String = ""
+var ultimo_ataque: String = ""
 var tiempo_estado: float = 0.0
 var tiempo_impacto: float = 0.0
 var impacto_realizado: bool = false
@@ -23,6 +24,11 @@ var impacto_realizado: bool = false
 ## Se activa al ver a un jugador o al recibir daño. Desde entonces el jefe
 ## persigue con la mirada a cualquier jugador de la arena, sin límite de rango.
 var en_combate: bool = false
+
+## Jugador que lo golpeó por última vez. El jefe lo persigue durante
+## "Tiempo Foco Atacante"; mientras tanto ignora a otros atacantes.
+var ultimo_atacante: Node2D = null
+var tiempo_foco: float = 0.0
 
 # ==========================================
 # MOVIMIENTO
@@ -33,6 +39,16 @@ var en_combate: bool = false
 @export var distancia_patruya: float = 40.0
 @export var velocidad_patruya: float = 35.0
 @export var rango_deteccion: float = 160.0
+## Segundos que el jefe se centra en su último atacante antes de volver
+## a elegir al jugador más cercano. Otro atacante no lo distrae en ese tiempo.
+@export var tiempo_foco_atacante: float = 3.0
+## Velocidad al acercarse a su objetivo entre ataques (en combate).
+@export var velocidad_combate: float = 45.0
+## Se acerca hasta esta distancia (base del arbusto a los pies del jugador).
+## Por debajo de "Rango Raices" puede usar sus raíces.
+@export var distancia_combate: float = 45.0
+## Si el jugador queda más cerca que esto, retrocede un poco.
+@export var distancia_minima_combate: float = 28.0
 
 var posicion_inicial: Vector2
 var destino_patruya: Vector2
@@ -63,6 +79,9 @@ var indice_patruya: int = 0
 @export var escena_esporas: PackedScene
 
 @export var puede_atacar: bool = true
+
+## Pausa de alerta al detectar por primera vez a un jugador, antes del primer ataque.
+@export var tiempo_alerta: float = 0.7
 
 var direccion_ataque: Vector2 = Vector2.LEFT
 
@@ -172,6 +191,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	gestionar_cooldowns(delta)
+	tiempo_foco = maxf(0.0, tiempo_foco - delta)
 	revisar_fase()
 	buscar_jugador()
 
@@ -183,6 +203,7 @@ func _physics_process(delta: float) -> void:
 				estado = Estado.DETECTANDO
 				velocity = Vector2.ZERO
 				animacion_arbusto.play("reposo")
+				tiempo_estado = tiempo_alerta
 			else:
 				patrullar()
 
@@ -199,7 +220,10 @@ func _physics_process(delta: float) -> void:
 					- global_position
 				)
 
-				if puede_atacar and not esta_atacando:
+				# Alerta: solo la primera vez que detecta a alguien.
+				tiempo_estado -= delta
+
+				if tiempo_estado <= 0.0 and puede_atacar and not esta_atacando:
 					elegir_ataque()
 
 		Estado.ATACANDO:
@@ -209,12 +233,14 @@ func _physics_process(delta: float) -> void:
 
 		Estado.RECUPERANDO:
 
-			velocity = Vector2.ZERO
+			# Entre ataques camina hacia su objetivo; al atacar se queda quieto.
 			tiempo_estado -= delta
+			acercarse_al_objetivo()
 
 			if tiempo_estado <= 0.0:
 				esta_atacando = false
 				puede_atacar = true
+				tiempo_estado = 0.0
 
 				if is_instance_valid(jugador_objetivo):
 					estado = Estado.DETECTANDO
@@ -249,11 +275,14 @@ func buscar_jugador() -> void:
 			distancia_menor = distancia
 			jugador_cercano = candidato
 
+	# Su último atacante tiene prioridad mientras dura el foco.
+	if tiempo_foco > 0.0 and _es_objetivo_valido(ultimo_atacante):
+		jugador_cercano = ultimo_atacante
+
 	jugador_objetivo = jugador_cercano
 
 	if is_instance_valid(jugador_objetivo):
 		en_combate = true
-		interfaz_jefe.visible = true
 
 
 ## Distancia desde la base del arbusto (el origen de la escena) hasta los pies
@@ -261,6 +290,26 @@ func buscar_jugador() -> void:
 func distancia_a(objetivo: Node2D) -> float:
 
 	return global_position.distance_to(_pies_de(objetivo))
+
+
+## La llaman los ataques de los jugadores (personaje_base, proyectiles y
+## veneno) justo antes de hacer daño.
+func registrar_atacante(atacante: Node2D) -> void:
+
+	if not jefe_activo() or not is_instance_valid(atacante):
+		return
+
+	if not atacante.is_in_group("Jugador"):
+		return
+
+	# Durante el foco no cambia de objetivo.
+	if tiempo_foco > 0.0 and _es_objetivo_valido(ultimo_atacante):
+		return
+
+	ultimo_atacante = atacante
+	tiempo_foco = tiempo_foco_atacante
+	en_combate = true
+	jugador_objetivo = atacante
 
 
 # Compatibilidad con las señales antiguas.
@@ -293,6 +342,31 @@ func patrullar() -> void:
 	velocity = direccion_movimiento * velocidad_patruya
 
 	mirar_hacia(direccion_movimiento)
+
+
+## Movimiento en combate: avanza hasta "Distancia Combate" del objetivo,
+## retrocede si está demasiado encima y nunca sale de la cámara.
+func acercarse_al_objetivo() -> void:
+
+	if not _es_objetivo_valido(jugador_objetivo):
+		velocity = Vector2.ZERO
+		animacion_arbusto.play("reposo")
+		return
+
+	var hacia: Vector2 = _pies_de(jugador_objetivo) - global_position
+	var distancia: float = hacia.length()
+
+	if distancia > distancia_combate:
+		velocity = hacia.normalized() * velocidad_combate
+	elif distancia < distancia_minima_combate and distancia > 0.01:
+		velocity = -hacia.normalized() * velocidad_combate * 0.6
+	else:
+		velocity = Vector2.ZERO
+
+	_no_salir_de_camara()
+
+	mirar_hacia(hacia)
+	animacion_arbusto.play("reposo" if velocity == Vector2.ZERO else "patrullar")
 
 
 func elegir_destino_patruya() -> void:
@@ -355,37 +429,84 @@ func elegir_ataque() -> void:
 	if not is_instance_valid(jugador_objetivo):
 		return
 
-	var distancia: float = distancia_a(jugador_objetivo)
+	var pesos: Dictionary = pesos_ataques(jugador_objetivo)
 
-	var ataques: Array[String] = []
+	# No repetir el mismo ataque dos veces seguidas si hay otro posible.
+	if pesos.size() > 1 and pesos.has(ultimo_ataque):
+		pesos.erase(ultimo_ataque)
 
-	if escena_espina != null:
-		ataques.append("espinas")
-
-	if en_zona_raices(jugador_objetivo):
-		ataques.append("raices")
-
-	if distancia <= rango_esporas and escena_esporas != null:
-		ataques.append("esporas")
-
-	if ataques.is_empty():
+	if pesos.is_empty():
 		animacion_arbusto.play("reposo")
 		return
 
-	# Apuntar desde la boca del arbusto hacia el cuerpo del jugador.
-	direccion_ataque = (
+	apuntar_al_objetivo()
+
+	var elegido: String = elegir_con_pesos(pesos)
+	ultimo_ataque = elegido
+
+	iniciar_ataque_jefe(elegido)
+
+
+## Ataques posibles y su probabilidad según la distancia: de cerca prefiere
+## raíces, a media distancia esporas y de lejos solo espinas.
+func pesos_ataques(objetivo: Node2D) -> Dictionary:
+
+	var pesos: Dictionary = {}
+	var distancia: float = distancia_a(objetivo)
+
+	if en_zona_raices(objetivo):
+		pesos["raices"] = 3.0
+		if escena_esporas != null:
+			pesos["esporas"] = 2.0
+		if escena_espina != null:
+			pesos["espinas"] = 1.0
+	elif distancia <= rango_esporas:
+		if escena_esporas != null:
+			pesos["esporas"] = 2.0
+		if escena_espina != null:
+			pesos["espinas"] = 2.0
+	elif escena_espina != null:
+		pesos["espinas"] = 1.0
+
+	return pesos
+
+
+func elegir_con_pesos(pesos: Dictionary) -> String:
+
+	var total: float = 0.0
+	for peso in pesos.values():
+		total += peso
+
+	var tirada: float = randf() * total
+	for ataque in pesos:
+		tirada -= pesos[ataque]
+		if tirada <= 0.0:
+			return ataque
+
+	return pesos.keys().back()
+
+
+## Apunta desde la boca del arbusto al cuerpo del objetivo y lo mira.
+## Se llama al elegir el ataque y otra vez al soltarlo, por si el jugador se movió.
+func apuntar_al_objetivo() -> void:
+
+	if not _es_objetivo_valido(jugador_objetivo):
+		return
+
+	var direccion: Vector2 = (
 		jugador_objetivo.global_position
 		- $SalidaEspinas.global_position
 	).normalized()
 
-	if direccion_ataque == Vector2.ZERO:
-		direccion_ataque = Vector2.LEFT
+	if direccion != Vector2.ZERO:
+		direccion_ataque = direccion
 
 	mirar_hacia(direccion_ataque)
 
-	var elegido: String = ataques.pick_random()
 
-	iniciar_ataque_jefe(elegido)
+## Es un jefe: el aturdimiento del tanque no lo detiene ni le cambia el estado.
+func aturdir(_duracion: float) -> void:
+	pass
 
 
 # ==========================================
@@ -402,6 +523,9 @@ func iniciar_ataque_jefe(ataque: String) -> void:
 	ataque_actual = ataque
 
 	velocity = Vector2.ZERO
+
+	# La barra de vida aparece con su primer ataque.
+	_mostrar_barra_jefe()
 
 	var nombre_animacion: String = "ataque " + ataque
 
@@ -489,6 +613,8 @@ func lanzar_espinas() -> void:
 
 	if escena_espina == null or not jefe_activo():
 		return
+
+	apuntar_al_objetivo()
 
 	var cantidad: int = 3
 
@@ -634,6 +760,8 @@ func lanzar_esporas() -> void:
 	if escena_esporas == null or not jefe_activo():
 		return
 
+	apuntar_al_objetivo()
+
 	var cantidad: int = 1
 
 	if fase == 2:
@@ -711,7 +839,7 @@ func recibir_dano(cantidad: int) -> void:
 
 	vida = maxi(0, vida - cantidad)
 
-	interfaz_jefe.visible = true
+	_mostrar_barra_jefe()
 
 	reaccionar_al_golpe()
 
@@ -820,3 +948,12 @@ func _on_animacion_arbusto_frame_changed() -> void:
 
 			impacto_realizado = true
 			lanzar_espinas()
+
+
+## Barra de vida ancha en el borde inferior (Interfaz Jefe). Aparece una vez.
+func _mostrar_barra_jefe() -> void:
+
+	if interfaz_jefe.has_method("mostrar"):
+		interfaz_jefe.call("mostrar")
+	else:
+		interfaz_jefe.visible = true

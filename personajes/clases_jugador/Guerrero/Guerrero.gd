@@ -55,6 +55,7 @@ func golpear_zona(zona: Area2D, danio: int) -> int:
 		
 		if c != self and c.has_method("recibir_dano") \
 				and "es_jugador" in c and c.es_jugador != es_jugador:
+			avisar_atacante(c)
 			c.recibir_dano(danio)
 			golpeados += 1
 			

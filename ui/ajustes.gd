@@ -42,7 +42,8 @@ func _ready() -> void:
 	_aplicar_pantalla()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+	if event.is_action_pressed("pausa") and not event.is_echo():
+		# Solo Escape o Start: el botón B del mando es el ataque cargado y no debe pausar.
 		var escena := get_tree().current_scene
 		if escena != null and escena.scene_file_path not in [MENU, "res://ui/seleccion_partidas.tscn", "res://ui/carga.tscn"] and capa_pausa == null:
 			get_viewport().set_input_as_handled()
