@@ -143,34 +143,43 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Fundidos.ocupado:
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		if modal.visible or libro_ajustes.visible:
 			_cerrar_modal()
 		elif modo_pausa:
-			Ajustes.reanudar()
+			_jugar()
 
 
 func _jugar() -> void:
 	if modo_pausa:
-		Ajustes.reanudar()
+		Fundidos.pasar(hide, Fundidos.Tipo.ACCION, Ajustes.reanudar)
 	else:
 		_cambiar_escena(SELECCION_PARTIDAS)
 
 
 func _salir_al_selector(ruta: String) -> void:
-	# Las estadísticas de la sesión viajan con el equipo al próximo nivel.
-	Progreso.guardar_jugadores()
-	_cambiar_escena(ruta)
+	_cambiar_escena(ruta, true)
 
 
 func _reiniciar_nivel() -> void:
+	Fundidos.pasar(_reiniciar_con_fundido)
+
+
+func _reiniciar_con_fundido() -> void:
 	var resultado := Progreso.reiniciar_nivel()
 	if resultado != OK:
 		mensaje.text = "NO SE PUDO REINICIAR EL NIVEL. ERROR: %s" % resultado
 
 
 func _guardar_partida() -> void:
+	Fundidos.pasar(_guardar_y_avisar, Fundidos.Tipo.ACCION)
+
+
+func _guardar_y_avisar() -> void:
 	var resultado := Partidas.guardar_actual()
 	if resultado == OK:
 		mensaje.text = "PARTIDA %d GUARDADA." % Partidas.espacio_activo
@@ -182,7 +191,14 @@ func _guardar_partida() -> void:
 		mensaje.text = "NO SE PUDO GUARDAR LA PARTIDA. INTENTA DE NUEVO."
 
 
-func _cambiar_escena(ruta: String) -> void:
+func _cambiar_escena(ruta: String, guardar_equipo := false) -> void:
+	Fundidos.pasar(_abrir_escena.bind(ruta, guardar_equipo))
+
+
+func _abrir_escena(ruta: String, guardar_equipo: bool) -> void:
+	# Las estadísticas de la sesión acompañan al equipo al cambiar de selector.
+	if guardar_equipo:
+		Progreso.guardar_jugadores()
 	var resultado := Ajustes.cambiar_escena(ruta)
 	if resultado != OK:
 		mensaje.text = "NO SE PUDO ABRIR LA ESCENA. ERROR: %s" % resultado
@@ -210,6 +226,10 @@ func _cerrar_modal() -> void:
 
 
 func _terminar_cierre_modal() -> void:
+	Fundidos.pasar(_ocultar_modal, Fundidos.Tipo.VENTANA)
+
+
+func _ocultar_modal() -> void:
 	modal.hide()
 	libro_ajustes.hide()
 	ventana_actual = ""
@@ -220,6 +240,10 @@ func _terminar_cierre_modal() -> void:
 
 
 func _ajustes() -> void:
+	Fundidos.pasar(_mostrar_ajustes, Fundidos.Tipo.VENTANA)
+
+
+func _mostrar_ajustes() -> void:
 	if modo_pausa:
 		_abrir_modal("Ajustes")
 		panel_ajustes.abrir()
@@ -233,6 +257,10 @@ func _ajustes() -> void:
 
 
 func _creditos() -> void:
+	Fundidos.pasar(_mostrar_creditos, Fundidos.Tipo.VENTANA)
+
+
+func _mostrar_creditos() -> void:
 	_abrir_modal("Creditos")
 	contenido.get_node("Creditos/Boton Volver").grab_focus()
 
@@ -243,4 +271,4 @@ func _salir() -> void:
 		Ajustes.introduccion_vista = true
 		_cambiar_escena(Ajustes.MENU)
 	else:
-		get_tree().quit()
+		Fundidos.pasar(get_tree().quit)

@@ -14,6 +14,12 @@ func _initialize() -> void:
 	_comprobar.call_deferred()
 
 
+func _esperar_fundido() -> void:
+	var fundidos = root.get_node("Fundidos")
+	if fundidos.ocupado:
+		await fundidos.terminado
+
+
 func _comprobar() -> void:
 	var partidas = root.get_node("Partidas")
 	for espacio in [1, 2]:
@@ -43,6 +49,7 @@ func _comprobar() -> void:
 		while (current_scene == null or current_scene.scene_file_path != PERSONAJES) and Time.get_ticks_msec() < limite:
 			await process_frame
 		assert(current_scene != null and current_scene.scene_file_path == PERSONAJES)
+		await _esperar_fundido()
 		assert(partidas.espacio_activo == 1 and partidas.leer(1).nombre == "Equipo Prueba")
 	# Un archivo dañado debe retirar el aviso y permitir otro intento.
 	assert(partidas.crear(2, "Archivo Dañado") == OK)
@@ -55,8 +62,7 @@ func _comprobar() -> void:
 	await process_frame
 	var pantalla = current_scene
 	pantalla._seleccionar(2)
-	await process_frame
-	await process_frame
+	await _esperar_fundido()
 	assert(not pantalla.cargando_partida and not pantalla.mensaje_carga.visible)
 	assert(pantalla.mensaje.text.contains("NO SE PUDO"))
 	for espacio in [1, 2]:

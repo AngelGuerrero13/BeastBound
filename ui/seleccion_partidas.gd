@@ -63,7 +63,7 @@ func _nombre_enviado(_texto: String, espacio: int) -> void:
 
 
 func _seleccionar(espacio: int) -> void:
-	if confirmacion.visible or cargando_partida:
+	if confirmacion.visible or cargando_partida or Fundidos.ocupado:
 		return
 	var resultado: Error = OK
 	if not Partidas.existe(espacio):
@@ -76,16 +76,17 @@ func _seleccionar(espacio: int) -> void:
 	if resultado == OK:
 		cargando_partida = true
 		mensaje_carga.show()
-		# Dibujar el aviso antes de abrir los recursos de la partida.
-		if DisplayServer.get_name() == "headless":
-			await get_tree().process_frame
-		else:
-			await RenderingServer.frame_post_draw
-		resultado = Partidas.abrir(espacio)
+		Fundidos.pasar(_abrir_partida.bind(espacio))
+	else:
+		mensaje.text = "NO SE PUDO ABRIR LA PARTIDA. INTENTA DE NUEVO."
+
+
+func _abrir_partida(espacio: int) -> void:
+	var resultado := Partidas.abrir(espacio)
+	if resultado == OK:
+		resultado = Ajustes.cambiar_escena("res://ui/seleccion_personaje/seleccion_personaje.tscn")
 		if resultado == OK:
-			resultado = Ajustes.cambiar_escena("res://ui/seleccion_personaje/seleccion_personaje.tscn")
-			if resultado == OK:
-				Progreso.reiniciar()
+			Progreso.reiniciar()
 	if resultado != OK:
 		cargando_partida = false
 		mensaje_carga.hide()
@@ -93,8 +94,12 @@ func _seleccionar(espacio: int) -> void:
 
 
 func _pedir_borrado(espacio: int) -> void:
-	if cargando_partida or not Partidas.existe(espacio):
+	if cargando_partida or confirmacion.visible or not Partidas.existe(espacio):
 		return
+	Fundidos.pasar(_mostrar_borrado.bind(espacio), Fundidos.Tipo.VENTANA)
+
+
+func _mostrar_borrado(espacio: int) -> void:
 	espacio_por_borrar = espacio
 	var nombre: String = espacios.get_child(espacio - 1).get_node("Nombre Equipo").text
 	$"Confirmar Borrado/Panel Borrado/Detalle Borrado".text = "«%s»\nPERDERÁS SU AVANCE GUARDADO." % nombre
@@ -103,6 +108,10 @@ func _pedir_borrado(espacio: int) -> void:
 
 
 func _cancelar_borrado() -> void:
+	Fundidos.pasar(_ocultar_borrado, Fundidos.Tipo.VENTANA)
+
+
+func _ocultar_borrado() -> void:
 	confirmacion.hide()
 	if espacio_por_borrar != 0:
 		espacios.get_child(espacio_por_borrar - 1).get_node("Boton Eliminar").grab_focus()
@@ -112,9 +121,12 @@ func _cancelar_borrado() -> void:
 func _confirmar_borrado() -> void:
 	if espacio_por_borrar == 0:
 		return
-	var espacio := espacio_por_borrar
+	Fundidos.pasar(_borrar_partida.bind(espacio_por_borrar), Fundidos.Tipo.VENTANA)
+
+
+func _borrar_partida(espacio: int) -> void:
 	var resultado := Partidas.eliminar(espacio)
-	_cancelar_borrado()
+	_ocultar_borrado()
 	if resultado != OK:
 		mensaje.text = "NO SE PUDO ELIMINAR LA PARTIDA. INTENTA DE NUEVO."
 		return
@@ -124,7 +136,8 @@ func _confirmar_borrado() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if cargando_partida:
+	if cargando_partida or Fundidos.ocupado:
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
@@ -135,8 +148,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _volver() -> void:
-	if cargando_partida:
+	if cargando_partida or confirmacion.visible:
 		return
+	Fundidos.pasar(_volver_al_menu)
+
+
+func _volver_al_menu() -> void:
 	var resultado := Ajustes.cambiar_escena(Ajustes.MENU)
 	if resultado != OK:
 		mensaje.text = "NO SE PUDO VOLVER AL MENÚ. INTENTA DE NUEVO."

@@ -100,6 +100,54 @@ func _comprobar() -> void:
 	_exigir(por_clase.tirador.barra_cargado.value == 1.0, "Al soltar antes de tiempo no se pierde la energía.")
 
 	_exigir(not tirador.barra_carga.visible and not guerrero.barra_carga.visible, "Sin barra sobre la cabeza.")
+	# La carga completa avisa una sola vez y solo en el retrato del dueño.
+	var hud_tirador = por_clase.tirador
+	var hud_tanque = por_clase.tanque
+	tirador.acumular_energia(tirador.costo_definitiva)
+	await process_frame
+	await process_frame
+	_exigir(hud_tirador.aviso_definitiva.visible, "El tirador ve la definitiva lista.")
+	_exigir(not por_clase.mago.aviso_definitiva.visible and not por_clase.guerrero.aviso_definitiva.visible
+		and not hud_tanque.aviso_definitiva.visible, "Solo se avisa al jugador que llenó la definitiva.")
+	var primer_destello: Tween = hud_tirador.animacion_aviso
+	_exigir(hud_tirador.anillo_definitiva.tint_progress.r > 1.5, "Se ve el destello inicial del anillo.")
+	mago.acumular_energia(mago.costo_definitiva)
+	guerrero.acumular_energia(guerrero.costo_definitiva)
+	tanque.espera_definitiva = 0.0
+	tanque.acumular_energia(tanque.costo_definitiva)
+	await create_timer(0.65).timeout
+	for hud in por_clase.values():
+		_exigir(hud.aviso_definitiva.visible and is_zero_approx(hud.eco_anillo.modulate.a)
+			and is_zero_approx(hud.chispas.modulate.a) and hud.animacion_pulso.is_running(),
+			"Los cuatro HUD pasan del destello inicial al pulso.")
+	var brillo_inicial: float = hud_tirador.anillo_definitiva.tint_progress.r
+	await create_timer(1.0).timeout
+	var brillo_bajo: float = hud_tirador.anillo_definitiva.tint_progress.r
+	_exigir(brillo_bajo < brillo_inicial - 0.15, "El anillo baja de brillo gradualmente.")
+	await create_timer(1.25).timeout
+	_exigir(hud_tirador.anillo_definitiva.tint_progress.r > brillo_bajo + 0.15,
+		"El brillo vuelve a subir por sí solo.")
+	_exigir(hud_tirador.animacion_aviso == primer_destello, "El destello no se repite mientras esté lista.")
+	tirador.gastar_definitiva()
+	tanque.gastar_definitiva()
+	tanque.activar_escudo()
+	await process_frame
+	await process_frame
+	_exigir(not hud_tirador.aviso_definitiva.visible and hud_tirador.anillo_recarga.visible,
+		"Al usar la definitiva se oculta el aviso y aparece la recarga.")
+	_exigir(not hud_tirador.animacion_pulso.is_valid() and hud_tirador.anillo_definitiva.tint_progress == Color.WHITE,
+		"Usar la definitiva detiene el pulso y restaura el color del anillo.")
+	_exigir(not hud_tanque.aviso_definitiva.visible and not hud_tanque.anillo_recarga.visible,
+		"El anillo del escudo activo no activa el aviso ni muestra la recarga.")
+	_exigir(por_clase.guerrero.aviso_definitiva.visible and por_clase.mago.aviso_definitiva.visible,
+		"Usar una definitiva no borra el aviso de otro jugador.")
+	tirador.espera_definitiva = 0.0
+	tirador.acumular_energia(tirador.costo_definitiva)
+	await process_frame
+	await process_frame
+	_exigir(hud_tirador.aviso_definitiva.visible and hud_tirador.animacion_aviso != primer_destello,
+		"El destello vuelve al cargar la siguiente definitiva.")
+
 	# Un corazón por cada 2 de vida máxima, también al cambiarla durante la partida.
 	var hud_mago = por_clase.mago
 	for caso in [[10, 5], [11, 6], [12, 6], [13, 7], [16, 8], [22, 11], [9999, hud_mago.limite_corazones], [6, 3]]:
@@ -120,6 +168,7 @@ func _comprobar() -> void:
 	await process_frame
 	await process_frame
 	_exigir(por_clase.tirador.modulate != Color.WHITE, "El HUD del caído se oscurece.")
+	_exigir(not hud_tirador.aviso_definitiva.visible, "El aviso se apaga al morir.")
 	if fallos == 0:
 		print("PASS: el HUD muestra retrato, corazones, ataque cargado y definitiva de los 4 personajes.")
 	quit(1 if fallos else 0)

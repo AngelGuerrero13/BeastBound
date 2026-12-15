@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/panel_jugador/portadas/nutria_guerrero_pixel.png" id="portada_2"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/panel_jugador/portadas/raton_tirador_pixel.png" id="portada_3"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/personaje_listo.wav" id="sonido_listo"]
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_kxc0x"]
 atlas = ExtResource("7_f7r70")
 region = Rect2(26.638962, 137.27731, 205.80713, 112.74777)
@@ -170,6 +172,315 @@ animations = [{
 "speed": 5.0
 }]
 
+
+[sub_resource type="Gradient" id="Brillo_Listo"]
+offsets = PackedFloat32Array(0, 0.28, 0.53, 0.73, 1)
+colors = PackedColorArray(1, 0.75, 0.29, 0, 1, 0.83, 0.39, 0.13, 1, 0.97, 0.76, 0.45, 1, 0.88, 0.48, 0.14, 1, 0.75, 0.29, 0)
+
+[sub_resource type="GradientTexture2D" id="Textura_Brillo_Listo"]
+gradient = SubResource("Brillo_Listo")
+width = 48
+height = 8
+fill_to = Vector2(1, 0)
+
+[sub_resource type="StyleBoxFlat" id="Fondo_Sello"]
+bg_color = Color(0.08, 0.18, 0.135, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(1, 0.83, 0.48, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+anti_aliasing = false
+shadow_color = Color(0.038, 0.052, 0.047, 0.88)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="Animation" id="Reinicio_Listo"]
+length = 0.01
+tracks/0/type = "value"
+tracks/0/path = NodePath("Efecto Listo/Sello:scale")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Efecto Listo/Sello:modulate")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Efecto Listo/Retrato/Luz:modulate")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Efecto Listo/Retrato/Barrido:position")
+tracks/3/interp = 1
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(153, -12)]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Efecto Listo/Retrato/Barrido:modulate")
+tracks/4/interp = 1
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Efecto Listo/Chispas:scale")
+tracks/5/interp = 1
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1.19, 1.19)]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Efecto Listo/Chispas:modulate")
+tracks/6/interp = 1
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath("Efecto Listo/Retrato/Onda:scale")
+tracks/7/interp = 1
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1.48, 1.48)]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath("Efecto Listo/Retrato/Onda:modulate")
+tracks/8/interp = 1
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath("Efecto Listo/Retrato/Rayos:scale")
+tracks/9/interp = 1
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1.14, 1.14)]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath("Efecto Listo/Retrato/Rayos:modulate")
+tracks/10/interp = 1
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath("Efecto Listo/Emblema:scale")
+tracks/11/interp = 1
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/path = NodePath("Efecto Listo/Emblema:modulate")
+tracks/12/interp = 1
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/13/type = "value"
+tracks/13/path = NodePath("Marco:self_modulate")
+tracks/13/interp = 1
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/14/type = "value"
+tracks/14/path = NodePath("Marco:scale")
+tracks/14/interp = 1
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Confirmar_Personaje"]
+length = 0.85
+tracks/0/type = "value"
+tracks/0/path = NodePath("Efecto Listo/Sello:scale")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.255, 0.305, 0.385, 0.48),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.77, 0.77), Vector2(0.77, 0.77), Vector2(1.23, 1.23), Vector2(0.95, 0.95), Vector2(1.045, 1.045), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Efecto Listo/Sello:modulate")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.203, 0.255, 0.31, 0.56),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1.30, 1.17, 0.82, 1), Color(1.15, 1.07, 0.94, 1), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Efecto Listo/Retrato/Luz:modulate")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.19, 0.255, 0.335, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0.09), Color(1, 1, 1, 0.04), Color(1, 1, 1, 0.39), Color(1, 1, 1, 0.15), Color(1, 1, 1, 0)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Efecto Listo/Retrato/Barrido:position")
+tracks/3/interp = 1
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.53),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(-63, -12), Vector2(-63, -12), Vector2(153, -12)]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Efecto Listo/Retrato/Barrido:modulate")
+tracks/4/interp = 1
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.26, 0.42, 0.54),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 0.92), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Efecto Listo/Chispas:scale")
+tracks/5/interp = 1
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.37, 0.69),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.46, 0.46), Vector2(0.57, 0.57), Vector2(0.97, 0.97), Vector2(1.19, 1.19)]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Efecto Listo/Chispas:modulate")
+tracks/6/interp = 1
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.235, 0.28, 0.39, 0.69),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0.86), Color(1, 1, 1, 0)]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath("Efecto Listo/Retrato/Onda:scale")
+tracks/7/interp = 1
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.243, 0.34, 0.59),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.19, 0.19), Vector2(0.19, 0.19), Vector2(0.9, 0.9), Vector2(1.48, 1.48)]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath("Efecto Listo/Retrato/Onda:modulate")
+tracks/8/interp = 1
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.27, 0.395, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 0.89), Color(1, 1, 1, 0.47), Color(1, 1, 1, 0)]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath("Efecto Listo/Retrato/Rayos:scale")
+tracks/9/interp = 1
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.37, 0.625),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.24, 0.24), Vector2(0.24, 0.24), Vector2(0.78, 0.78), Vector2(1.14, 1.14)]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath("Efecto Listo/Retrato/Rayos:modulate")
+tracks/10/interp = 1
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.24, 0.269, 0.37, 0.66),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 0.86), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0)]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath("Efecto Listo/Emblema:scale")
+tracks/11/interp = 1
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.23, 0.28, 0.38, 0.61),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.4, 0.4), Vector2(0.4, 0.4), Vector2(1.23, 1.23), Vector2(0.94, 0.94), Vector2(1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/path = NodePath("Efecto Listo/Emblema:modulate")
+tracks/12/interp = 1
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.236, 0.29, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1.25, 1.18, 0.89, 1), Color(1, 1, 1, 1)]
+}
+tracks/13/type = "value"
+tracks/13/path = NodePath("Marco:self_modulate")
+tracks/13/interp = 1
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.253, 0.34, 0.54),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1.18, 1.1, 0.96, 1), Color(1.57, 1.34, 0.91, 1), Color(1.23, 1.16, 0.97, 1), Color(1, 1, 1, 1)]
+}
+tracks/14/type = "value"
+tracks/14/path = NodePath("Marco:scale")
+tracks/14/interp = 1
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.216, 0.261, 0.33, 0.47),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(0.987, 0.987), Vector2(1.042, 1.042), Vector2(0.992, 0.992), Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Animaciones_Listo"]
+_data = {
+&"RESET": SubResource("Reinicio_Listo"),
+&"Confirmar": SubResource("Confirmar_Personaje")
+}
+
 [node name="PanelJugador" type="Control" unique_id=1792951741]
 layout_mode = 3
 anchors_preset = 0
@@ -309,6 +620,7 @@ offset_right = 68.0
 offset_bottom = 69.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset = Vector2(68, 101.5)
 texture = SubResource("AtlasTexture_b58qb")
 
 [node name="ContenedorUnirse" type="VBoxContainer" parent="." unique_id=1898140568]
@@ -385,3 +697,239 @@ position = Vector2(8, 8)
 sprite_frames = SubResource("SpriteFrames_r6eng")
 animation = &"teclado"
 frame_progress = 0.54919547
+
+[node name="Efecto Listo" type="Control" parent="."]
+editor_description = "Sello, barrido y chispas al confirmar. Activa Visible para editar su posición."
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -68.0
+offset_top = -134.0
+offset_right = 68.0
+offset_bottom = 69.0
+mouse_filter = 2
+
+[node name="Retrato" type="Control" parent="Efecto Listo"]
+clip_contents = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 126.0
+offset_bottom = 193.0
+mouse_filter = 2
+
+[node name="Luz" type="ColorRect" parent="Efecto Listo/Retrato"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_right = 116.0
+offset_bottom = 183.0
+mouse_filter = 2
+color = Color(1, 0.84, 0.46, 1)
+
+[node name="Barrido" type="TextureRect" parent="Efecto Listo/Retrato"]
+layout_mode = 0
+offset_left = 153.0
+offset_top = -12.0
+offset_right = 201.0
+offset_bottom = 211.0
+rotation = 0.235619
+mouse_filter = 2
+texture = SubResource("Textura_Brillo_Listo")
+expand_mode = 1
+
+[node name="Onda" type="Node2D" parent="Efecto Listo/Retrato"]
+position = Vector2(58, 83)
+scale = Vector2(1.48, 1.48)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Halo" type="Line2D" parent="Efecto Listo/Retrato/Onda"]
+points = PackedVector2Array(67, 0, 62, 26, 47, 47, 26, 62, 0, 67, -26, 62, -47, 47, -62, 26, -67, 0, -62, -26, -47, -47, -26, -62, 0, -67, 26, -62, 47, -47, 62, -26)
+closed = true
+width = 8
+default_color = Color(1, 0.56, 0.14, 0.27)
+
+[node name="Borde" type="Line2D" parent="Efecto Listo/Retrato/Onda"]
+points = PackedVector2Array(67, 0, 62, 26, 47, 47, 26, 62, 0, 67, -26, 62, -47, 47, -62, 26, -67, 0, -62, -26, -47, -47, -26, -62, 0, -67, 26, -62, 47, -47, 62, -26)
+closed = true
+width = 2
+default_color = Color(1, 0.9, 0.58, 0.96)
+
+[node name="Rayos" type="Node2D" parent="Efecto Listo/Retrato"]
+position = Vector2(58, 88)
+scale = Vector2(1.14, 1.14)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Rayo 1" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(16, 4, 41, 9, 61, 16, 40, 12)
+
+[node name="Rayo 2" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(9, 15, 27, 44, 39, 67, 24, 45)
+
+[node name="Rayo 3" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(-4, 16, -9, 41, -16, 61, -12, 40)
+
+[node name="Rayo 4" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(-15, 9, -44, 27, -67, 39, -45, 24)
+
+[node name="Rayo 5" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(-16, -4, -41, -9, -61, -16, -40, -12)
+
+[node name="Rayo 6" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(-9, -15, -27, -44, -39, -67, -24, -45)
+
+[node name="Rayo 7" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(4, -16, 9, -41, 16, -61, 12, -40)
+
+[node name="Rayo 8" type="Polygon2D" parent="Efecto Listo/Retrato/Rayos"]
+position = Vector2(0, 0)
+color = Color(1, 0.85, 0.39, 0.9)
+polygon = PackedVector2Array(15, -9, 44, -27, 67, -39, 45, -24)
+
+[node name="Sello" type="Panel" parent="Efecto Listo"]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 159.0
+offset_right = 117.0
+offset_bottom = 190.0
+pivot_offset = Vector2(49, 15.5)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Fondo_Sello")
+
+[node name="Marca" type="Polygon2D" parent="Efecto Listo/Sello"]
+position = Vector2(14, 11)
+scale = Vector2(1.2, 1.2)
+color = Color(0.79, 0.97, 0.63, 1)
+polygon = PackedVector2Array(0, 4, 2, 2, 4, 4, 9, -1, 11, 1, 4, 8)
+
+[node name="Listo" type="Label" parent="Efecto Listo/Sello"]
+layout_mode = 0
+offset_left = 29.0
+offset_right = 88.0
+offset_bottom = 29.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.97, 0.82, 1)
+theme_override_fonts/font = ExtResource("2_h8ghk")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_outline_color = Color(0.06, 0.12, 0.09, 1)
+theme_override_constants/outline_size = 3
+text = "Listo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Chispas" type="Node2D" parent="Efecto Listo"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(68, 96)
+
+[node name="Chispa 1" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(-50, -72)
+color = Color(1, 0.91, 0.58, 1)
+polygon = PackedVector2Array(0, -4, 2, -1, 4, 0, 2, 1, 0, 4, -2, 1, -4, 0, -2, -1)
+
+[node name="Chispa 2" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(49, -65)
+color = Color(1, 0.91, 0.58, 1)
+polygon = PackedVector2Array(0, -5, 2, -1, 5, 0, 2, 1, 0, 5, -2, 1, -5, 0, -2, -1)
+
+[node name="Chispa 3" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(-56, 55)
+color = Color(1, 0.91, 0.58, 1)
+polygon = PackedVector2Array(0, -4, 2, -1, 4, 0, 2, 1, 0, 4, -2, 1, -4, 0, -2, -1)
+
+[node name="Chispa 4" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(54, 61)
+color = Color(1, 0.91, 0.58, 1)
+polygon = PackedVector2Array(0, -4, 2, -1, 4, 0, 2, 1, 0, 4, -2, 1, -4, 0, -2, -1)
+
+[node name="Chispa 5" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(40, -79)
+color = Color(1, 0.91, 0.58, 1)
+polygon = PackedVector2Array(0, -2, 2, -1, 2, 0, 2, 1, 0, 2, -2, 1, -2, 0, -2, -1)
+
+[node name="Chispa 6" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(-27, -80)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -3, 1, -1, 3, 0, 1, 1, 0, 3, -1, 1, -3, 0, -1, -1)
+
+[node name="Chispa 7" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(33, -72)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -4, 1, -1, 4, 0, 1, 1, 0, 4, -1, 1, -4, 0, -1, -1)
+
+[node name="Chispa 8" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(-43, 9)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -3, 1, -1, 3, 0, 1, 1, 0, 3, -1, 1, -3, 0, -1, -1)
+
+[node name="Chispa 9" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(43, 16)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -3, 1, -1, 3, 0, 1, 1, 0, 3, -1, 1, -3, 0, -1, -1)
+
+[node name="Chispa 10" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(-39, 62)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -4, 1, -1, 4, 0, 1, 1, 0, 4, -1, 1, -4, 0, -1, -1)
+
+[node name="Chispa 11" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(48, 68)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -3, 1, -1, 3, 0, 1, 1, 0, 3, -1, 1, -3, 0, -1, -1)
+
+[node name="Chispa 12" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(31, 36)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -2, 1, -1, 2, 0, 1, 1, 0, 2, -1, 1, -2, 0, -1, -1)
+
+[node name="Chispa 13" type="Polygon2D" parent="Efecto Listo/Chispas"]
+position = Vector2(-39, -44)
+color = Color(1, 0.9, 0.54, 1)
+polygon = PackedVector2Array(0, -3, 1, -1, 3, 0, 1, 1, 0, 3, -1, 1, -3, 0, -1, -1)
+
+[node name="Emblema" type="Node2D" parent="Efecto Listo"]
+position = Vector2(68, 9)
+
+[node name="Escudo" type="Polygon2D" parent="Efecto Listo/Emblema"]
+position = Vector2(0, 0)
+color = Color(0.25, 0.12, 0.052, 1)
+polygon = PackedVector2Array(0, -12, 13, -1, 10, 6, 0, 13, -10, 6, -13, -1)
+
+[node name="Filete" type="Line2D" parent="Efecto Listo/Emblema"]
+points = PackedVector2Array(0, -12, 13, -1, 10, 6, 0, 13, -10, 6, -13, -1)
+closed = true
+width = 2
+default_color = Color(1, 0.79, 0.38, 1)
+
+[node name="Centro" type="Polygon2D" parent="Efecto Listo/Emblema"]
+position = Vector2(0, 0)
+color = Color(0.64, 0.32, 0.105, 1)
+polygon = PackedVector2Array(0, -7, 6, 0, 0, 7, -6, 0)
+
+[node name="Brillo" type="Polygon2D" parent="Efecto Listo/Emblema"]
+position = Vector2(0, 0)
+color = Color(1, 0.94, 0.66, 1)
+polygon = PackedVector2Array(0, -5, 2, -1, 5, 0, 2, 1, 0, 5, -2, 1, -5, 0, -2, -1)
+
+[node name="Animacion Listo" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("Animaciones_Listo")
+
+[node name="Sonido Listo" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sonido_listo")
+volume_db = -11.5
+bus = &"Efectos"

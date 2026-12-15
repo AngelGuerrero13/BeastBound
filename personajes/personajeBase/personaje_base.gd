@@ -150,10 +150,13 @@ func manejar_ataque_cargado(delta: float) -> void:
 func puede_empezar_carga() -> bool:
 	return energia_actual >= costo_cargado and not esta_atacando and not esta_aturdido
 
+## Tiene la energía necesaria y terminó la recarga de la definitiva.
+func definitiva_lista() -> bool:
+	return es_jugador and espera_definitiva <= 0.0 and energia_definitiva >= costo_definitiva
+
 ## El jugador acaba de pulsar la definitiva y puede usarla.
 func definitiva_solicitada() -> bool:
-	return es_jugador and espera_definitiva <= 0.0 and energia_definitiva >= costo_definitiva \
-		and not (esta_atacando or esta_cargando or esta_aturdido) \
+	return definitiva_lista() and not (esta_atacando or esta_cargando or esta_aturdido) \
 		and Input.is_action_just_pressed(prefijo_input + "_ataque_definitivo")
 
 func acumular_energia(cantidad: float) -> void:

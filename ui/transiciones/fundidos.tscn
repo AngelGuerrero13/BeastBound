@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/transiciones/fundidos.gd" id="script"]
+
+[node name="Fundidos" type="CanvasLayer"]
+process_mode = 3
+layer = 120
+script = ExtResource("script")
+
+[node name="Velo" type="ColorRect" parent="."]
+editor_description = "Color compartido con el fundido de la cuenta atrás."
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.014, 0.022, 0.028, 1)
