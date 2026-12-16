@@ -240,17 +240,9 @@ vertical_alignment = 1
 position = Vector2(428, 164)
 empieza_en_lava = true
 
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-[connection signal="body_exited" from="Limites Nivel/Salida Poza Talus" to="." method="_al_salir_de_la_poza"]
-=======
-=======
->>>>>>> Stashed changes
 [node name="AnimacionTalus" parent="GestorJefe/Jefe Talus" index="1"]
 animation = &"aparicion_lava"
 
+[connection signal="body_exited" from="Limites Nivel/Salida Poza Talus" to="." method="_al_salir_de_la_poza"]
+
 [editable path="GestorJefe/Jefe Talus"]
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
