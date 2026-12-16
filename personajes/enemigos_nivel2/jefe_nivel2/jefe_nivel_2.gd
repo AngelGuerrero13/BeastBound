@@ -122,6 +122,10 @@ func _ready() -> void:
 
 	super._ready()
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+=======
+	sombra_talus.hide()
+>>>>>>> Stashed changes
 =======
 	sombra_talus.hide()
 >>>>>>> Stashed changes
