@@ -121,7 +121,6 @@ func _ready() -> void:
 	velocidad = velocidad_piedra
 
 	super._ready()
-	sombra_talus.visible = empieza_en_lava
 
 	if empieza_en_lava:
 		vida = vida_al_transformarse()
@@ -349,6 +348,7 @@ func preparar_fase_lava() -> void:
 		barra_vida_enemigo.min_value = 0
 		barra_vida_enemigo.max_value = vida_al_transformarse()
 	fase_actual = Fase.SUMERGIDO_LAVA
+	sombra_talus.hide()
 	esta_atacando = false
 	velocity = Vector2.ZERO
 
@@ -399,6 +399,7 @@ func emerger_talus() -> void:
 		return
 
 	fase_actual = Fase.LAVA
+	sombra_talus.show()
 	esta_atacando = false
 
 	if barra_vida_enemigo:

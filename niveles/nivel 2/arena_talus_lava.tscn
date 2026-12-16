@@ -11,6 +11,8 @@
 [ext_resource type="Theme" path="res://ui/tema_menu.tres" id="tema"]
 [ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/suelo_talus_piedra.png" id="suelo_talus"]
 [ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/pared_inferior_nivel_2.png" id="pared_inferior"]
+[ext_resource type="Texture2D" path="res://personajes/enemigos_nivel2/jefe_nivel2/Talus_aparicion_lava_alineada.png" id="lava_sumergida"]
+[ext_resource type="Script" path="res://niveles/nivel 2/arena_talus_lava.gd" id="arena_lava"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(544, 16)
@@ -21,13 +23,32 @@ size = Vector2(16, 176)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_salida"]
 size = Vector2(32, 135)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_despeje_poza"]
+size = Vector2(192, 64)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_poza"]
 atlas = ExtResource("6_lava")
 region = Rect2(4618, 44, 104, 20)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_lava_sumergida"]
+atlas = ExtResource("lava_sumergida")
+region = Rect2(0, 0, 384, 384)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rocas_izquierda"]
+atlas = ExtResource("6_lava")
+region = Rect2(4376, 36, 94, 28)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rocas_derecha"]
+atlas = ExtResource("6_lava")
+region = Rect2(4727, 47, 64, 17)
+filter_clip = true
+
 [node name="Arena Talus Lava" node_paths=PackedStringArray("suelo") instance=ExtResource("1_base")]
 editor_description = "Arena final del Nivel 2. Talus emerge de la poza en su fase de lava."
+script = ExtResource("arena_lava")
 numero_nivel = 2
 suelo = NodePath("Fondo/Suelo Roca")
 
@@ -60,8 +81,8 @@ collision_enabled = false
 navigation_enabled = false
 
 [node name="Poza Lava" type="Node2D" parent="Fondo" index="2"]
-editor_description = "Poza decorativa. Mueve este nodo para cambiar su ubicacion. Talus se mueve aparte, en GestorJefe."
-position = Vector2(276, 126)
+editor_description = "Poza de Talus. El jefe se edita en GestorJefe y el borde en Pared Poza Talus."
+position = Vector2(428, 155)
 
 [node name="Imagen Lava" type="Sprite2D" parent="Fondo/Poza Lava"]
 z_index = -5
@@ -89,6 +110,51 @@ region_enabled = true
 region_rect = Rect2(512, 64, 512, 32)
 region_filter_clip_enabled = true
 
+[node name="Pozas Senuelo" type="Node2D" parent="Fondo" index="5"]
+texture_filter = 1
+
+[node name="Poza Grande" type="Node2D" parent="Fondo/Pozas Senuelo"]
+editor_description = "Orilla irregular de rocas a escala 1:1. La superficie usa el mismo cuadro que Talus sumergido."
+position = Vector2(130, 45)
+
+[node name="Rocas Izquierda" type="Sprite2D" parent="Fondo/Pozas Senuelo/Poza Grande"]
+z_index = -4
+position = Vector2(-86, -16)
+texture = SubResource("AtlasTexture_rocas_izquierda")
+centered = false
+
+[node name="Rocas Derecha" type="Sprite2D" parent="Fondo/Pozas Senuelo/Poza Grande"]
+z_index = -4
+position = Vector2(19, -5)
+texture = SubResource("AtlasTexture_rocas_derecha")
+centered = false
+
+[node name="Rocas" type="Sprite2D" parent="Fondo/Pozas Senuelo/Poza Grande"]
+z_index = -4
+position = Vector2(0, 7)
+texture = SubResource("AtlasTexture_poza")
+
+[node name="Lava" type="Sprite2D" parent="Fondo/Pozas Senuelo/Poza Grande"]
+z_index = -2
+position = Vector2(0, -21)
+scale = Vector2(0.2, 0.2)
+texture = SubResource("AtlasTexture_lava_sumergida")
+
+[node name="Poza Superior" type="Node2D" parent="Fondo/Pozas Senuelo"]
+position = Vector2(383, 39)
+scale = Vector2(0.76, 0.76)
+
+[node name="Rocas" type="Sprite2D" parent="Fondo/Pozas Senuelo/Poza Superior"]
+z_index = -4
+scale = Vector2(1.25, 2)
+texture = SubResource("AtlasTexture_poza")
+
+[node name="Lava" type="Sprite2D" parent="Fondo/Pozas Senuelo/Poza Superior"]
+z_index = -2
+position = Vector2(0, -22.6)
+scale = Vector2(0.2, 0.2)
+texture = SubResource("AtlasTexture_lava_sumergida")
+
 [node name="PuntosSpawn" parent="." index="2" instance=ExtResource("2_jugadores")]
 editor_description = "Aparicion de los heroes al llegar desde las oleadas."
 position = Vector2(18, 93)
@@ -96,6 +162,9 @@ position = Vector2(18, 93)
 [node name="Colision Superior" parent="Limites Nivel/Pared Superior" index="0"]
 position = Vector2(256, 49)
 shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="Colision Poza Grande" type="CollisionPolygon2D" parent="Limites Nivel/Pared Superior" index="1"]
+polygon = PackedVector2Array(51, 31, 210, 31, 210, 40, 200, 51, 190, 58, 161, 64, 100, 65, 74, 60, 62, 52, 51, 40)
 
 [node name="Colision Inferior" parent="Limites Nivel/Pared Inferior" index="0"]
 position = Vector2(256, 191)
@@ -108,6 +177,22 @@ shape = SubResource("RectangleShape2D_lateral")
 [node name="Colision Derecha" parent="Limites Nivel/Paredes Laterales" index="1"]
 position = Vector2(520, 120)
 shape = SubResource("RectangleShape2D_lateral")
+
+[node name="Pared Poza Talus" type="StaticBody2D" parent="Limites Nivel" index="3"]
+collision_mask = 0
+
+[node name="Colision Poza Talus" type="CollisionPolygon2D" parent="Limites Nivel/Pared Poza Talus"]
+polygon = PackedVector2Array(333, 198, 339, 176, 360, 156, 389, 141, 420, 137, 446, 137, 471, 143, 493, 158, 506, 176, 512, 198)
+
+[node name="Salida Poza Talus" type="Area2D" parent="Limites Nivel" index="4"]
+editor_description = "Detecta cuando Talus ha salido por completo de la poza."
+position = Vector2(426, 165)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Zona Despeje" type="CollisionShape2D" parent="Limites Nivel/Salida Poza Talus"]
+shape = SubResource("RectangleShape2D_despeje_poza")
 
 [node name="Camara Nivel" parent="." index="4"]
 position = Vector2(160, 100)
@@ -152,5 +237,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Jefe Talus" parent="GestorJefe" instance=ExtResource("talus")]
-position = Vector2(276, 135)
+position = Vector2(428, 164)
 empieza_en_lava = true
+
+[connection signal="body_exited" from="Limites Nivel/Salida Poza Talus" to="." method="_al_salir_de_la_poza"]
