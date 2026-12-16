@@ -78,7 +78,7 @@ var indice_patruya: int = 0
 
 @export var escena_espina: PackedScene
 @export var escena_esporas: PackedScene
-
+@export var escena_raices: PackedScene
 @export var puede_atacar: bool = true
 
 ## Pausa de alerta al detectar por primera vez a un jugador, antes del primer ataque.
@@ -89,7 +89,7 @@ var direccion_ataque: Vector2 = Vector2.LEFT
 ## Segundos de preparación que le quedan al ataque actual (solo raíces).
 var tiempo_preparacion: float = 0.0
 var tween_aviso: Tween
-
+var trampa_raices_activa: Node2D = null
 # ==========================================
 # REACCIÓN AL DAÑO
 # ==========================================
@@ -658,44 +658,31 @@ func lanzar_espinas() -> void:
 # ==========================================
 # ATAQUE DE RAÍCES
 # ==========================================
-
 func ataque_raices() -> void:
-
 	if not jefe_activo():
 		return
 
-	for jugador in get_tree().get_nodes_in_group("Jugador"):
+	if escena_raices == null:
+		return
 
-		if not is_instance_valid(jugador):
-			continue
+	if not _es_objetivo_valido(jugador_objetivo):
+		return
 
-		if not _es_objetivo_valido(jugador):
-			continue
+	if is_instance_valid(trampa_raices_activa):
+		return
 
-		if not jugador.has_method("recibir_dano"):
-			continue
+	var posicion: Vector2 = _pies_de(jugador_objetivo)
+	var trampa = escena_raices.instantiate()
 
-		if en_zona_raices(jugador):
+	trampa.dano = dano_raices
+	trampa.tiempo_aviso = tiempo_aviso_raices
 
-			# Permitir esquivar las raíces saltando.
-			if "altura" in jugador:
-				if jugador.altura > 15.0:
-					continue
+	get_parent().add_child(trampa)
+	trampa.global_position = posicion
 
-			jugador.recibir_dano(dano_raices)
+	trampa_raices_activa = trampa
 
-	# Destello de la zona en el momento del golpe.
-	if tween_aviso:
-		tween_aviso.kill()
-
-	aviso_raices.modulate.a = 1.0
-
-	tween_aviso = create_tween()
-	tween_aviso.tween_property(aviso_raices, "modulate:a", 0.0, 0.25)
-	tween_aviso.tween_callback(ocultar_aviso_raices)
-
-	print("Ataque de raíces ejecutado.")
-
+	print("Raíces invocadas.")
 
 ## Elipse en el suelo, centrada en la base del arbusto. Es la misma zona que
 ## usa ataque_raices(), así que lo que se ve es exactamente lo que golpea.
@@ -723,39 +710,9 @@ func dibujar_aviso_raices() -> void:
 
 	aviso_raices.polygon = puntos
 
-
 func preparar_raices() -> void:
-
-	tiempo_preparacion = tiempo_aviso_raices
-
-	# Congelado en el primer fotograma hasta que termine el aviso.
-	animacion_arbusto.pause()
-	animacion_arbusto.frame = 0
-
-	if tween_aviso:
-		tween_aviso.kill()
-
-	aviso_raices.visible = true
-	aviso_raices.modulate.a = 0.3
-
-	# La zona late cada vez más rápido mientras se acerca el golpe.
-	tween_aviso = create_tween()
-	var pulsos: Array[float] = [0.35, 0.25, 0.15]
-	var duracion_total: float = 0.0
-
-	for duracion in pulsos:
-		duracion_total += duracion
-
-	var factor: float = tiempo_aviso_raices / maxf(duracion_total, 0.01)
-
-	for duracion in pulsos:
-		tween_aviso.tween_property(
-			aviso_raices, "modulate:a", 0.85, duracion * factor * 0.5
-		)
-		tween_aviso.tween_property(
-			aviso_raices, "modulate:a", 0.35, duracion * factor * 0.5
-		)
-
+	tiempo_preparacion = 0.0
+	ocultar_aviso_raices()
 
 func ocultar_aviso_raices() -> void:
 
@@ -924,7 +881,11 @@ func morir() -> void:
 		return
 
 	estado = Estado.MURIENDO
-
+	
+	if is_instance_valid(trampa_raices_activa):
+		trampa_raices_activa.ataque_activo = false
+		trampa_raices_activa.queue_free()
+		trampa_raices_activa = null
 	puede_atacar = false
 	esta_atacando = false
 	velocity = Vector2.ZERO

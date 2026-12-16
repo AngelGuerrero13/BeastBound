@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://qv3ucj8dp1e6" path="res://personajes/enemigos_nivel1/jefe_nivel1/Esporas.tscn" id="4_m4b4e"]
 [ext_resource type="Texture2D" uid="uid://b7b6om76nn647" path="res://assets/art/ui/HUD/jefes/barra vida jefe nivel 1.png" id="5_barra"]
 [ext_resource type="Texture2D" uid="uid://oec0qj8ymlrg" path="res://personajes/enemigos_nivel1/jefe_nivel1/pixellab-The-plant-monster-performs-a-p-1797369642833.png" id="5_npo0b"]
+[ext_resource type="PackedScene" uid="uid://c2aqlsdd2l2pd" path="res://personajes/enemigos_nivel1/jefe_nivel1/trampa_raices.tscn" id="5_scxo8"]
 [ext_resource type="Texture2D" uid="uid://bbqqgs3u28o1m" path="res://personajes/enemigos_nivel1/jefe_nivel1/pixellab-The-plant-monster-remains-stat-1797370009172.png" id="6_45hu0"]
 [ext_resource type="Script" uid="uid://b1f6bfiscxyr8" path="res://personajes/enemigoBasico/BossHealtBar.gd" id="6_barra"]
 [ext_resource type="Texture2D" uid="uid://ct8cov10qunft" path="res://personajes/enemigos_nivel1/jefe_nivel1/pixellab-Animate-the-original-sprite-wi-1797368434936.png" id="7_5evf8"]
@@ -528,6 +529,7 @@ tiempo_aviso_raices = 0.6
 rango_esporas = 130.0
 escena_espina = ExtResource("3_5ppkt")
 escena_esporas = ExtResource("4_m4b4e")
+escena_raices = ExtResource("5_scxo8")
 puede_atacar = true
 tiempo_alerta = 0.7
 color_golpe = Color(1, 0.35, 0.35, 1)
@@ -543,7 +545,7 @@ intervalo_reelegir = 0.5
 penalizacion_por_atacante = 60.0
 margen_cambio = 40.0
 es_jugador = false
-vida_maxima = 30
+vida_maxima = 10
 vida = 30
 velocidad = 50.0
 
