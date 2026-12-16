@@ -15,6 +15,8 @@ var espera_grunido := 0.0
 
 func _ready() -> void:
 	espera_grunido = azar_grunido.randf_range(3.0, 5.0)
+	animacion.animation_changed.connect(_al_cambiar_animacion)
+	animacion.frame_changed.connect(_al_dar_paso)
 
 
 func _process(delta: float) -> void:

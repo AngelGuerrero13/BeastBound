@@ -28,7 +28,7 @@ enum Accion {
 const FOTOGRAMA_IMPACTO := {
 	"ataque_piedra": 3,
 	"ataque_lava": 6,
-	"lanzar_lava": 6
+	"lanzar_lava": 7
 }
 
 var fase_actual = Fase.ENTERRADO
@@ -84,7 +84,7 @@ var accion := Accion.PATRULLANDO
 @export var pausa_entre_aturdimientos: float = 4.0
 
 @export_group("Fase inicial")
-## Activado: empieza sumergido en la lava, con la vida que le queda tras la fase
+## Activado: espera bajo la lava, con la vida que le queda tras la fase
 ## de piedra (arena de lava). Desactivado: empieza enterrado (arena de piedra).
 @export var empieza_en_lava: bool = false
 
@@ -121,6 +121,10 @@ func _ready() -> void:
 	velocidad = velocidad_piedra
 
 	super._ready()
+<<<<<<< Updated upstream
+=======
+	sombra_talus.hide()
+>>>>>>> Stashed changes
 
 	if empieza_en_lava:
 		vida = vida_al_transformarse()
@@ -327,10 +331,7 @@ func transformar_en_lava() -> void:
 	talus_transformado.emit()
 
 	# La poza que deja se desvanece. Talus sigue en la arena de lava.
-	imagen_personaje.set_process(false)
-	var desvanecer := create_tween().set_parallel()
-	desvanecer.tween_property(imagen_personaje, "scale", Vector2(0.05, 0.035), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	desvanecer.tween_property(imagen_personaje, "position:y", -5.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var desvanecer := create_tween()
 	desvanecer.tween_property(self, "modulate:a", 0.0, 0.5)
 	await desvanecer.finished
 
@@ -367,29 +368,14 @@ func preparar_fase_lava() -> void:
 	if barra_vida_enemigo:
 		barra_vida_enemigo.hide()
 
-	if imagen_personaje.sprite_frames.has_animation("sumergido_lava"):
-		imagen_personaje.play("sumergido_lava")
+	imagen_personaje.hide()
 
-	elif imagen_personaje.sprite_frames.has_animation("aparicion_lava"):
-		imagen_personaje.animation = "aparicion_lava"
-		imagen_personaje.stop()
-		imagen_personaje.set_frame_and_progress(0, 0.0)
-
-	print("Talus espera sumergido")
-	print("Vida restante: ", vida)
-
-
-# ==================================================
-# EMERGER DE LA LAVA
-# ==================================================
 
 func emerger_talus() -> void:
-	if fase_actual != Fase.SUMERGIDO_LAVA:
-		return
-
 	fase_actual = Fase.EMERGIENDO_LAVA
 	esta_atacando = true
-	velocity = Vector2.ZERO
+	sombra_talus.show()
+	imagen_personaje.show()
 
 	if imagen_personaje.sprite_frames.has_animation("aparicion_lava"):
 		imagen_personaje.play("aparicion_lava")
@@ -424,12 +410,6 @@ func emerger_talus() -> void:
 
 func _physics_process(delta: float) -> void:
 	match fase_actual:
-		Fase.TRANSFORMACION:
-			# Retrocede, luego se sumerge y huye bajo el suelo.
-			var f := imagen_personaje.frame + imagen_personaje.frame_progress
-			var retirada := (1.0 - smoothstep(2, 4, f)) * smoothstep(0, 1, f)
-			velocity = -obtener_direccion_frente() * 48.0 * retirada
-			move_and_slide()
 		Fase.ENTERRADO:
 			velocity = Vector2.ZERO
 
@@ -438,8 +418,6 @@ func _physics_process(delta: float) -> void:
 				despertar_talus()
 
 		Fase.SUMERGIDO_LAVA:
-			velocity = Vector2.ZERO
-
 			if _jugador_cercano() != null:
 				emerger_talus()
 

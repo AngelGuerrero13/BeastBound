@@ -3,20 +3,19 @@
 [ext_resource type="PackedScene" uid="uid://dc41qho565f7g" path="res://personajes/personajeBase/personaje_base.tscn" id="1_ltgak"]
 [ext_resource type="Script" uid="uid://v8j7mso6x6ly" path="res://personajes/clases_jugador/tanque/tanque.gd" id="2_wd2uv"]
 [ext_resource type="Texture2D" uid="uid://cdbax5geswvb6" path="res://assets/art/personajes/Mapache/Mapacheee.png" id="3_kluja"]
-[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_tanque.tres" id="hud_retrato"]
-[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_tanque.tres" id="hud_anillo"]
 [ext_resource type="Texture2D" uid="uid://ddopshrdhm58v" path="res://icon.svg" id="4_nkr18"]
-
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_salto.wav" id="salto"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_salto_2.wav" id="salto_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_golpe.wav" id="golpe"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_golpe_2.wav" id="golpe_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_embestida.wav" id="embestida"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_embestida_2.wav" id="embestida_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_escudo.wav" id="escudo"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_escudo_2.wav" id="escudo_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_dano.wav" id="dano"]
-[ext_resource type="AudioStream" path="res://assets/audio/Sonidos/mapache_dano_2.wav" id="dano_2"]
+[ext_resource type="AudioStream" uid="uid://bd0u7igv8j6u1" path="res://assets/audio/Sonidos/mapache_dano.wav" id="dano"]
+[ext_resource type="AudioStream" uid="uid://sjr4vhpr1nta" path="res://assets/audio/Sonidos/mapache_dano_2.wav" id="dano_2"]
+[ext_resource type="AudioStream" uid="uid://dxxj1jykdta1y" path="res://assets/audio/Sonidos/mapache_embestida.wav" id="embestida"]
+[ext_resource type="AudioStream" uid="uid://b2moalujwgxpm" path="res://assets/audio/Sonidos/mapache_embestida_2.wav" id="embestida_2"]
+[ext_resource type="AudioStream" uid="uid://beniff4wdka2s" path="res://assets/audio/Sonidos/mapache_escudo.wav" id="escudo"]
+[ext_resource type="AudioStream" uid="uid://b25fweu81gteb" path="res://assets/audio/Sonidos/mapache_escudo_2.wav" id="escudo_2"]
+[ext_resource type="AudioStream" uid="uid://c47spesgcfs25" path="res://assets/audio/Sonidos/mapache_golpe.wav" id="golpe"]
+[ext_resource type="AudioStream" uid="uid://chht4p8ys44oo" path="res://assets/audio/Sonidos/mapache_golpe_2.wav" id="golpe_2"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/anillo_tanque.tres" id="hud_anillo"]
+[ext_resource type="Texture2D" path="res://ui/interfaz_jugador/texturas/retrato_tanque.tres" id="hud_retrato"]
+[ext_resource type="AudioStream" uid="uid://toe14cvxe8uj" path="res://assets/audio/Sonidos/mapache_salto.wav" id="salto"]
+[ext_resource type="AudioStream" uid="uid://c2prp5swajtj" path="res://assets/audio/Sonidos/mapache_salto_2.wav" id="salto_2"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jdbdj"]
 radius = 5.0
@@ -24,6 +23,9 @@ height = 20.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g3u5t"]
 size = Vector2(6, 88)
+
+[sub_resource type="ConvexPolygonShape2D" id="Huella_Botas"]
+points = PackedVector2Array(-9, -2.75, 9, -2.75, 11, -1.25, 11, 1.25, 9, 2.75, -9, 2.75, -11, 1.25, -11, -1.25)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gt76d"]
 size = Vector2(37, 43)
@@ -38,56 +40,38 @@ _data = {
 
 [sub_resource type="AudioStreamRandomizer" id="Variantes_salto"]
 resource_local_to_scene = true
-playback_mode = 0
-random_pitch_semitones = 0.32
+random_pitch = 1.0186558
 streams_count = 2
 stream_0/stream = ExtResource("salto")
-stream_0/weight = 1.0
 stream_1/stream = ExtResource("salto_2")
-stream_1/weight = 1.0
 
 [sub_resource type="AudioStreamRandomizer" id="Variantes_golpe"]
 resource_local_to_scene = true
-playback_mode = 0
-random_pitch_semitones = 0.32
+random_pitch = 1.0186558
 streams_count = 2
 stream_0/stream = ExtResource("golpe")
-stream_0/weight = 1.0
 stream_1/stream = ExtResource("golpe_2")
-stream_1/weight = 1.0
 
 [sub_resource type="AudioStreamRandomizer" id="Variantes_embestida"]
 resource_local_to_scene = true
-playback_mode = 0
-random_pitch_semitones = 0.32
+random_pitch = 1.0186558
 streams_count = 2
 stream_0/stream = ExtResource("embestida")
-stream_0/weight = 1.0
 stream_1/stream = ExtResource("embestida_2")
-stream_1/weight = 1.0
 
 [sub_resource type="AudioStreamRandomizer" id="Variantes_escudo"]
 resource_local_to_scene = true
-playback_mode = 0
-random_pitch_semitones = 0.32
+random_pitch = 1.0186558
 streams_count = 2
 stream_0/stream = ExtResource("escudo")
-stream_0/weight = 1.0
 stream_1/stream = ExtResource("escudo_2")
-stream_1/weight = 1.0
 
 [sub_resource type="AudioStreamRandomizer" id="Variantes_dano"]
 resource_local_to_scene = true
-playback_mode = 0
-random_pitch_semitones = 0.32
+random_pitch = 1.0186558
 streams_count = 2
 stream_0/stream = ExtResource("dano")
-stream_0/weight = 1.0
 stream_1/stream = ExtResource("dano_2")
-stream_1/weight = 1.0
-
-[sub_resource type="ConvexPolygonShape2D" id="Huella_Botas"]
-points = PackedVector2Array(-9, -2.75, 9, -2.75, 11, -1.25, 11, 1.25, 9, 2.75, -9, 2.75, -11, 1.25, -11, -1.25)
 
 [node name="Tanque" unique_id=1382673604 groups=["Jugador"] instance=ExtResource("1_ltgak")]
 y_sort_enabled = true
@@ -105,8 +89,6 @@ duracion_aturdimiento = 1.5
 vida_maxima = 16
 vida = 16
 velocidad = 90.0
-dano = 1
-velocidad_ataque = 2.0
 rango_ataque = 1.0
 fuerza_salto = 200.0
 retrato = ExtResource("hud_retrato")
@@ -167,42 +149,37 @@ offset_bottom = -9.0
 [node name="Barra Vida Enemigo" parent="." index="7" unique_id=26031977]
 visible = false
 
-[node name="Sonidos" type="Node2D" parent="." index="8"]
+[node name="Sonidos" type="Node2D" parent="." index="8" unique_id=775702852]
 
-[node name="Salto" type="AudioStreamPlayer2D" parent="Sonidos"]
+[node name="Salto" type="AudioStreamPlayer2D" parent="Sonidos" index="0" unique_id=1114470082]
 stream = SubResource("Variantes_salto")
 volume_db = -14.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Golpe" type="AudioStreamPlayer2D" parent="Sonidos"]
+[node name="Golpe" type="AudioStreamPlayer2D" parent="Sonidos" index="1" unique_id=98218429]
 stream = SubResource("Variantes_golpe")
 volume_db = -10.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Embestida" type="AudioStreamPlayer2D" parent="Sonidos"]
+[node name="Embestida" type="AudioStreamPlayer2D" parent="Sonidos" index="2" unique_id=1081983527]
 stream = SubResource("Variantes_embestida")
 volume_db = -9.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Escudo" type="AudioStreamPlayer2D" parent="Sonidos"]
+[node name="Escudo" type="AudioStreamPlayer2D" parent="Sonidos" index="3" unique_id=992125209]
 stream = SubResource("Variantes_escudo")
 volume_db = -11.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Dano" type="AudioStreamPlayer2D" parent="Sonidos"]
+[node name="Dano" type="AudioStreamPlayer2D" parent="Sonidos" index="4" unique_id=1021059640]
 stream = SubResource("Variantes_dano")
 volume_db = -9.0
 max_distance = 650.0
 attenuation = 0.75
-bus = &"Efectos"
 
-[node name="Apoyo Visual" type="Node2D" parent="."]
+[node name="Apoyo Visual" type="Node2D" parent="." index="9" unique_id=1368252457]
 editor_description = "El dibujo se ordena por el apoyo de los pies en el suelo."

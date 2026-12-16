@@ -227,8 +227,9 @@ func _comprobar() -> void:
 	# --- Talus de lava -> Nivel 2 completado -> mapa ---
 	talus = current_scene.get_node("GestorJefe/Jefe Talus")
 	salida_talus = current_scene.get_node("GestorJefe/ZonaSalida")
-	assert(talus.fase_actual == talus.Fase.SUMERGIDO_LAVA and talus.vida == talus.vida_al_transformarse())
+	assert(talus.vida == talus.vida_al_transformarse())
 	assert(not salida_talus.monitoring)
+	assert(talus.fase_actual == talus.Fase.SUMERGIDO_LAVA and not talus.imagen_personaje.visible)
 	mago.global_position = talus.global_position + Vector2(-110, 0)
 	await _esperar_fase(talus, talus.Fase.LAVA)
 	talus.recibir_dano_talus(1000.0, true)
