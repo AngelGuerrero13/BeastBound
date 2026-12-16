@@ -12,10 +12,10 @@ var prefijo_input = ""
 var device_id = -1
 
 const PERSONAJES := [
-	"Mapache\nTanque",
+	"Bunta\nTanque",
 	"Croakus\nMago",
-	"Nutria\nGuerrero",
-	"Ratón\nTirador",
+	"Rakko\nGuerrero",
+	"Tejo\nTirador",
 ]
 @export var portadas: Array[Texture2D]
 
