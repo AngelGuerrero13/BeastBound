@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/puente_talus_piedra.png" id="puente"]
 [ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/suelo_talus_piedra.png" id="suelo_talus"]
 [ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/pared_inferior_nivel_2.png" id="pared_inferior"]
+[ext_resource type="Texture2D" path="res://assets/art/fondos/nivel_2/muralla_talus_piedra.png" id="muralla_talus"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(544, 16)
@@ -68,6 +69,14 @@ rendering_quadrant_size = 8
 collision_enabled = false
 navigation_enabled = false
 
+[node name="Muralla Talus" type="Sprite2D" parent="Fondo/Pared Superior" index="3"]
+editor_description = "Piedras que camuflan a Talus. El borde fisico se edita en Colision Muralla."
+z_index = -4
+texture_filter = 1
+position = Vector2(296, 2)
+texture = ExtResource("muralla_talus")
+centered = false
+
 [node name="Puente Cerrado" type="Sprite2D" parent="Fondo" index="2"]
 editor_description = "Extremo decorativo del puente, con la reja y el barranco sobre el rio. Colision Izquierda corta el paso."
 texture_filter = 1
@@ -110,6 +119,9 @@ position = Vector2(18, 93)
 [node name="Colision Superior" parent="Limites Nivel/Pared Superior" index="0"]
 position = Vector2(256, 49)
 shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="Colision Muralla" type="CollisionPolygon2D" parent="Limites Nivel/Pared Superior" index="1"]
+polygon = PackedVector2Array(304, 30, 518, 30, 518, 43, 504, 46, 488, 62, 482, 66, 456, 68, 433, 74, 402, 73, 368, 73, 339, 68, 324, 65, 315, 56, 307, 46)
 
 [node name="Colision Inferior" parent="Limites Nivel/Pared Inferior" index="0"]
 position = Vector2(256, 191)
@@ -167,4 +179,4 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Jefe Talus" parent="GestorJefe" instance=ExtResource("talus")]
-position = Vector2(432, 120)
+position = Vector2(432, 78)

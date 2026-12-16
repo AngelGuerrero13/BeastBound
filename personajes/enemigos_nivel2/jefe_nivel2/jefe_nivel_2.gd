@@ -35,6 +35,7 @@ var fase_actual = Fase.ENTERRADO
 var accion := Accion.PATRULLANDO
 
 @onready var imagen_personaje: AnimatedSprite2D = $AnimacionTalus
+@onready var sombra_talus: Sprite2D = $Sombra
 
 @export var textura_piedra: Texture2D
 @export var textura_lava: Texture2D
@@ -120,6 +121,7 @@ func _ready() -> void:
 	velocidad = velocidad_piedra
 
 	super._ready()
+	sombra_talus.visible = empieza_en_lava
 
 	if empieza_en_lava:
 		vida = vida_al_transformarse()
@@ -274,6 +276,7 @@ func despertar_talus() -> void:
 		return
 
 	fase_actual = Fase.PIEDRA
+	sombra_talus.show()
 	esta_atacando = false
 
 	if barra_vida_enemigo:
