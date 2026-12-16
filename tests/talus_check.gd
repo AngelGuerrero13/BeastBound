@@ -79,13 +79,19 @@ func _comprobar_combate() -> void:
 	assert(absf(c[0]._pies_de(c[1]).y - c[0]._pies().y) <= c[0].alto_golpe)
 	await _terminar_combate(c)
 
-	# Pasar detrás durante el ataque lo esquiva.
+	# Los puños alcanzan a los dos jugadores en el mismo ataque.
 	c = _combate(false, Vector2(-35, 0))
-	await _esperar_accion(c[0], c[0].Accion.ATACANDO, "ataque_piedra")
-	c[1].position.x += 70.0
-	await _esperar_accion(c[0], c[0].Accion.PERSIGUIENDO)
-	assert(c[1].vida == 1000, "El golpe no alcanza a quien está detrás.")
-	await _terminar_combate(c)
+	talus = c[0]
+	var mago_derecho := _crear(MAGO, talus.position + Vector2(35, 0))
+	mago_derecho.position -= mago_derecho.get_node("Colision Sombra").position
+	mago_derecho.vida = 1000
+	await _esperar_accion(talus, talus.Accion.ATACANDO, "ataque_piedra")
+	await _esperar_accion(talus, talus.Accion.PERSIGUIENDO)
+	assert(c[1].vida == 1000 - talus.dano_piedra, "El puño izquierdo hace daño.")
+	assert(mago_derecho.vida == 1000 - talus.dano_piedra, "El puño derecho hace daño.")
+	assert(c[1].position.x < talus.position.x - 35, "La onda izquierda empuja hacia afuera.")
+	assert(mago_derecho.position.x > talus.position.x + 35, "La onda derecha empuja hacia afuera.")
+	await _terminar_combate(c + [mago_derecho])
 
 	# Aturdirlo corta el ataque sin daño; luego es inmune un rato.
 	c = _combate(false, Vector2(-35, 0))

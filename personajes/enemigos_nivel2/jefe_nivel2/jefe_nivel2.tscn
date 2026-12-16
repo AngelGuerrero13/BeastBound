@@ -1077,6 +1077,10 @@ scale = Vector2(0.5, 0.5)
 z_index = -1
 script = ExtResource("onda")
 
+[node name="Onda Segundo Puño" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("onda")
+
 [node name="Sonidos" type="Node2D" parent="."]
 script = ExtResource("s_control")
 

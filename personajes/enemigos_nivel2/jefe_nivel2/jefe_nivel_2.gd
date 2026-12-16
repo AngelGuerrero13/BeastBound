@@ -628,12 +628,19 @@ func _al_alcance_del_golpe(jugador: Node2D) -> bool:
 # ==================================================
 # DETECCION DE JUGADORES
 # ==================================================
-## El puño inicia una única onda en el suelo, con dirección fija hasta el final.
+## Los dos puños de piedra tocan el suelo en el mismo fotograma.
 func aplicar_golpe_talus() -> void:
 	var frente := obtener_direccion_frente().x
-	var centro := _dentro_de_la_arena(_pies() + Vector2(frente * 25.0, 0))
-	$"Onda Expansiva".golpear(centro, frente, dano)
-
+	var golpeados: Dictionary = {}
+	if ataque_actual_talus == "ataque_piedra":
+		var pies := _pies()
+		var primer_puno := _dentro_de_la_arena(pies + Vector2(frente * 19.0, 0))
+		var segundo_puno := _dentro_de_la_arena(pies - Vector2(frente * 19.0, 0))
+		$"Onda Expansiva".golpear(primer_puno, frente, dano, golpeados)
+		$"Onda Segundo Puño".golpear(segundo_puno, -frente, dano, golpeados)
+	else:
+		var centro := _dentro_de_la_arena(_pies() + Vector2(frente * 25.0, 0))
+		$"Onda Expansiva".golpear(centro, frente, dano, golpeados)
 
 ## Mejor objetivo. Dormido solo ve a los que se acercan; ya en combate persigue a
 ## cualquiera de la arena, para que no se le pueda disparar de lejos sin respuesta.
