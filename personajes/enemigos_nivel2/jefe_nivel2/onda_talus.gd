@@ -1,6 +1,6 @@
 extends Node2D
 
-## La elipse dibujada y el frente de daño comparten origen, tiempo y radio.
+## La elipse dibujada y el frente de daÃ±o comparten origen, tiempo y radio.
 @export_range(10, 60) var radio := 34.0
 @export_range(0.3, 1) var profundidad := 0.68
 @export_range(0, 30) var empuje := 14.0
@@ -15,17 +15,19 @@ var direccion := 1.0
 var potencia := 0
 var origen_fijo := Vector2.ZERO
 var afectados: Dictionary = {}
+var golpeados: Dictionary = {}
 
 
 func _ready() -> void:
 	set_physics_process(false)
 
 
-func golpear(origen: Vector2, frente: float, fuerza: int) -> void:
+func golpear(origen: Vector2, frente: float, fuerza: int, victimas_del_golpe: Dictionary) -> void:
 	origen_fijo = origen
 	global_position = origen
 	direccion = frente
 	potencia = fuerza
+	golpeados = victimas_del_golpe
 	tiempo = 0.0
 	afectados.clear()
 	set_physics_process(true)
@@ -43,7 +45,7 @@ func _physics_process(delta: float) -> void:
 	if anterior < EXPANSION:
 		var talus = get_parent()
 		for j in get_tree().get_nodes_in_group("Jugador"):
-			if not talus._es_objetivo_valido(j) or afectados.has(j):
+			if not talus._es_objetivo_valido(j) or golpeados.has(j):
 				continue
 			var pies: Vector2 = talus._pies_de(j)
 			var distancia := ((pies - global_position) / Vector2(1, profundidad)).length()
@@ -51,13 +53,14 @@ func _physics_process(delta: float) -> void:
 				continue
 			if j.get("en_suelo") == false or talus._dentro_de_la_arena_desde(global_position, pies) != pies:
 				continue
+			golpeados[j] = true
 			var vida: int = j.vida
 			j.recibir_dano(potencia)
 			afectados[j] = Vector2.ZERO
 			if talus._es_objetivo_valido(j) and j.vida < vida and j is CharacterBody2D and j.get("se_puede_empujar") != false:
 				var rumbo := Vector2(direccion, clampf((pies.y - global_position.y) / radio, -0.6, 0.6))
 				afectados[j] = rumbo.normalized() * empuje * (1.0 - 0.35 * distancia / radio)
-	# Cada víctima empieza a frenar al tocar el frente. Las paredes detienen el empuje.
+	# Cada vÃ­ctima empieza a frenar al tocar el frente. Las paredes detienen el empuje.
 	for j in get_tree().get_nodes_in_group("Jugador"):
 		if not afectados.has(j):
 			continue
@@ -67,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		var paso := resto * (1.0 - exp(-5.0 * delta / RETROCESO))
 		afectados[j] = Vector2.ZERO if resto.length() < 0.05 or j.move_and_collide(paso) else resto - paso
 	if tiempo >= DURACION:
+		golpeados = {}
 		afectados.clear()
 		set_physics_process(false)
 	queue_redraw()
