@@ -1,31 +1,31 @@
 [gd_scene format=3 uid="uid://8p85xcbmjjs7"]
 
 [ext_resource type="Script" uid="uid://bud21ed6x4q5n" path="res://personajes/enemigos_nivel1/jefe_nivel1/espina.gd" id="1_6gw4n"]
-[ext_resource type="Texture2D" uid="uid://cdd7ugeyoj2sc" path="res://personajes/enemigos_nivel1/jefe_nivel1/Sprite de Lanza Pixelada en Movimiento.png" id="2_rmbpo"]
+[ext_resource type="Texture2D" uid="uid://ce2a55jwo56x1" path="res://personajes/enemigos_nivel1/jefe_nivel1/Sprite de pinchos verdes animados.png" id="2_rmbpo"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iqiua"]
 atlas = ExtResource("2_rmbpo")
-region = Rect2(1810, 241, 362, 241)
+region = Rect2(0, 0, 361, 725)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_076hx"]
 atlas = ExtResource("2_rmbpo")
-region = Rect2(1448, 241, 362, 241)
+region = Rect2(361, 0, 361, 725)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mx23o"]
 atlas = ExtResource("2_rmbpo")
-region = Rect2(1086, 241, 362, 241)
+region = Rect2(722, 0, 361, 725)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6lmf3"]
 atlas = ExtResource("2_rmbpo")
-region = Rect2(724, 241, 362, 241)
+region = Rect2(1083, 0, 361, 725)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vnxtd"]
 atlas = ExtResource("2_rmbpo")
-region = Rect2(362, 241, 362, 241)
+region = Rect2(1444, 0, 361, 725)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_eipls"]
 atlas = ExtResource("2_rmbpo")
-region = Rect2(0, 241, 362, 241)
+region = Rect2(1805, 0, 361, 725)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_6gw4n"]
 animations = [{
@@ -69,7 +69,7 @@ light_mask = 2
 visibility_layer = 13
 texture_filter = 1
 texture_repeat = 2
-scale = Vector2(0.075, 0.075)
+scale = Vector2(0.1, 0.1)
 sprite_frames = SubResource("SpriteFrames_6gw4n")
 animation = &"vuelo espinas"
 
